@@ -1,6 +1,6 @@
 /*
  * Theme: "default" (friendly technical blog).
- * A theme is only this file: colours, fonts, radii, shadows, domain colours.
+ * A theme is only this file: colours, fonts, radii, shadows, field colours.
  * Components never use raw values, only these tokens. To make a new theme,
  * copy this file, change values, and point src/styles/theme.css at it.
  * See docs/THEMING.md.
@@ -31,24 +31,28 @@
   --radius-l: 16px;
   --shadow: light-dark(0 1px 2px #1418210d, 0 1px 2px #0006), light-dark(0 8px 24px -12px #14182126, 0 8px 24px -12px #000a);
 
-  /* one colour per domain; --acc and --tint are set from these on each page */
-  --domain-game-feel: light-dark(#e8552f, #ff7a55);
-  --domain-game-feel-tint: light-dark(#fff1eb, #2a1a14);
-  --domain-motion: light-dark(#7a4ff0, #a98bff);
-  --domain-motion-tint: light-dark(#f3efff, #1f1a33);
-  --domain-art: light-dark(#b8325a, #f06c92);
-  --domain-art-tint: light-dark(#fdf0f4, #29161e);
-  --domain-ux: light-dark(#0e8f83, #3cc7b8);
-  --domain-ux-tint: light-dark(#e8f7f5, #12262a);
-  --domain-web: light-dark(#2463eb, #6b9bff);
-  --domain-web-tint: light-dark(#ecf2ff, #151d33);
-  --domain-distributed: light-dark(#c2410c, #fb8b4b);
-  --domain-distributed-tint: light-dark(#fff4ec, #2a1c12);
-  --domain-logic: light-dark(#b7791f, #f0b84a);
-  --domain-logic-tint: light-dark(#fdf6e7, #2a2312);
+  /* one colour per field (src/data/taxonomy.ts); --acc and --tint are set from these on each page */
+  --field-computing: light-dark(#2463eb, #6b9bff);
+  --field-computing-tint: light-dark(#ecf2ff, #151d33);
+  --field-design: light-dark(#0e8f83, #3cc7b8);
+  --field-design-tint: light-dark(#e8f7f5, #12262a);
+  --field-media-arts: light-dark(#e8552f, #ff7a55);
+  --field-media-arts-tint: light-dark(#fff1eb, #2a1a14);
+  --field-science-math: light-dark(#b7791f, #f0b84a);
+  --field-science-math-tint: light-dark(#fdf6e7, #2a2312);
+  --field-engineering: light-dark(#4b5b70, #9fb0c6);
+  --field-engineering-tint: light-dark(#eef1f5, #1a1f27);
+  --field-business: light-dark(#15803d, #4ade80);
+  --field-business-tint: light-dark(#ebf7ef, #132518);
+  --field-law-public: light-dark(#4f46e5, #a5b4fc);
+  --field-law-public-tint: light-dark(#eef0ff, #1a1b33);
+  --field-health: light-dark(#be185d, #f472b6);
+  --field-health-tint: light-dark(#fdeef5, #2a1420);
+  --field-humanities: light-dark(#7a4ff0, #a98bff);
+  --field-humanities-tint: light-dark(#f3efff, #1f1a33);
 
-  --acc: var(--domain-game-feel);
-  --tint: var(--domain-game-feel-tint);
+  --acc: var(--field-media-arts);
+  --tint: var(--field-media-arts-tint);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }

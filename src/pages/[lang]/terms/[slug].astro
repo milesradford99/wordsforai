@@ -1,32 +1,37 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
-import { loadTerms, type Entry, type TermData } from '../../../lib';
+import { loadTerms, type Entry, type TermData, type Placed } from '../../../lib';
 import { t, href, highlight, plain, other } from '../../../i18n/ui';
-import { domainOf } from '../../../data/domains';
+import { industryOf } from '../../../data/industries';
 
 export async function getStaticPaths() {
   const all = await loadTerms();
   return all.map((x) => ({
     params: { lang: x.lang, slug: x.slug },
-    props: { entry: x.entry, data: x.data, others: all.filter((y) => y.lang === x.lang && y.slug !== x.slug).map((y) => y.data) },
+    props: { entry: x.entry, data: x.data, where: x.where, others: all.filter((y) => y.lang === x.lang && y.slug !== x.slug).map((y) => y.data) },
   }));
 }
-interface Props { entry: Entry; data: TermData; others: TermData[] }
-const { entry, data, others } = Astro.props;
+interface Props { entry: Entry; data: TermData; where: Placed['where']; others: TermData[] }
+const { entry, data, where, others } = Astro.props;
 const { lang } = Astro.params as { lang: 'en' | 'zh' };
 const s = t(lang);
-const d = domainOf(data.domain!);
+const { field, discipline, topic } = where;
+const sep = lang === 'zh' ? '、' : ', ';
 const { Content, headings } = await render(entry);
 const toc = [...headings.filter((h) => h.depth === 2), { slug: 'sources', text: s.sources }];
 const related = (data.related ?? []).map((r) => others.find((o) => o.slug === r)).filter(Boolean) as TermData[];
 const pos = data.pos ?? (lang === 'zh' ? '名词' : 'noun');
 ---
-<Base lang={lang} title={`${data.term} · ${data.zh} · ${s.siteName}`} description={plain(data.summary)} alt={href(`${other(lang)}/terms/${data.slug}/`)} domain={data.domain}>
+<Base lang={lang} title={`${data.term} · ${data.zh} · ${s.siteName}`} description={plain(data.summary)} alt={href(`${other(lang)}/terms/${data.slug}/`)} field={field.id}>
   <div class="layout">
     <article>
       <div class="entry">
-        <a class="crumb" href={href(`${lang}/#${d.id}`)}>{d[lang]}{data.area && ` · ${data.area}`}</a>
+        <nav class="crumbs">
+          <a href={href(`${lang}/fields/${field.id}/`)}>{field[lang]}</a>
+          <a href={href(`${lang}/fields/${field.id}/${discipline.id}/`)}>{discipline[lang]}</a>
+          {topic.id !== 'general' && <a href={href(`${lang}/fields/${field.id}/${discipline.id}/#${topic.id}`)}>{topic[lang]}</a>}
+        </nav>
         <h1>{data.term}</h1>
         <p class="pron"><span class="pos">{pos}</span> · {data.zh}{data.aliases?.length ? <> · {s.also} {data.aliases.map((a, i) => <>{i > 0 && (lang === 'zh' ? '、' : ', ')}<span class="alias">{a}</span></>)}</> : null}</p>
         <p class="lede" set:html={highlight(data.summary)} />
@@ -34,6 +39,7 @@ const pos = data.pos ?? (lang === 'zh' ? '名词' : 'noun');
           <div><dt>{s.lever}</dt><dd>{(data.lever ?? []).map((l) => s.levers[l]).join(lang === 'zh' ? '、' : ', ')}</dd></div>
           {data.typical && <div><dt>{s.typical}</dt><dd>{data.typical}</dd></div>}
           {data.family && <div><dt>{s.family}</dt><dd>{data.family}</dd></div>}
+          {data.industries?.length && <div><dt>{s.usedIn}</dt><dd>{data.industries.map((i, k) => <>{k > 0 && sep}<a href={href(`${lang}/industries/${i}/`)}>{industryOf(i)[lang]}</a></>)}</dd></div>}
           {data.visuals && <div><dt>{s.figures}</dt><dd>{data.visuals.map((v) => s.visuals[v]).join(lang === 'zh' ? '、' : ', ')}</dd></div>}
         </dl>
       </div>

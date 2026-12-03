@@ -4,7 +4,10 @@ A term belongs here if knowing its name changes what you can ask for. The test: 
 
 ## Rules
 
-1. **One domain.** Pick the craft whose results the term describes, from `src/data/domains.ts`. When two fit, the first in that list wins.
+1. **One place, by ancestry.** A term lives in exactly one spot in a three-level tree, field → discipline → topic (`src/data/taxonomy.ts`). Choose the discipline where the word was coined and is standard vocabulary, not the industry that uses it most: linearizability belongs to distributed systems even though banks rely on it. Set `discipline` and `topic` in the English front matter; leave `topic` out to use the discipline’s “General”.
+   - **Tags, not folders,** for everything that cuts across: `industries` (who uses the word, from `src/data/industries.ts`, which mirrors the project’s “大类 → 行业” table), `lever` (what kind of handle it is) and `family` (the cross-field idea it shares with relatives).
+   - **Growing the tree:** the nine fields are fixed. Add a discipline or topic to `taxonomy.ts` when you can name a few terms that will share it; until then use “General”. Pages only show disciplines and topics that hold terms.
+   - **Moving a term** only changes its front matter. Term URLs (`/terms/<slug>/`) never include the taxonomy, so no link breaks.
 2. **Numbers or checks are required.** If the term has a typical value, give it with a source. If it’s a principle or property, describe the concrete constraints and checks—don’t force a fake “Numbers” table.
 3. **Every source is opened.** Don’t cite from memory. Each factual claim gets a `<Cite n={…} />` pointing at the `sources` list.
 4. **Symptoms in plain words.** List how people describe the problem **before** they know the word (“I pressed jump but fell”). They feed the search box.
@@ -30,7 +33,7 @@ Every term is different, so entries shouldn’t read like filled-in forms:
    - put labels for both languages in the component and pass them via a `data-l` JSON attribute;
    - use only theme tokens (`var(--acc)`, `var(--ink)`…); for canvas, read colours from hidden `.probe` elements;
    - loop over every instance with `querySelectorAll`, so the component can appear twice.
-3. Copy the English file to `src/content/terms/zh/<slug>.mdx`, keep only the translatable front-matter fields (`pos`, `area`, `aliases`, `summary`, `typical`, `family`, `symptoms`) and write the Chinese body naturally. Use natural Chinese section headings that fit the term (for example: `这是什么` / `解决什么问题`、`名字怎么来的`、`参考数值` / `落地要点`、`容易混淆`、`常见踩坑`、`怎么验收`、`怎么对 AI 说`、`跨领域联想`).
+3. Copy the English file to `src/content/terms/zh/<slug>.mdx`, keep only the translatable front-matter fields (`pos`, `aliases`, `summary`, `typical`, `family`, `symptoms`) and write the Chinese body naturally. Use natural Chinese section headings that fit the term (for example: `这是什么` / `解决什么问题`、`名字怎么来的`、`参考数值` / `落地要点`、`容易混淆`、`常见踩坑`、`怎么验收`、`怎么对 AI 说`、`跨领域联想`).
 4. Run `npm run build`. It fails if a required field is missing or italics appear anywhere.
 5. Open a pull request with screenshots of the figure in light and dark mode.
 

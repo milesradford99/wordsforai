@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { LANGS } from './i18n/ui';
+import { place } from './data/taxonomy';
 
 export type Entry = CollectionEntry<'terms'>;
 export type TermData = Entry['data'] & { slug: string };
@@ -18,10 +19,13 @@ export async function loadTerms() {
         if (Array.isArray(v) && v.length === 0) continue;
         merged[k] = v;
       }
-      for (const k of ['term', 'domain', 'lever', 'sources'] as const) {
+      for (const k of ['term', 'discipline', 'lever', 'sources'] as const) {
         if (!base.data[k]) throw new Error(`${base.id}: English file must set "${k}"`);
       }
-      return { lang, slug, entry: local, base, data: { ...(merged as Entry['data']), slug } as TermData };
+      const where = place(base.data.discipline!, base.data.topic);
+      return { lang, slug, entry: local, base, where, data: { ...(merged as Entry['data']), slug } as TermData };
     }),
   );
 }
+
+export type Placed = Awaited<ReturnType<typeof loadTerms>>[number];

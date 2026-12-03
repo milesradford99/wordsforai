@@ -3,10 +3,10 @@ import '../styles/theme.css';
 import '../styles/global.css';
 import { t, other, href } from '../i18n/ui';
 
-interface Props { lang: string; title: string; description?: string; alt: string; domain?: string }
-const { lang, title, description, alt, domain = 'game-feel' } = Astro.props;
+interface Props { lang: string; title: string; description?: string; alt: string; field?: string }
+const { lang, title, description, alt, field = 'media-arts' } = Astro.props;
 const s = t(lang);
-const accent = `--acc:var(--domain-${domain});--tint:var(--domain-${domain}-tint)`;
+const accent = `--acc:var(--field-${field});--tint:var(--field-${field}-tint)`;
 ---
 <!doctype html>
 <html lang={lang === 'zh' ? 'zh-CN' : 'en'}>

@@ -1,8 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
+import TermCard from '../../components/TermCard.astro';
 import { loadTerms } from '../../lib';
-import { t, href, highlight, plain, LANGS, other } from '../../i18n/ui';
-import { DOMAINS } from '../../data/domains';
+import { t, href, plain, LANGS, other } from '../../i18n/ui';
+import { FIELDS } from '../../data/taxonomy';
+import { INDUSTRIES, industryOf } from '../../data/industries';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -12,11 +14,17 @@ const s = t(lang);
 const all = await loadTerms();
 const mine = all.filter((x) => x.lang === lang);
 const theirs = all.filter((x) => x.lang === other(lang));
-const groups = DOMAINS.map((d) => ({ d, items: mine.filter((x) => x.data.domain === d.id) })).filter((g) => g.items.length);
+const fields = FIELDS.map((f) => ({
+  f,
+  groups: f.disciplines.map((d) => ({ d, items: mine.filter((x) => x.where.discipline.id === d.id) })).filter((g) => g.items.length),
+})).filter((x) => x.groups.length);
+const usedIndustries = INDUSTRIES.map((i) => ({ i, n: mine.filter((x) => x.data.industries?.includes(i.id)).length })).filter((x) => x.n);
 const searchText = (slug: string) => {
-  const a = mine.find((x) => x.slug === slug)!.data;
-  const b = theirs.find((x) => x.slug === slug)?.data;
-  return [a.term, a.zh, ...(a.aliases ?? []), plain(a.summary), ...a.symptoms, b && plain(b.summary), ...(b?.symptoms ?? [])]
+  const x = mine.find((y) => y.slug === slug)!;
+  const a = x.data, b = theirs.find((y) => y.slug === slug)?.data;
+  const w = x.where;
+  return [a.term, a.zh, ...(a.aliases ?? []), plain(a.summary), ...a.symptoms, b && plain(b.summary), ...(b?.symptoms ?? []),
+    w.field.en, w.field.zh, w.discipline.en, w.discipline.zh, w.topic.en, w.topic.zh, ...(a.industries ?? []).flatMap((i) => [industryOf(i).en, industryOf(i).zh])]
     .filter(Boolean).join(' ').toLowerCase();
 };
 ---
@@ -29,22 +37,28 @@ const searchText = (slug: string) => {
       <input id="q" type="search" autocomplete="off" placeholder={s.searchPlaceholder} />
     </div>
   </section>
-  {groups.map(({ d, items }) => (
-    <section class="domain" id={d.id} style={`--acc:var(--domain-${d.id});--tint:var(--domain-${d.id}-tint)`}>
-      <h2><i></i>{d[lang]}</h2>
-      <p>{d.blurb[lang]}</p>
-      <div class="grid">
-        {items.map((x) => (
-          <a class="tcard" href={href(`${lang}/terms/${x.slug}/`)} data-search={searchText(x.slug)}>
-            <div class="h"><b>{x.data.term}</b><span>{lang === 'zh' ? x.data.zh : x.data.zh}</span></div>
-            <p class="sum" set:html={highlight(x.data.summary)} />
-            <div class="tags">{(x.data.lever ?? []).map((l) => <span>{s.levers[l]}</span>)}{(x.data.visuals ?? []).includes('interactive') && <span>{s.visuals.interactive}</span>}</div>
-          </a>
-        ))}
-      </div>
+  {fields.map(({ f, groups }) => (
+    <section class="field" id={f.id} style={`--acc:var(--field-${f.id});--tint:var(--field-${f.id}-tint)`}>
+      <h2><a href={href(`${lang}/fields/${f.id}/`)}><i></i>{f[lang]}</a></h2>
+      <p>{f.blurb[lang]}</p>
+      {groups.map(({ d, items }) => (
+        <div class="disc">
+          <h3><a href={href(`${lang}/fields/${f.id}/${d.id}/`)}>{d[lang]}</a><span>{s.termCount(items.length)}</span></h3>
+          <div class="grid">{items.map((x) => <TermCard x={x} search={searchText(x.slug)} />)}</div>
+        </div>
+      ))}
     </section>
   ))}
   <p class="empty" id="empty" hidden>{s.noResults}</p>
+  <section class="browse">
+    <h2>{s.byField}</h2>
+    <div class="chips">{FIELDS.map((f) => {
+      const n = mine.filter((x) => x.where.field.id === f.id).length;
+      return <a class={`chip${n ? '' : ' none'}`} href={href(`${lang}/fields/${f.id}/`)} style={`--acc:var(--field-${f.id});--tint:var(--field-${f.id}-tint)`}>{f[lang]}<span>{n}</span></a>;
+    })}</div>
+    <h2>{s.byIndustry}</h2>
+    <div class="chips">{usedIndustries.map(({ i, n }) => <a class="chip" href={href(`${lang}/industries/${i.id}/`)}>{i[lang]}<span>{n}</span></a>)}</div>
+  </section>
   <script>
     const q = document.getElementById('q') as HTMLInputElement;
     const cards = [...document.querySelectorAll<HTMLElement>('.tcard')];
@@ -58,7 +72,7 @@ const searchText = (slug: string) => {
         c.hidden = !hit;
         if (hit) shown++;
       }
-      for (const sec of document.querySelectorAll<HTMLElement>('.domain')) sec.hidden = !sec.querySelector('.tcard:not([hidden])');
+      for (const el of document.querySelectorAll<HTMLElement>('.disc, .field')) el.hidden = !el.querySelector('.tcard:not([hidden])');
       document.getElementById('empty')!.hidden = shown > 0;
     };
     q.addEventListener('input', run);

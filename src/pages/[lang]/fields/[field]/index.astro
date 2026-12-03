@@ -1,0 +1,32 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import TermCard from '../../../../components/TermCard.astro';
+import { loadTerms } from '../../../../lib';
+import { t, href, LANGS, other } from '../../../../i18n/ui';
+import { FIELDS, type Field } from '../../../../data/taxonomy';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => FIELDS.map((f) => ({ params: { lang, field: f.id }, props: { f } })));
+}
+const { f } = Astro.props as { f: Field };
+const { lang } = Astro.params as { lang: 'en' | 'zh' };
+const s = t(lang);
+const mine = (await loadTerms()).filter((x) => x.lang === lang && x.where.field.id === f.id);
+const groups = f.disciplines.map((d) => ({ d, items: mine.filter((x) => x.where.discipline.id === d.id) }));
+const empty = groups.filter((g) => !g.items.length);
+---
+<Base lang={lang} title={`${f[lang]} · ${s.siteName}`} description={f.blurb[lang]} alt={href(`${other(lang)}/fields/${f.id}/`)} field={f.id}>
+  <section class="hero small">
+    <nav class="trail"><a href={href(`${lang}/`)}>{s.home}</a></nav>
+    <h1>{f[lang]}</h1>
+    <p>{f.blurb[lang]}</p>
+  </section>
+  {groups.filter((g) => g.items.length).map(({ d, items }) => (
+    <section class="disc">
+      <h3><a href={href(`${lang}/fields/${f.id}/${d.id}/`)}>{d[lang]}</a><span>{s.termCount(items.length)}</span></h3>
+      <div class="grid">{items.map((x) => <TermCard x={x} />)}</div>
+    </section>
+  ))}
+  {!mine.length && <p class="empty">{s.noResults}</p>}
+  {empty.length > 0 && <p class="soon"><b>{s.comingSoon}</b>{empty.map((g) => <span>{g.d[lang]}</span>)}</p>}
+</Base>

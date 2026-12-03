@@ -1,0 +1,25 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import TermCard from '../../../../components/TermCard.astro';
+import { loadTerms } from '../../../../lib';
+import { t, href, LANGS, other } from '../../../../i18n/ui';
+import { INDUSTRIES, type Industry } from '../../../../data/industries';
+
+export async function getStaticPaths() {
+  const all = await loadTerms();
+  // only industries that some term is tagged with get a page
+  return LANGS.flatMap((lang) => INDUSTRIES.filter((i) => all.some((x) => x.data.industries?.includes(i.id))).map((i) => ({ params: { lang, industry: i.id }, props: { i } })));
+}
+const { i } = Astro.props as { i: Industry };
+const { lang } = Astro.params as { lang: 'en' | 'zh' };
+const s = t(lang);
+const mine = (await loadTerms()).filter((x) => x.lang === lang && x.data.industries?.includes(i.id));
+---
+<Base lang={lang} title={`${i[lang]} · ${s.siteName}`} description={s.industryIntro} alt={href(`${other(lang)}/industries/${i.id}/`)} field="engineering">
+  <section class="hero small">
+    <nav class="trail"><a href={href(`${lang}/`)}>{s.home}</a><span>{s.industries} · {i.group[lang]}</span></nav>
+    <h1>{i[lang]}</h1>
+    <p>{s.industryIntro}</p>
+  </section>
+  <div class="grid">{mine.map((x) => <TermCard x={x} showPlace />)}</div>
+</Base>
