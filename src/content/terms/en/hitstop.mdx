@@ -34,70 +34,65 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import HitstopDemo from '../../../components/visuals/HitstopDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Set the freeze to 0 and strike: the same animation suddenly feels weightless." flush>
+<Figure n={1} kind="interactive" caption="Drop the freeze to 0 and attack: the same animation suddenly feels weightless." flush>
   <HitstopDemo />
 </Figure>
 
-## What it names
+## What it is
 
-“The hits feel weak.” The animation is fine, the damage numbers are fine, the sound is fine. What’s missing is a pause. In the real world a fist meeting a body slows down; on screen, a strike that continues at full speed reads as if it brushed past.
+The swing animation is clean, damage numbers pop up, the sound effect plays—and yet attacks feel like slicing through air. In reality, a fist slows down when it meets a body; on screen, a weapon moving through a target at constant speed looks like a near miss.
 
-Hitstop stops the clock for both fighters for a few frames at the moment of contact. The eye gets time to register *that something happened here*, and the freeze length becomes a way to say *how hard*.
+Hitstop pauses both the attacker and the target for a few frames at the moment of contact. That brief hitch gives the eye time to register the collision, and varying its length tells the player how heavy the blow was.
 
-<Callout title="Both sides freeze.">Freezing only the victim looks like a stun. Freezing both, and shaking the one who was hit, reads as impact.<Cite n={1} /></Callout>
+<Callout title="Freeze both, shake only the target">Freezing just the target looks like a status stun. Stopping both fighters while applying a short, tapering shake to the target is what sells the impact.<Cite n={1} /></Callout>
 
 ## Where the name comes from
 
-Japanese developers call it ヒットストップ, literally “hit stop”. Fighting-game players more often say *hitlag*, the name used on SmashWiki. Both mean the same freeze.<Cite n={1} />
+Japanese action-game developers coined ヒットストップ (*hit stop*). Fighting-game communities (including SmashWiki) more commonly call it *hitlag*.<Cite n={1} />
 
 ## Numbers
 
-| Parameter | Value | Note |
+| Item | Value | Note |
 |---|---|---|
-| *Smash Ultimate* | **⌊d × 0.65 + 6⌋ frames** | d = damage dealt; before multipliers.<Cite n={1} /> |
-| Light hit (≈ 5%) | **≈ 9 frames ≈ 150 ms** | From the same formula. |
-| Cap in *Ultimate* | **30 frames** | 20 in *Melee*.<Cite n={1} /> |
-| No damage | **0 frames** | No hit, no freeze.<Cite n={1} /> |
+| *Smash Ultimate* | **⌊d × 0.65 + 6⌋ frames** | `d` = damage dealt before multipliers.<Cite n={1} /> |
+| Light hit (≈ 5%) | **≈ 9 frames (150 ms)** | From the formula above. |
+| Cap | **20–30 frames** | 20 in *Melee*, 30 in *Ultimate*.<Cite n={1} /> |
+| Zero-damage hit | **0 frames** | No damage, no freeze.<Cite n={1} /> |
 
-<Callout title="Scale it.">A single fixed value makes every hit feel the same. Tie the freeze to damage, so a jab and a finisher feel different.</Callout>
+Using a single constant for every move flattens combat. Scaling the freeze with damage or attack weight is what separates a quick jab from a finisher.
 
 ## Easily confused
 
 <Cards>
-  <Card term="hitstun" field="what follows">The time the victim *can’t act* after the freeze. Hitstop is about feel; hitstun is about game balance.</Card>
-  <Card term="screen shake" field="often paired">Moves the camera, not time. Works well with hitstop but can’t replace it.</Card>
-  <Card term="slow motion" field="a longer cousin">Slows time for seconds, not frames. Reserved for rare, dramatic moments.</Card>
+  <Card term="hitstun" field="combat balance">The recovery window *after* the freeze during which the target still can’t act. Hitstop sells weight; hitstun controls combo windows.</Card>
+  <Card term="screen shake" field="camera effect">Jolts the viewport without pausing motion. Pairs well with hitstop, but can’t carry impact on its own.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Freezing the whole game**, including UI and music, so the game looks like it hitched.
-2. **One length for every hit.** Weight disappears when nothing is heavier than anything else.
-3. **Freezing too long on rapid hits**: a ten-hit combo with 10 frames each adds almost two seconds.
-4. **Not buffering input during the freeze**, so presses made in the freeze are lost.
+1. **Pausing the whole game loop** — freezing the HUD, timers, and music makes every hit look like a dropped frame.
+2. **One fixed duration for all attacks** — light pokes and heavy finishers end up feeling identical.
+3. **Full hitstop on multi-hit combos** — ten rapid hits at 10 frames each quietly add nearly two seconds of dead time.
+4. **Dropping inputs during the freeze** — if the player buffers a dodge or follow-up during hitstop and the game ignores it, controls feel sluggish.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Land a light hit and a heavy hit | <span class="ok">✓</span> heavy freezes visibly longer |
-| Freeze-frame the recording | <span class="ok">✓</span> both fighters stop; only the victim shakes |
-| Press attack during the freeze | <span class="ok">✓</span> the press is kept and comes out after |
-| Watch the HUD during a freeze | <span class="ok">✓</span> timers and music keep going |
-| Set hitstop to 0 | <span class="no">✕</span> hits feel like they slide |
+| Land a light attack and a heavy attack | <span class="ok">✓</span> heavy attack freezes noticeably longer |
+| Step through a recording of the hit | <span class="ok">✓</span> both fighters pause; only the target shakes |
+| Press an action button during the freeze | <span class="ok">✓</span> input is buffered and fires right after |
+| Watch the HUD and audio during a hit | <span class="ok">✓</span> timers and music continue uninterrupted |
 
 ## Say it to an AI
 
 <Prompt vague="Make the hits feel more powerful.">
-Add hitstop: when an attack connects, freeze the attacker and the target for N frames at 60 fps, where N = floor(damage × 0.65 + 6), capped at 20. During the freeze, shake only the target a few pixels, tapering off, and keep the UI, music and input buffer running. Expose the formula as a named function `hitstopFrames(damage)`. Check: a 5-damage hit freezes 9 frames, a 20-damage hit freezes 19.
+Add hitstop to melee hits: when an attack connects, freeze both the attacker’s and target’s animations and movement for `floor(damage * 0.65 + 6)` frames at 60 fps, capped at 20 frames (and scaled down on rapid multi-hit combos). Shake only the target by a few pixels with quick decay during the freeze. Keep UI, audio, and the input buffer running normally so presses during hitstop aren’t dropped.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **emphasis by interruption**: you mark something as important by briefly stopping everything else.
+## In other fields
 
 <Cards>
-  <Card term="impact frame" field="animation">A frame or two of stark, often inverted drawing at the moment of a hit.<Fragment slot="breaks">Where it breaks: it changes the picture, not the timing.</Fragment></Card>
-  <Card term="dramatic pause" field="speech">A speaker stops right before or after the key line.<Fragment slot="breaks">Where it breaks: a pause in speech can last seconds; a hitstop over half a second feels like lag.</Fragment></Card>
-  <Card term="haptic tick" field="interface design">A short vibration confirms a toggle or a snap point.<Fragment slot="breaks">Where it breaks: it adds a sensation instead of stopping motion.</Fragment></Card>
+  <Card term="impact frame" field="2D animation">Achieves a similar jolt in anime by flashing 1–3 stark high-contrast drawings rather than pausing motion.</Card>
+  <Card term="dramatic pause" field="public speaking">Leaving a beat of silence right before or after a key line to make it land.<Fragment slot="breaks">A spoken pause can last seconds; hitstop past half a second just feels like lag.</Fragment></Card>
 </Cards>

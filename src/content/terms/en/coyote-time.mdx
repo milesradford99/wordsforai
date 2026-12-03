@@ -38,17 +38,17 @@ import CoyotePlayground from '../../../components/visuals/CoyotePlayground.astro
 import CoyoteWindows from '../../../components/visuals/CoyoteWindows.astro';
 import CoyoteOrigin from '../../../components/visuals/CoyoteOrigin.astro';
 
-<Figure n={1} kind="interactive" caption="Drag the window to 0 and the same press fails." flush>
+<Figure n={1} kind="interactive" caption="Drag the window to 0 and the same press falls straight off." flush>
   <CoyotePlayground />
 </Figure>
 
-## What it names
+## What it is
 
-“I pressed jump, but I fell.” The player saw the edge and pressed in time by any human standard. The game said no, because the character’s feet had left the ground two frames earlier. Nobody can perceive 33 milliseconds, so the failure feels unfair rather than earned.
+In a platformer, you see the edge coming, press jump right on time, and drop straight into the pit anyway—because the character’s feet left the ground two frames earlier. Nobody can perceive 33 milliseconds, so the miss feels like a dropped input rather than a mistake.
 
-Coyote time separates *where the physics says you are* from *where the player believes you are*, and sides with the player for a few frames. Once you know the word, you start to see it everywhere: systems that quietly forgive human timing.
+Coyote time keeps jump active for roughly a tenth of a second after walking off a ledge. The physics knows you’re airborne, but for a few frames the game goes along with what the player expects.
 
-<Callout title="Its twin.">Jump buffering forgives the opposite mistake, pressing a little *before* landing. Fig. 2 draws both on one jump.</Callout>
+<Callout title="Its usual partner: jump buffering">Coyote time catches presses that are a little *late* after leaving the ground. **Jump buffering** catches presses that are a little *early* before landing. Good platformers ship both (Fig. 2).</Callout>
 
 <Figure n={2} kind="static" caption="Two forgiveness windows on a single jump.">
   <CoyoteWindows />
@@ -56,60 +56,55 @@ Coyote time separates *where the physics says you are* from *where the player be
 
 ## Where the name comes from
 
-Cartoon coyotes famously sprint straight off a cliff, keep running on thin air, and fall only when they look down. Designers borrowed the joke: for a moment after leaving the ground, the character may act as if it hasn’t noticed yet.<Cite n={4} />
+Cartoon coyotes regularly sprint past a cliff edge, keep running on thin air, and only fall once they look down. Designers borrowed the gag: for a brief moment after leaving a ledge, the character gets to act as if it hasn’t noticed.<Cite n={4} />
 
-<Figure n={3} kind="animated" caption="Running on air until you notice." flush>
+<Figure n={3} kind="animated" caption="Running on air until you look down." flush>
   <CoyoteOrigin />
 </Figure>
 
 ## Numbers
 
-| Parameter | Value | Note |
+| Item | Value | Note |
 |---|---|---|
-| Window | **80–150 ms** | Common starting range; tune by playtesting.<Cite n={3} /> |
-| *Celeste* | **0.1 s** | `JumpGraceTime` in the published player code.<Cite n={1} /> |
-| At 60 fps | **≈ 6 frames** | Count seconds, not frames. |
-| Uses per fall | **1** | Cleared by the jump it grants.<Cite n={1} /> |
+| Starting range | **80–150 ms** | Pick a starting value, then tune by playtesting.<Cite n={3} /> |
+| *Celeste* | **0.1 s** | `JumpGraceTime` in the published player source.<Cite n={1} /> |
+| At 60 fps | **≈ 6 frames** | Useful for intuition only—always measure in seconds. |
+| Uses per fall | **1** | Clear the timer as soon as the jump fires.<Cite n={1} /> |
 
-<Callout title="Why seconds.">Six frames is 100 ms at 60 fps but only 42 ms at 144 fps, so a frame-counted window quietly shrinks on fast screens.</Callout>
+<Callout title="Always count seconds, not frames">Six frames is 100 ms at 60 fps, but only 42 ms at 144 fps. Counting frames quietly punishes players on high-refresh monitors.</Callout>
 
 ## Easily confused
 
 <Cards>
-  <Card term="jump buffering" field="the mirror image">Forgives pressing too *early*, before landing; coyote time forgives pressing too *late*, after leaving. Good platformers ship both.</Card>
-  <Card term="ledge grab" field="a different fix">Catches a jump that fell short. It forgives distance, not timing.</Card>
-  <Card term="input latency" field="a cause, not a cure">The delay between pressing and reacting. Latency makes coyote time feel necessary; it doesn’t replace fixing the latency.</Card>
+  <Card term="jump buffering" field="mirror technique">Queues a jump pressed a few frames *before* landing so it triggers the instant you touch down.</Card>
+  <Card term="input latency" field="root cause">The delay between pressing a button and seeing a reaction. Coyote time softens the pain of latency, but it doesn’t fix it.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Not clearing it on jump.** Players get a free mid-air second jump.
-2. **Counting frames.** The window changes with the frame rate.
-3. **Making it long.** Past roughly 200 ms players can see themselves running on air, and jumps feel floaty.
-4. **Granting it after a knock-back**, when being hit off a ledge is meant to cost something.
+1. **Forgetting to clear the timer on jump** — players can mash jump inside the window for a free mid-air double jump.
+2. **Counting frames instead of delta time** — the window shrinks on faster displays.
+3. **Making the window too generous** — past ~200 ms players can visibly see themselves jumping off thin air, and movement feels floaty.
+4. **Triggering it after knock-back** — being hit off a platform is supposed to cost you, not hand you a free recovery.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Press jump 90 ms after leaving the edge | <span class="ok">✓</span> jumps |
-| Press jump 160 ms after leaving the edge | <span class="no">✕</span> falls |
-| Press twice inside the window | <span class="ok">✓</span> one jump only |
-| Repeat at 30, 60 and 144 fps | <span class="ok">✓</span> same results |
-| Look for the window in code | <span class="ok">✓</span> one named constant |
+| Press jump 90 ms after walking off a ledge | <span class="ok">✓</span> jumps cleanly |
+| Press jump 160 ms after walking off a ledge | <span class="no">✕</span> falls |
+| Press jump twice inside the window | <span class="ok">✓</span> only one jump fires |
+| Repeat at 30, 60, and 144 fps | <span class="ok">✓</span> identical 90 ms / 160 ms cutoff |
 
 ## Say it to an AI
 
 <Prompt vague="Make the jumping feel better.">
-Add 100 ms of coyote time: the player can still jump for 100 ms after walking off a ledge. Measure it in seconds, not frames. Clear the timer when the jump is used, so it can’t become a double jump, and don’t grant it after a knock-back. Expose it as a named constant `COYOTE_TIME`. Test at 60 and 144 fps: a press 90 ms after the edge jumps; a press at 160 ms falls.
+Add 100 ms of coyote time when the player walks off a ledge: pressing jump within 100 ms of leaving the ground should still trigger a normal jump. Track the timer with delta time in seconds, never frame counts. Clear the timer immediately once the jump is used so it can’t double-jump, and don’t activate it if the player left the ground by jumping or taking knock-back. Put the duration in a config constant so we can tune it, and verify at both 60 and 144 fps that a press at 90 ms jumps while 160 ms falls.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **forgiveness windows**: a system waits a beat before treating a person’s imperfect timing as final.
+## In other fields
 
 <Cards>
-  <Card term="undo toast" field="interface design">“Deleted · Undo” for five seconds instead of a confirmation dialog. It forgives a decision after it’s made.<Fragment slot="breaks">Where it breaks: undo needs a reversible action, and a jump isn’t one.</Fragment></Card>
-  <Card term="hysteresis" field="control systems">A thermostat doesn’t flip at exactly 20.0°; a band around the threshold stops it chattering.<Fragment slot="breaks">Where it breaks: hysteresis is symmetric; coyote time forgives one direction only.</Fragment></Card>
-  <Card term="grace period" field="billing">A subscription keeps working for a few days after a failed payment.<Fragment slot="breaks">Where it breaks: it runs in days, and the debt is still owed.</Fragment></Card>
+  <Card term="undo toast" field="interface design">Showing “Deleted · Undo” for five seconds instead of blocking with a confirmation modal.<Fragment slot="breaks">Undo only works when the action is reversible; a jump isn’t.</Fragment></Card>
+  <Card term="hysteresis" field="control systems">A thermostat leaves a small dead band around 20 °C so minor fluctuations don’t make it chatter on and off.</Card>
 </Cards>

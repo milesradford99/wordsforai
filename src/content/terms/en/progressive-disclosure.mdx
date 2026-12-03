@@ -33,68 +33,55 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import DisclosureDemo from '../../../components/visuals/DisclosureDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Fourteen decisions or three. Same dialog, same power." flush>
+<Figure n={1} kind="interactive" caption="Same export dialog: fourteen decisions up front, or three." flush>
   <DisclosureDemo />
 </Figure>
 
-## What it names
+## What it is
 
-You open the export dialog to save a PDF and face fourteen fields: margins, DPI, colour space, PDF/A. Nearly all of them have sensible defaults. You just wanted to press Export, but now you’re not sure whether you’re allowed to.
+You open an export dialog just to save a PDF and get hit with fourteen fields—margins, DPI, colour profile, PDF/A compliance. Almost all of them already have sensible defaults, yet seeing them all at once makes you hesitate before clicking Export.
 
-Progressive disclosure splits features into the ones most people need now and the ones a few people need sometimes. The first group is on screen; the second waits behind a clearly labelled step such as “More options” or “Advanced”. Nothing is removed, it’s just ordered.
+Progressive disclosure keeps full capability without dumping it all on the first screen: show the few choices most people make every time, and tuck specialised controls behind a clearly labelled toggle like “More export options”. Jakob Nielsen’s 2006 write-up set out the rule of thumb still used today: surface the essentials first, reveal secondary controls on request.<Cite n={1} /><Cite n={3} />
 
-<Callout title="The hard part is the split.">Deciding what goes first needs data or research about what people actually use. Hide the wrong thing and you’ve made the common task harder.<Cite n={1} /></Callout>
+<Callout title="The split has to come from real usage">Guessing which controls are “advanced” often hides something people actually need every day. Base the split on analytics or user research, not internal assumptions.<Cite n={1} /></Callout>
 
-## Where the name comes from
+## Design guidelines
 
-The term comes from interaction design. Jakob Nielsen’s 2006 article set out the standard version: show the most important options first, and offer the specialised ones on request.<Cite n={1} /><Cite n={3} />
-
-## Numbers
-
-| Parameter | Value | Note |
-|---|---|---|
-| Levels | **≤ 2** | Beyond two, users get lost.<Cite n={1} /> |
-| First screen | **the common few** | Choose them from usage data, not opinion. |
-| Trigger label | **says what’s behind it** | “More export options” beats “More”. |
-| Defaults | **sensible** | Hidden fields must not need changing for most people. |
+- **Stop at two levels**: nesting “More options” inside another “Advanced” section makes users lose their bearings.<Cite n={1} />
+- **Name what’s behind the toggle**: “Margins & colour profile” beats a vague “More” or “…”.
+- **Give hidden fields solid defaults**: most users should finish the task without ever opening the secondary panel.
+- **Remember the toggle state**: power users who rely on advanced controls shouldn’t have to reopen them every single time.
 
 ## Easily confused
 
 <Cards>
-  <Card term="staged disclosure" field="a sibling">Splits a task into sequential steps, like a wizard. Progressive disclosure hides optional depth inside one step.</Card>
-  <Card term="hiding features" field="the failure mode">Removing or burying things without a clear path. Disclosure keeps a visible way in.</Card>
-  <Card term="information scent" field="related">Whether the label tells you what’s behind it. A disclosure trigger needs strong scent.</Card>
+  <Card term="staged disclosure" field="sequential flow">Breaks a long workflow into numbered steps (like a checkout or setup wizard). Progressive disclosure keeps optional depth collapsed inside a single step.</Card>
+  <Card term="hiding features" field="failure mode">Burying controls in unmarked menus to look minimalist. Progressive disclosure always keeps a clear, visible way in.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Hiding what people use most** because the team thought it was advanced.
-2. **Vague triggers** like “More” or “…”, so nobody knows what’s behind them.
-3. **Three or more levels**, nested “Advanced” inside “Advanced”.
-4. **Forgetting the state**: the panel collapses every time, so frequent users open it again and again.
+1. **Hiding a common control** because the team internally considered it “advanced”.
+2. **Nesting three levels deep** — an “Advanced” drawer hiding yet another “Experimental” drawer.
+3. **Vague trigger labels** like “Other” or “Options” that give no clue what sits behind them.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Complete the most common task | <span class="ok">✓</span> without opening anything |
-| Find an advanced setting | <span class="ok">✓</span> in one step, by its label |
-| Count decisions on the first screen | <span class="ok">✓</span> a handful, not a dozen |
-| Check nesting depth | <span class="ok">✓</span> two levels or fewer |
-| Hide a commonly used option | <span class="no">✕</span> task gets slower |
+| Complete the most common task (e.g. default PDF export) | <span class="ok">✓</span> finish in 2–3 decisions without expanding anything |
+| Locate a specialised setting (e.g. DPI) | <span class="ok">✓</span> one click away under a self-explanatory label |
+| Audit disclosure nesting across the dialog | <span class="ok">✓</span> at most two levels deep |
 
 ## Say it to an AI
 
 <Prompt vague="Simplify the export dialog.">
-Apply progressive disclosure to the export dialog. Show only Format, Pages and File name by default, with sensible defaults for everything else. Put the other eleven options behind a button labelled “More options” that expands in place, and remember whether it was open last time. Don’t nest any further levels. A user who exports with defaults should face exactly three decisions.
+Refactor the export dialog with progressive disclosure: show only Format, Page range, and File name by default, with sensible defaults for everything else. Move the remaining layout and colour settings into an inline collapsible section labelled “More layout & colour options”, and persist its open/closed state per user. Don’t add a third nesting level—someone doing a standard PDF export shouldn’t have to expand anything.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **managing attention**: deciding what someone sees first so the rest doesn’t compete.
+## In other fields
 
 <Cards>
-  <Card term="inverted pyramid" field="journalism">The most important facts first, details further down.<Fragment slot="breaks">Where it breaks: readers can just stop; users must still be able to reach the details.</Fragment></Card>
-  <Card term="appendix" field="technical writing">The main text stays readable; the tables live at the back.<Fragment slot="breaks">Where it breaks: an appendix is read rarely; advanced options are used regularly by some.</Fragment></Card>
-  <Card term="tasting menu vs. à la carte" field="restaurants">A set menu for most diners, the full card on request.<Fragment slot="breaks">Where it breaks: switching costs a conversation, not a click.</Fragment></Card>
+  <Card term="inverted pyramid" field="journalism">Lead with the essential facts in the first paragraph and put supporting details further down so busy readers can stop early.</Card>
+  <Card term="set menu vs. full menu" field="restaurants">Most diners pick quickly from the front-page set menu, while regulars can flip to the full à la carte list.</Card>
 </Cards>

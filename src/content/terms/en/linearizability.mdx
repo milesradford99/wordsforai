@@ -31,70 +31,57 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import LinearizabilityDemo from '../../../components/visuals/LinearizabilityDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Each bar is one operation from start to finish. Click a read to change its result and watch the checker." flush>
+<Figure n={1} kind="interactive" caption="Each bar spans an operation from call to return. Click a read to alter its value and watch the checker." flush>
   <LinearizabilityDemo />
 </Figure>
 
-## What it names
+## What it is
 
-You save a setting, the server says OK, you refresh, and the old value comes back. Nothing was lost, the write simply hasn’t reached the replica you read from. For a profile page that’s an annoyance; for a lock service or a bank balance it’s a bug.
+You save a setting, the server returns 200 OK, you refresh, and the old value reappears. Nothing was lost—your read just landed on a replica that hadn’t caught up yet. On a profile page that’s merely annoying; on a distributed lock or a bank ledger it’s a serious bug.
 
-Linearizability is the promise that a replicated object behaves like a single copy. Each operation takes effect at one instant, its *linearization point*, somewhere between when it was called and when it returned. If one operation finished before another started, everyone sees them in that order.
+Defined by Maurice Herlihy and Jeannette Wing in 1990 and ranked by Jepsen among the strongest single-object consistency models, **linearizability** makes a replicated object behave as if there were only one copy.<Cite n={1} /><Cite n={2} /> Each operation appears to take effect at a single *linearization point* between its call and its return; if operation A finishes before operation B begins, every client sees A before B.
 
-<Callout title="Overlap is where the freedom is.">If a read overlaps a write in time, it may return either the old or the new value. Once the write has returned, every later read must see it.<Cite n={2} /></Callout>
+<Callout title="Freedom exists only during overlap">When a read overlaps a write in time, returning either the old or the new value is legal. Once the write has returned, every subsequent read must see that value or a newer one.<Cite n={2} /></Callout>
 
-## Where the name comes from
+## Properties and trade-offs
 
-Maurice Herlihy and Jeannette Wing defined it in 1990: a history is linearizable if its operations can be put in one order that is legal for the object and respects the real-time order of non-overlapping operations.<Cite n={1} /> Jepsen calls it one of the strongest single-object consistency models.<Cite n={2} />
-
-## Numbers
-
-Linearizability is a yes-or-no property of a history, not a tunable number.
-
-| Parameter | Value | Note |
-|---|---|---|
-| Real-time order | **respected** | If A ends before B starts, A comes first.<Cite n={1} /> |
-| Scope | **single object** | Composes: a system of linearizable objects is linearizable.<Cite n={1} /> |
-| Under partition | **some side must wait or fail** | You can’t have it and full availability at once.<Cite n={2} /> |
-| Checking a history | **expensive** | In general NP-complete; tools like Knossos and Porcupine search for an order. |
+- **Respects real-time order**: non-overlapping operations must appear in the order they actually happened.<Cite n={1} />
+- **Single-object scope and composability**: combining linearizable objects yields a linearizable system.<Cite n={1} />
+- **Costs availability under partitions**: when the network splits, the minority side must reject or stall rather than serve potentially stale data.<Cite n={2} />
+- **Checking histories is expensive**: verifying whether a recorded concurrent history is linearizable is NP-complete in general, typically handled by checkers like Knossos or Porcupine.
 
 ## Easily confused
 
 <Cards>
-  <Card term="sequential consistency" field="weaker">One order for everyone, but it needn’t match real time. A read after a completed write may still be stale.</Card>
-  <Card term="serializability" field="transactions">Transactions appear in *some* serial order, not necessarily real-time order. Both together is *strict serializability*.</Card>
-  <Card term="eventual consistency" field="much weaker">Replicas converge if writes stop. No promise about what any single read returns.</Card>
+  <Card term="sequential consistency" field="weaker">Everyone agrees on a single order, but it doesn’t have to match real time—a read starting after a completed write can still be stale.</Card>
+  <Card term="serializability" field="multi-object transactions">Guarantees transactions behave like *some* serial order, not necessarily real-time order. Combining both gives **strict serializability**.</Card>
+  <Card term="eventual consistency" field="much weaker">Replicas converge once writes stop, with no guarantee about what any individual read sees right now.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Reading from any replica** after writing to the leader, so a client reads its own write as stale.
-2. **Calling it “strong consistency”** without saying which model, then discovering it was something weaker.
-3. **Trusting clocks**: ordering by wall-clock timestamps breaks when clocks drift.
-4. **Testing on a healthy cluster**: violations appear during partitions and failovers.
+1. **Writing to the leader and reading from any follower** — clients can read stale values right after their own confirmed writes.
+2. **Saying “strong consistency” without naming the model** — teams end up talking past each other when one assumes linearizability and another implements something weaker.
+3. **Ordering by wall-clock timestamps** — clock skew breaks real-time ordering across nodes.
+4. **Testing only on a healthy cluster** — linearizability bugs almost always surface during failovers and network partitions.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Write, wait for OK, read from another node | <span class="ok">✓</span> new value |
-| Record a concurrent history under faults (e.g. Jepsen) | <span class="ok">✓</span> checker finds a valid order |
-| Partition the leader away | <span class="ok">✓</span> minority side refuses or waits, rather than answering stale |
-| Two clients acquire the same lock | <span class="ok">✓</span> exactly one succeeds |
-| Read from followers without a lease or read index | <span class="no">✕</span> stale reads possible |
+| Write, wait for acknowledgement, then read from another node | <span class="ok">✓</span> returns the new value or newer |
+| Inject network partitions while recording concurrent reads/writes | <span class="ok">✓</span> Porcupine or Knossos finds a valid linearizable order |
+| Partition the leader away from the majority | <span class="ok">✓</span> isolated side stalls or errors instead of serving stale state |
+| Two clients race to acquire the same lock | <span class="ok">✓</span> at most one succeeds |
 
 ## Say it to an AI
 
 <Prompt vague="Make the data consistent.">
-Make reads of the config store linearizable: once a write has been acknowledged, every read that starts afterwards, from any client and any node, must return that value or a newer one. Serve reads through the leader with a read index (or a leader lease), never from a follower’s local state. Add a Jepsen-style test that records a history of concurrent reads and writes while partitioning the leader, and checks it with a linearizability checker such as Porcupine.
+Make reads on the config store linearizable: once a write is acknowledged, any read that starts afterwards—from any client or node—must return that value or a newer one. Route reads through the leader using a read index or leader lease rather than reading a follower’s local state. Add a fault-injection test that runs concurrent reads and writes while partitioning the leader, records call/return timestamps, and validates the history with a linearizability checker like Porcupine.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **consistency models**: what different observers are allowed to see, and in what order.
+## In other fields
 
 <Cards>
-  <Card term="single source of truth" field="data management">One authoritative copy that everything reads.<Fragment slot="breaks">Where it breaks: that’s an organisational rule; linearizability is a precise condition on histories.</Fragment></Card>
-  <Card term="atomic commit" field="databases">A multi-step change appears all at once or not at all.<Fragment slot="breaks">Where it breaks: atomicity is about one change; linearizability is about ordering many.</Fragment></Card>
-  <Card term="live broadcast" field="media">Everyone watching sees the goal at the same time.<Fragment slot="breaks">Where it breaks: broadcast delays differ by seconds, and nobody calls it a bug.</Fragment></Card>
+  <Card term="atomic commit" field="databases">Ensures a single multi-step write happens all at once or not at all; linearizability governs the real-time ordering across many separate operations.</Card>
 </Cards>

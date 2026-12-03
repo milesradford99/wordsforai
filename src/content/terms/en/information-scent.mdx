@@ -32,70 +32,56 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import ScentDemo from '../../../components/visuals/ScentDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Try the task with weak labels, then with strong ones. Turn on the bars to see the scent." flush>
+<Figure n={1} kind="interactive" caption="Try the task with vague labels first, then switch to clear ones. Toggle the bars to inspect the scent." flush>
   <ScentDemo />
 </Figure>
 
-## What it names
+## What it is
 
-A customer wants a refund for a broken mug. The menu says *Services, Resources, My stuff, Solutions, Support*. Every label could contain it and none promises it, so they guess, click, go back, and guess again.
+A customer wants a refund for a broken mug. The top nav reads *Services, Resources, My stuff, Solutions, Support*. Any of them *might* have refunds and none of them promises it, so the customer clicks, hits Back, and guesses again.
 
-Information scent is how strongly a label, link or snippet suggests that the goal lies behind it. People don’t read a whole site; they follow the strongest scent at each step, and give up when it weakens. Good navigation is a trail where the scent gets stronger with every click.
+**Information scent** is how clearly a link, label, or snippet signals that what you’re looking for sits behind it. People don’t read a site top to bottom—they scan, follow the strongest cue, and leave for another site as soon as the trail goes cold.<Cite n={3} />
 
-<Callout title="It’s a property of the label and the task.">“Orders & returns” has strong scent for a refund and none for changing a password. Test labels against real tasks.</Callout>
+The metaphor comes from *information foraging theory*, developed by Peter Pirolli and Stuart Card at Xerox PARC, who noticed people searching for information behave much like animals deciding which patch of food is worth exploring.<Cite n={1} /><Cite n={2} />
 
-## Where the name comes from
+<Callout title="Scent depends on the task">“Orders & returns” has strong scent for a refund and zero scent for resetting a password. Always evaluate navigation labels against real user tasks.</Callout>
 
-Peter Pirolli and Stuart Card at Xerox PARC noticed that people searching for information behave like animals foraging for food, and built *information foraging theory* on that. Scent is the cue that tells the forager which patch is worth trying.<Cite n={1} /><Cite n={2} />
+## What to look for
 
-## Numbers
-
-Scent is measured with tasks, not a single constant.
-
-| Parameter | Value | Note |
-|---|---|---|
-| First-click success | **high** | If the first click is right, the task usually succeeds; test it with tree tests. |
-| Back-button rate | **low** | Frequent backtracking means the scent misled. |
-| Label wording | **the user’s words** | Match how people describe the task. |
-| Leaving | **when scent weakens** | Users move to another source rather than dig.<Cite n={3} /> |
+- **First-click accuracy**: when you give people a task, do most of them pick the right menu item on the first try? (Tree testing catches weak scent quickly.)
+- **Pogo-sticking**: heavy click → Back → click-neighbour patterns in analytics mean labels are vague or overlapping.
+- **User vocabulary over org charts**: naming menus after internal teams or product codenames kills scent for outsiders.
+- **Keep the trail intact on arrival**: if the link says “Returns & refunds” but the destination heading says “Customer Care Portal”, people immediately wonder if they landed in the wrong place.
 
 ## Easily confused
 
 <Cards>
-  <Card term="findability" field="the outcome">Whether people can find something at all. Scent is one of the main causes.</Card>
-  <Card term="discoverability" field="different question">Whether people notice a feature exists when they weren’t looking for it.</Card>
-  <Card term="SEO" field="adjacent">Getting found by search engines. A search result’s title and snippet also need scent.</Card>
+  <Card term="findability" field="outcome">Whether users can locate what they came for; information scent is one of the main drivers behind it.</Card>
+  <Card term="discoverability" field="different goal">Whether users notice a feature exists when they weren’t actively hunting for it.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Company words**: labels named after internal teams or products.
-2. **Clever or vague labels** like “Solutions” or “Explore”.
-3. **Several labels with the same scent**, so users must try each.
-4. **Losing scent on arrival**: the page’s heading doesn’t match the link that led there.
+1. **Catch-all buckets** like “Resources”, “Solutions”, or “Explore” that hide everything and describe nothing.
+2. **Competing labels** — putting “Help”, “Support”, and “FAQ” side by side forces a coin flip.
+3. **Mismatched destination headings** — accurate link text that drops into a generic page title breaks confidence right on arrival.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Give users a task and watch the first click | <span class="ok">✓</span> most choose the right link |
-| Compare link text with the destination heading | <span class="ok">✓</span> same words |
-| Read the menu with a task in mind | <span class="ok">✓</span> one item clearly stands out |
-| Check analytics for back-and-forth paths | <span class="ok">✓</span> rare |
-| Label everything “Resources” | <span class="no">✕</span> people guess |
+| Run a first-click test with 3–5 top tasks | <span class="ok">✓</span> most participants pick the right entry first |
+| Compare each nav link with its destination `<h1>` | <span class="ok">✓</span> key words match cleanly |
+| Inspect analytics for rapid back-and-forth paths | <span class="ok">✓</span> minimal pogo-sticking across top-level nav |
 
 ## Say it to an AI
 
 <Prompt vague="Improve the navigation.">
-Improve the information scent of the main menu. For each of these top tasks: get a refund, track an order, change a password, list the words customers use, and make sure exactly one menu label clearly matches each task. Replace vague labels such as “Services” and “Solutions” with task words like “Orders & returns”. Make each destination’s heading repeat the link text. Then run a first-click test with the same tasks.
+Strengthen the information scent of the main navigation for our top three tasks: requesting a refund, tracking an order, and changing a password. Flag any vague labels like “Services” or “Solutions”, replace them with plain task words customers actually use, and make sure each task maps cleanly to one menu item without overlap. Also align each destination page’s main heading with the link text that leads to it.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **managing attention**: guiding people towards what they want without making them read everything.
+## In other fields
 
 <Cards>
-  <Card term="wayfinding signage" field="architecture">Airport signs name destinations in travellers’ words: “Gates 20–40”, not “Pier B”.<Fragment slot="breaks">Where it breaks: a building has one layout; a website can show different paths to different people.</Fragment></Card>
-  <Card term="optimal foraging" field="ecology">Animals leave a patch when the gain drops below what they could get elsewhere.<Fragment slot="breaks">Where it breaks: the analogy is the theory’s origin, so it fits well; the difference is that designers can plant the scent.</Fragment></Card>
-  <Card term="headline" field="journalism">A good headline tells you whether to read on.<Fragment slot="breaks">Where it breaks: headlines are often written to attract, not to inform.</Fragment></Card>
+  <Card term="airport wayfinding" field="architecture">Good signs say “Gates 20–40” in the traveller’s own vocabulary rather than an internal code like “Pier B East”.</Card>
 </Cards>

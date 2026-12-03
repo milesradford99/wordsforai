@@ -35,69 +35,59 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import LatencyDemo from '../../../components/visuals/LatencyDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Same delay on both sides. Press both and compare which one felt slow." flush>
+<Figure n={1} kind="interactive" caption="Both sides have the exact same delay. Press each and notice which one feels sluggish." flush>
   <LatencyDemo />
 </Figure>
 
-## What it names
+## What it is
 
-“It feels slow.” You measure and the server answers in 800 ms, which is fine on paper. But nothing on screen changes for those 800 ms, so the user wonders whether the click registered, clicks again, and decides the app is sluggish.
+Your server answers in 800 ms—respectable on a dashboard—yet users keep complaining that the app feels sluggish. During those 800 ms nothing on screen moved, so they weren’t sure the click registered, clicked again, and assumed the app had stalled.
 
-Perceived latency is the delay as the person experiences it. It depends on the real delay, but also on what they see while waiting: an immediate reaction, a sign of progress, partial results. Two screens with identical timings can feel very different.
-
-<Callout title="Two numbers, not one.">Measure the real latency *and* the time until the first visible response. Users judge mostly by the second one.</Callout>
-
-## Where the name comes from
-
-The terms come from human-factors research on response times. Robert Miller described three response-time limits in 1968, and Jakob Nielsen popularised them for interfaces: 0.1 s, 1 s and 10 s.<Cite n={1} />
+Perceived latency is how long a wait *feels*. Raw response time matters, but what happens on screen during the wait—immediate button feedback, progressive rendering, honest progress indicators—often matters just as much. The classic benchmarks come from Robert Miller’s 1968 human-factors work, later popularised for UI by Jakob Nielsen: 0.1 s, 1 s, and 10 s.<Cite n={1} />
 
 ## Numbers
 
-| Parameter | Value | Note |
+| Threshold / Metric | Value | What it means |
 |---|---|---|
-| Feels instant | **≤ 0.1 s** | No feedback needed beyond the result.<Cite n={1} /> |
-| Flow of thought holds | **≤ 1 s** | The user notices but stays on task.<Cite n={1} /> |
-| Attention limit | **≈ 10 s** | Beyond this, show progress and allow other work.<Cite n={1} /> |
-| Good INP | **≤ 200 ms** | Next paint after an interaction, 75th percentile.<Cite n={3} /> |
-| Doherty threshold | **400 ms** | Responses under it keep people engaged.<Cite n={2} /> |
+| Feels instant | **≤ 0.1 s** | Feels like direct manipulation; no loading indicator needed.<Cite n={1} /> |
+| Flow stays intact | **≤ 1 s** | Users notice the pause, but stay focused on the task.<Cite n={1} /> |
+| Doherty threshold | **≤ 400 ms** | Below this, interaction stays brisk and engaging.<Cite n={2} /> |
+| Good web INP | **≤ 200 ms** | Time from input to next paint, 75th percentile.<Cite n={3} /> |
+| Attention limit | **≈ 10 s** | Past this, show real progress and let users do other work.<Cite n={1} /> |
+
+<Callout title="Track first paint, not just server time">A fast API still feels broken if main-thread work blocks the button’s pressed state for 300 ms. Measure both backend latency and time to first visible feedback.</Callout>
 
 ## Easily confused
 
 <Cards>
-  <Card term="latency" field="measurement">The actual time from request to response. Perceived latency is what that time feels like.</Card>
-  <Card term="throughput" field="capacity">How much work per second. A high-throughput system can still feel slow to each user.</Card>
-  <Card term="skeleton screen" field="a technique">A placeholder layout shown while loading. One tool for lowering perceived latency, not the concept.</Card>
+  <Card term="latency" field="raw timing">Measured end-to-end duration. Cutting real latency and reducing perceived latency complement each other.</Card>
+  <Card term="skeleton screen" field="one technique">Placeholder shapes shown while data loads. Helpful for ~1 s waits, but distracting if it flashes for 150 ms.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Only measuring the server.** The user waits for the paint, not the response.
-2. **Spinners for very short waits**: a spinner that flashes for 150 ms looks like a glitch.
-3. **No reaction to the press itself**, so users double-click and submit twice.
-4. **Fake progress bars** that stall at 99%, which make the wait feel longer.
+1. **Flashing spinners on fast requests** — a spinner that appears for 150 ms looks like a rendering glitch.
+2. **No reaction on press** — users assume the click missed and double-submit the form.
+3. **Fake progress bars that stall at 99%** — racing to 99% and sitting there for ten seconds feels worse than an honest spinner.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Press a button on a slow network | <span class="ok">✓</span> it visibly reacts within 100 ms |
-| Measure INP in the field | <span class="ok">✓</span> ≤ 200 ms at p75 |
-| Run an action that takes 3 s | <span class="ok">✓</span> progress or partial result is shown |
-| Double-click a submit button | <span class="ok">✓</span> only one submission |
-| Remove all feedback | <span class="no">✕</span> users think it froze |
+| Click a primary button on a throttled network | <span class="ok">✓</span> visible pressed/disabled state within 100 ms |
+| Double-click a submit button | <span class="ok">✓</span> only one request is sent |
+| Run an action that takes > 3 s | <span class="ok">✓</span> shows progress or streams partial results |
+| Check field INP | <span class="ok">✓</span> p75 ≤ 200 ms |
 
 ## Say it to an AI
 
 <Prompt vague="Make the app feel faster.">
-Reduce perceived latency on the Save button. Within 100 ms of the press, show a pressed state and disable the button so it can’t be submitted twice. If the request takes longer than 1 s, show a progress bar; if it takes longer than 10 s, let the user keep working and notify them when it finishes. Measure INP and keep it at or below 200 ms at the 75th percentile.
+Lower perceived latency on the Save button: show a pressed state and disable duplicate clicks within 100 ms, avoid flashing a spinner if the call finishes under 300 ms, show progress past 1 s, and move anything over 10 s to a background job with a completion notification. Also check the click handler for synchronous main-thread work so INP stays under 200 ms.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **managing expectations**: shaping what a wait feels like without changing its length.
+## In other fields
 
 <Cards>
-  <Card term="queue design" field="operations">Visible lines that keep moving feel shorter than hidden ones.<Fragment slot="breaks">Where it breaks: those waits last minutes, so the tricks differ.</Fragment></Card>
-  <Card term="coyote time" field="game feel">Forgives the player’s late press instead of hiding the system’s delay.<Fragment slot="breaks">Where it breaks: it changes the rules, not the feedback.</Fragment></Card>
-  <Card term="mirrors by the lift" field="architecture">A classic story: mirrors near lifts reduced complaints about waiting.<Fragment slot="breaks">Where it breaks: it distracts from the wait rather than informing about it.</Fragment></Card>
+  <Card term="mirrors by the lift" field="architecture">Putting mirrors in elevator lobbies famously cut wait complaints without making the lifts any faster.</Card>
+  <Card term="visible queues" field="operations">A line you can see moving feels much shorter than sitting in a waiting room with no idea where you stand.</Card>
 </Cards>
