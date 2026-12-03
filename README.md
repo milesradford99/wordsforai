@@ -11,12 +11,13 @@ It has two purposes:
 
 Every term has an interactive, animated or static figure, because most of these ideas are easier to **see** than to read.
 
-## The first twelve
+## Terms
 
 | Domain | Terms |
 |---|---|
 | Game feel | coyote time, hitstop |
 | Animation & motion | impact frame |
+| Visual art & aesthetics | chiaroscuro, atmospheric perspective, edge control, value over hue, notan |
 | Interaction design | perceived latency, optimistic UI, progressive disclosure, information scent |
 | Web & front end | graceful degradation |
 | Concurrency & distributed systems | liveness, deadlock freedom, linearizability |

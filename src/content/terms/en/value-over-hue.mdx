@@ -1,0 +1,75 @@
+---
+term: value over hue
+zh: 明度优先
+domain: art
+area: Colour & tone
+aliases: [value structure, value hierarchy, tonal structure]
+summary: Getting ==light-to-dark brightness (value) right before choosing colours (hue)==, because value carries form and readability even in black and white.
+lever: [principle]
+family: colour hierarchy
+visuals: [interactive]
+symptoms:
+  - the colours look nice individually but turn muddy together
+  - the image feels flat and noisy at the same time
+  - changing the colour palette breaks the whole scene
+related: [notan, chiaroscuro, atmospheric-perspective]
+sources:
+  - title: Wikipedia, Lightness (color)
+    url: https://en.wikipedia.org/wiki/Lightness
+    note: perceived lightness / value as the structural axis of visual perception
+  - title: Draw Paint Academy, “Value in Art”
+    url: https://drawpaintacademy.com/value/
+    note: why value structure determines readability more than hue choice
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ValueOverHueDemo from '../../../components/visuals/ValueOverHueDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Try the wild hue palette, then try the flat-value palette and flip on greyscale to see which one holds up." flush>
+  <ValueOverHueDemo />
+</Figure>
+
+## What it is
+
+You pick a gorgeous palette of terracotta, teal, ochre, and violet—and yet when you put them together in a scene, everything turns into a muddy, unreadable soup. Meanwhile, an illustrator paints a face in neon cyan and magenta and it somehow looks completely believable.
+
+Painters have an old saying for this: **value does all the work, colour gets all the credit.** *Value* is simply how light or dark a patch is.<Cite n={1} /><Cite n={2} /> Human vision reads shape, depth, and focal hierarchy primarily through value contrast; hue mostly sets mood. When your value ladder is clean, you can push colours surprisingly far and the image still holds. When values collide at the same mid-grey, even the tastiest palette collapses.
+
+<Callout title="The fastest sanity check">Strip the image to greyscale. If the subject vanishes into the background in black and white, tweaking hue or saturation won’t rescue it—you have to separate the values.</Callout>
+
+## Practical rules
+
+- **Build a 3- or 4-step value ladder first**: decide clearly what owns the lights, the midtones, and the darks before obsessing over exact colours.
+- **Watch out for “deceptive” hues**: pure yellow sits naturally near white, while pure blue sits naturally dark; two colours with the same saturation can have wildly different values.
+- **Separate subject from background by value**: place a light subject against a darker ground, or a dark silhouette against a bright sky.
+
+## Common mistakes
+
+1. **Parking every colour in the 40%–60% midtone band** — the image looks saturated yet lifeless because nothing is truly light or dark.
+2. **Using hue contrast alone to separate foreground from background** — red on green of equal lightness vibrates uncomfortably and disappears in greyscale.
+3. **Never checking the piece in black and white** — value clashes hide behind pretty colours until you remove hue.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Desaturate the image completely to greyscale | <span class="ok">✓</span> foreground, subject, and background still read cleanly at a glance |
+| Compare the subject’s value against the area directly behind it | <span class="ok">✓</span> clear lightness step separating them |
+| Swap the hue palette while keeping lightness fixed | <span class="ok">✓</span> the composition and depth still hold together |
+
+## Say it to an AI
+
+<Prompt vague="Fix the colours—it looks muddy and flat.">
+Rebalance this illustration with a clear value hierarchy before refining the hues: keep the sky in the bright upper value range, midground architecture in mid-values, and foreground silhouettes in deep darks so the focal character reads cleanly against the background. Check that the image still has strong separation when viewed in greyscale—avoid placing foreground and background colours at the same midtone lightness.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="WCAG contrast ratio" field="accessibility">Contrast standards for readable text are computed from relative luminance (value), not hue—the exact same perceptual law applied to interfaces.</Card>
+</Cards>

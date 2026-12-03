@@ -1,0 +1,144 @@
+---
+/** Interactive: swap wildly different hue palettes while preserving value hierarchy, vs. breaking value hierarchy with pretty colours. Toggle greyscale to verify. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      natural: '自然色',
+      wild: '大胆异色（明度正确）',
+      flat: '漂亮配色（明度撞车）',
+      gray: '转黑白检验',
+      descNatural: '明暗层级清楚：亮天、中灰山、深前景，一眼能读懂空间。',
+      descWild: '哪怕把天空涂成淡紫、山涂成青绿、前景涂成酒红，只要明度关系不变，画面依然立得住。',
+      descFlat: '单看每个颜色都很鲜亮，但它们的明度挤在一起——勾上“转黑白”立刻露馅。',
+      aria: '交互画布：切换自然色、异色但明度正确、以及明度撞车三种方案，并支持一键转黑白检验。',
+    }
+  : {
+      natural: 'Natural',
+      wild: 'Wild hues (good values)',
+      flat: 'Pretty hues (flat values)',
+      gray: 'Check in greyscale',
+      descNatural: 'Clear value separation—bright sky, mid hills, dark foreground—reads instantly.',
+      descWild: 'Swap in lavender sky, teal hills, and burgundy trees: as long as the values hold, the image still works.',
+      descFlat: 'Each colour looks vivid on its own, yet they all sit at nearly the same lightness—toggle greyscale to see it collapse.',
+      aria: 'Interactive canvas comparing natural hues, wild hues with intact values, and clashing flat values, with a greyscale toggle.',
+    };
+---
+<div class="voh" data-l={JSON.stringify(L)}>
+  <div class="stage" style="aspect-ratio:16/8"><canvas aria-label={L.aria}></canvas></div>
+  <div class="panel">
+    <p class="status" data-st></p>
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-p="natural" aria-pressed="true">{L.natural}</button>
+        <button type="button" data-p="wild">{L.wild}</button>
+        <button type="button" data-p="flat">{L.flat}</button>
+      </div>
+      <label class="chk"><input type="checkbox" data-g />{L.gray}</label>
+    </div>
+  </div>
+</div>
+<style>
+  .status{margin:0 0 12px;font-size:13px;color:var(--mute)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.voh')) {
+    const L = JSON.parse(root.dataset.l!);
+    const cv = root.querySelector('canvas')!, cx = cv.getContext('2d')!;
+    const st = root.querySelector('[data-st]')!;
+    const gIn = root.querySelector<HTMLInputElement>('[data-g]')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-p]')];
+    let pal = 'natural';
+
+    const palettes: Record<string, { sky: string; sun: string; far: string; mid: string; fg: string; house: string; roof: string }> = {
+      // Good value ladder: ~92% -> 72% -> 46% -> 18%
+      natural: { sky: '#e8e2d2', sun: '#fff8e2', far: '#a8b7bf', mid: '#5f7668', fg: '#232c28', house: '#f3ead8', roof: '#4a2e26' },
+      // Wild hues with virtually identical perceived luminance
+      wild:    { sky: '#dfd9f4', sun: '#f9f2ff', far: '#9bbab0', mid: '#865c8d', fg: '#321828', house: '#e8f5da', roof: '#1d3c47' },
+      // All hues sit around ~52% luminance -> collapses in greyscale
+      flat:    { sky: '#d97862', sun: '#d4825c', far: '#58978e', mid: '#868452', fg: '#7f70a8', house: '#6d9174', roof: '#a86e7c' },
+    };
+
+    const W = 640, H = 320;
+    const fit = () => {
+      const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+      cv.width = r.width * d; cv.height = r.height * d;
+      cx.setTransform((d * r.width) / W, 0, 0, (d * r.width) / W, 0, 0);
+      draw();
+    };
+    new ResizeObserver(fit).observe(cv);
+
+    const draw = () => {
+      st.textContent = pal === 'natural' ? L.descNatural : pal === 'wild' ? L.descWild : L.descFlat;
+      const p = palettes[pal];
+      cx.save();
+      cx.filter = gIn.checked ? 'grayscale(100%)' : 'none';
+
+      // Sky
+      cx.fillStyle = p.sky;
+      cx.fillRect(0, 0, W, H);
+
+      // Sun
+      cx.fillStyle = p.sun;
+      cx.beginPath();
+      cx.arc(170, 86, 30, 0, Math.PI * 2);
+      cx.fill();
+
+      // Far ridge
+      cx.fillStyle = p.far;
+      cx.beginPath();
+      cx.moveTo(0, 210);
+      cx.quadraticCurveTo(180, 118, 360, 178);
+      cx.quadraticCurveTo(510, 126, W, 172);
+      cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath();
+      cx.fill();
+
+      // Midground hill
+      cx.fillStyle = p.mid;
+      cx.beginPath();
+      cx.moveTo(0, 224);
+      cx.quadraticCurveTo(210, 176, 420, 216);
+      cx.quadraticCurveTo(540, 198, W, 214);
+      cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath();
+      cx.fill();
+
+      // Focal cottage on midground hill
+      cx.fillStyle = p.house;
+      cx.fillRect(366, 178, 52, 34);
+      cx.fillStyle = p.roof;
+      cx.beginPath();
+      cx.moveTo(358, 180); cx.lineTo(392, 156); cx.lineTo(426, 180); cx.closePath();
+      cx.fill();
+
+      // Foreground slope + cypress silhouettes
+      cx.fillStyle = p.fg;
+      cx.beginPath();
+      cx.moveTo(0, 250);
+      cx.quadraticCurveTo(220, 232, 360, 274);
+      cx.quadraticCurveTo(510, 246, W, 260);
+      cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath();
+      cx.fill();
+
+      const drawTree = (x: number, y: number, h: number) => {
+        cx.beginPath();
+        cx.moveTo(x, y - h);
+        cx.quadraticCurveTo(x + h * 0.24, y - h * 0.35, x + h * 0.14, y);
+        cx.lineTo(x - h * 0.14, y);
+        cx.quadraticCurveTo(x - h * 0.24, y - h * 0.35, x, y - h);
+        cx.fill();
+      };
+      drawTree(96, 266, 98);
+      drawTree(136, 268, 72);
+      drawTree(548, 272, 108);
+
+      cx.restore();
+    };
+
+    btns.forEach((b) => b.addEventListener('click', () => {
+      pal = b.dataset.p!;
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    }));
+    gIn.addEventListener('change', draw);
+    draw();
+  }
+</script>

@@ -36,6 +36,8 @@
   --domain-game-feel-tint: light-dark(#fff1eb, #2a1a14);
   --domain-motion: light-dark(#7a4ff0, #a98bff);
   --domain-motion-tint: light-dark(#f3efff, #1f1a33);
+  --domain-art: light-dark(#b8325a, #f06c92);
+  --domain-art-tint: light-dark(#fdf0f4, #29161e);
   --domain-ux: light-dark(#0e8f83, #3cc7b8);
   --domain-ux-tint: light-dark(#e8f7f5, #12262a);
   --domain-web: light-dark(#2463eb, #6b9bff);

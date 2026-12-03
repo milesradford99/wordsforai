@@ -1,0 +1,87 @@
+---
+term: chiaroscuro
+zh: 明暗对照法
+domain: art
+area: Light & shadow
+aliases: [high-contrast lighting, light-dark contrast]
+summary: Shaping volume and drama through ==strong contrast between a single bright light source and deep surrounding shadow==.
+lever: [pattern]
+typical: 1 key light, deep shadow ratio
+family: light as structure
+visuals: [interactive]
+symptoms:
+  - the image looks flat and evenly lit
+  - the portrait has no drama or mood
+  - the subject doesn’t pop out of the background
+  - lighting feels like a sterile studio
+related: [notan, edge-control, value-over-hue]
+sources:
+  - title: Tate Art Terms, “Chiaroscuro”
+    url: https://www.tate.org.uk/art/art-terms/c/chiaroscuro
+    note: Italian for light-dark; strong contrasts of light and shadow to model three-dimensional form
+  - title: National Gallery Glossary, “Chiaroscuro”
+    url: https://www.nationalgallery.org.uk/paintings/glossary/chiaroscuro
+    note: Renaissance and Baroque usage; Caravaggio and Rembrandt
+  - title: Wikipedia, Chiaroscuro
+    url: https://en.wikipedia.org/wiki/Chiaroscuro
+    note: origins in Renaissance drawing/painting and later adoption in film noir cinematography
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ChiaroscuroDemo from '../../../components/visuals/ChiaroscuroDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Compare flat lighting with high-contrast chiaroscuro, then sweep the key light angle." flush>
+  <ChiaroscuroDemo />
+</Figure>
+
+## What it is
+
+When light comes from everywhere at once, every surface reads at roughly the same brightness—a room looks like a furniture catalogue and a portrait looks like a passport photo. Volume and tension vanish.
+
+**Chiaroscuro** (Italian for *light-dark*) strips the scene down to a strong directional light cutting into deep shadow.<Cite n={1} /> Renaissance painters used it to turn flat figures into solid three-dimensional bodies; Caravaggio, Rembrandt, and later film-noir cinematographers pushed it further so the darkness itself carries half the mood.<Cite n={2} /><Cite n={3} />
+
+<Callout title="Darkness is doing half the work">Chiaroscuro isn’t just cranking up contrast in post. You need large, quiet pools of deep shadow so the lit planes actually have room to glow.</Callout>
+
+## What makes it work
+
+- **One dominant key light**: kill competing fill lights so shadows fall consistently in one direction.
+- **Generous shadow area**: letting 60%–75% of the frame sit in low-key shadow makes the lit subject feel sculptural rather than harsh.
+- **Subtle bounce light on the shadow edge**: a faint hint of reflected light keeps the dark side feeling round instead of cut out with black paint.
+
+## Easily confused
+
+<Cards>
+  <Card term="tenebrism" field="extreme cousin">An even harsher Baroque offshoot (often associated with Caravaggio) where backgrounds drop to near-pure black with almost no midtones.</Card>
+  <Card term="high contrast" field="post-processing slider">Simply pushing blacks down and whites up clips detail without giving the light a coherent direction.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Lighting from straight in front** — even with high contrast, frontal light flattens facial planes instead of carving them.
+2. **Adding too many rim or fill lights** — every extra light erodes the shadow mass and weakens the drama.
+3. **Crushing every shadow to #000** — leaving slight tonal variation in the darks preserves depth and atmosphere.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Squint at the image or shrink it to thumbnail size | <span class="ok">✓</span> lit subject separates immediately from a unified dark backdrop |
+| Trace the shadows across the frame | <span class="ok">✓</span> all cast shadows agree on one clear light direction |
+| Check the shadow side of the subject | <span class="ok">✓</span> stays dark and quiet rather than flooded with bright fill |
+
+## Say it to an AI
+
+<Prompt vague="Make the lighting more dramatic and cinematic.">
+Light this portrait using classical chiaroscuro: place a single warm key light roughly 40° to the side and slightly above the subject, letting the far side of the face and most of the background fall into deep, quiet shadow. Keep fill light minimal so the lit cheek and hand emerge out of the dark, with just a hint of soft reflected light along the shadow edge to preserve volume. Avoid flat frontal lighting or extra rim lights.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="film noir lighting" field="cinematography">Low-key single-source lighting and venetian-blind shadows directly inherited chiaroscuro for 1940s cinema.<Cite n={3} /></Card>
+</Cards>
