@@ -1,0 +1,30 @@
+---
+/** Static diagram: one jump arc with two forgiveness windows (coyote time after leaving, jump buffer before landing). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { a: '土狼时间', b: '跳跃缓冲', leave: '离地', land: '落地', late: '晚按也算', early: '早按先记住', aria: '一次跳跃上的两个宽容窗口' }
+  : { a: 'coyote time', b: 'jump buffer', leave: 'leaves ground', land: 'lands', late: 'a late press counts', early: 'an early press is held', aria: 'Two forgiveness windows on one jump' };
+---
+<div class="cw" role="img" aria-label={L.aria} data-l={JSON.stringify(L)}></div>
+<style>.cw{position:relative;height:240px;color:var(--ink)}.cw :global(svg){position:absolute;inset:0;width:100%;height:100%}</style>
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>('.cw')) {
+    const L = JSON.parse(el.dataset.l!);
+    const draw = () => {
+      const w = el.clientWidth, h = el.clientHeight, narrow = w < 520;
+      const base = h - 64, lift = Math.min(120, h * 0.46), X = (f: number) => 8 + (w - 16) * f, a = 0.3, b = 0.74, cw = 0.11;
+      const band = (x0: number, x1: number, dash: boolean) => `<rect x="${X(x0)}" y="${base - lift - 12}" width="${X(x1) - X(x0)}" height="${lift + 12}" fill="var(--acc)" opacity=".14" rx="4"/>` +
+        [x0, x1].map((x) => `<line x1="${X(x)}" y1="${base - lift - 12}" x2="${X(x)}" y2="${base}" stroke="var(--acc)" stroke-width="2" ${dash ? 'stroke-dasharray="4 4"' : ''}/>`).join('');
+      el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="14">
+        ${band(a, a + cw, false)}${band(b - cw, b, true)}
+        <rect x="${X(0)}" y="${base}" width="${X(a) - X(0)}" height="18" fill="var(--sand)"/><rect x="${X(b)}" y="${base}" width="${X(1) - X(b)}" height="18" fill="var(--sand)"/>
+        <path d="M${X(0)} ${base}H${X(a)}M${X(b)} ${base}H${X(1)}" stroke="var(--sand-deep)" stroke-width="4"/>
+        <path d="M${X(a)} ${base}Q${X((a + b) / 2)} ${base - lift * 2} ${X(b)} ${base}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 4"/>
+        <g fill="var(--acc)" font-weight="600" text-anchor="middle"><text x="${X(a + cw / 2)}" y="${base - lift - 22}">${L.a}</text><text x="${X(b - cw / 2)}" y="${base - lift - 22}">${L.b}</text></g>
+        <g fill="currentColor" text-anchor="middle"><text x="${X(a)}" y="${base + 40}">${L.leave}</text><text x="${X(b)}" y="${base + 40}">${L.land}</text></g>
+        <g fill="var(--mute)"><text x="${X(a + cw / 2)}" y="${base + 58}" text-anchor="${narrow ? 'start' : 'middle'}">${L.late}</text><text x="${X(b - cw / 2)}" y="${base + 58}" text-anchor="${narrow ? 'end' : 'middle'}">${L.early}</text></g>
+      </svg>`;
+    };
+    new ResizeObserver(draw).observe(el);
+  }
+</script>

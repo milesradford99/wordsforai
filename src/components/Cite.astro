@@ -1,0 +1,5 @@
+---
+/** Footnote marker pointing at the n-th source in the page's front matter. */
+const { n } = Astro.props as { n: number };
+---
+<sup class="cite"><a href={`#s${n}`}>{n}</a></sup>

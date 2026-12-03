@@ -1,0 +1,71 @@
+---
+/** Interactive: `items.every(i => i.paid)` on an editable cart. Remove every item and the check still passes: "all zero items are paid" is vacuously true. A guard makes the empty case explicit. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { add: '加一件', clear: '清空', guard: '加上非空检查', paid: '已付', unpaid: '未付', empty: '购物车是空的', ship: '允许发货', hold: '不发货', why0: '没有任何一件未付，所以“全部已付”为真。这就是空真。', why1: '有一件未付，所以为假。', why2: '全部已付，所以为真。', whyG: '非空检查把空列表挡住了。', item: '商品', rm: '删除' }
+  : { add: 'Add item', clear: 'Empty cart', guard: 'Add a non-empty guard', paid: 'paid', unpaid: 'unpaid', empty: 'Cart is empty', ship: 'Ship it', hold: 'Don’t ship', why0: 'No item is unpaid, so “all items are paid” is true. Vacuously true.', why1: 'One item is unpaid, so it is false.', why2: 'Every item is paid, so it is true.', whyG: 'The guard stops the empty list.', item: 'Item', rm: 'Remove' };
+---
+<div class="vq" data-l={JSON.stringify(L)}>
+  <div class="body">
+    <div class="cart"><ul data-items></ul><div class="btns"><button type="button" class="btn ghost" data-add>{L.add}</button><button type="button" class="btn ghost" data-clear>{L.clear}</button></div></div>
+    <div class="out">
+      <pre class="code"><code><span class="kw">const</span> ok = <span class="g" data-g>items.length &gt; 0 &amp;&amp; </span>items.every(i =&gt; i.paid);</code></pre>
+      <p class="res"><span data-res></span></p>
+      <p class="why" data-why></p>
+    </div>
+  </div>
+  <div class="panel"><div class="ctl"><label class="chk"><input type="checkbox" data-guard />{L.guard}</label></div></div>
+</div>
+<style>
+  .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);background:var(--bg)}
+  .cart{padding:20px 22px;border-right:1px solid var(--hair);display:flex;flex-direction:column;gap:12px}
+  .cart ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-height:132px}
+  .cart :global(li){display:flex;align-items:center;gap:10px;border:1px solid var(--hair);border-radius:8px;padding:6px 8px 6px 12px;font-size:14px}
+  .cart :global(li .nm){flex:1}
+  .cart :global(li button){font:500 13px/1 var(--font-sans);border:1px solid var(--hair);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 8px;cursor:pointer}
+  .cart :global(li button.pd){color:var(--good);border-color:var(--good)}
+  .cart :global(li button.up){color:var(--acc);border-color:var(--acc)}
+  .cart :global(li button.x){border:0;color:var(--mute);font-size:16px;padding:4px 6px}
+  .cart :global(.empty){border-style:dashed;color:var(--mute);justify-content:center;min-height:40px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .out{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+  .code{margin:0;font:13px/1.6 var(--font-mono);background:var(--soft);border:1px solid var(--hair);border-radius:8px;padding:10px 12px;white-space:pre-wrap}
+  .kw{color:var(--acc)}
+  .g{background:var(--tint);border-radius:3px;display:none}
+  .vq.guard .g{display:inline}
+  .res{margin:0;font-size:22px;font-weight:700;font-family:var(--font-mono)}
+  .res.t{color:var(--good)}.res.f{color:var(--acc)}
+  .res :global(small){font:500 14px var(--font-sans);color:var(--mute);margin-left:10px}
+  .why{margin:0;color:var(--mute);font-size:14px}
+  .why.hl{color:var(--ink);background:var(--tint);border-radius:8px;padding:8px 10px}
+  @media(max-width:620px){.body{grid-template-columns:1fr}.cart{border-right:0;border-bottom:1px solid var(--hair)}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.vq')) {
+    const L = JSON.parse(root.dataset.l!);
+    let items = [{ paid: true }, { paid: false }];
+    const ul = root.querySelector<HTMLElement>('[data-items]')!, res = root.querySelector<HTMLElement>('[data-res]')!, why = root.querySelector<HTMLElement>('[data-why]')!, gIn = root.querySelector<HTMLInputElement>('[data-guard]')!;
+    const draw = () => {
+      ul.innerHTML = '';
+      if (!items.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = L.empty; ul.append(li); }
+      items.forEach((it, i) => {
+        const li = document.createElement('li'); li.innerHTML = '<span class="nm"></span><button type="button"></button><button type="button" class="x">×</button>';
+        li.querySelector('.nm')!.textContent = `${L.item} ${i + 1}`;
+        const t = li.children[1] as HTMLButtonElement; t.className = it.paid ? 'pd' : 'up'; t.textContent = it.paid ? L.paid : L.unpaid; t.onclick = () => { it.paid = !it.paid; draw(); };
+        const x = li.children[2] as HTMLButtonElement; x.setAttribute('aria-label', L.rm); x.onclick = () => { items.splice(i, 1); draw(); };
+        ul.append(li);
+      });
+      const guard = gIn.checked, all = items.every((i) => i.paid), ok = (guard ? items.length > 0 : true) && all;
+      root.classList.toggle('guard', guard);
+      const p = res.parentElement!; p.className = 'res ' + (ok ? 't' : 'f');
+      res.innerHTML = `ok = ${ok}<small></small>`; res.querySelector('small')!.textContent = ok ? L.ship : L.hold;
+      const vac = !items.length;
+      why.textContent = vac ? (guard ? L.whyG : L.why0) : all ? L.why2 : L.why1;
+      why.className = 'why' + (vac && !guard ? ' hl' : '');
+    };
+    root.querySelector<HTMLButtonElement>('[data-add]')!.onclick = () => { items.push({ paid: true }); draw(); };
+    root.querySelector<HTMLButtonElement>('[data-clear]')!.onclick = () => { items = []; draw(); };
+    gIn.onchange = draw;
+    draw();
+  }
+</script>

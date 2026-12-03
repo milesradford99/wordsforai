@@ -1,0 +1,86 @@
+---
+pos: 名词
+area: 响应速度
+aliases: [perceived performance, 感知性能]
+summary: 等待感觉有多久，而不是实际有多久；==0.1 秒以内感觉是即时的==，同样的延迟加上反馈会显得短得多。
+family: 管理预期
+symptoms:
+  - 明明很快却感觉很慢
+  - 用户会把按钮点两次
+  - 用户以为卡死了
+  - 用起来很卡
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LatencyDemo from '../../../components/visuals/LatencyDemo.astro';
+
+<Figure n={1} kind="interactive" caption="两边延迟相同。都按一下，比较哪一个感觉更慢。" flush>
+  <LatencyDemo />
+</Figure>
+
+## 它命名了什么
+
+“感觉很慢。”你一测，服务器 800 毫秒就返回了，纸面上没问题。可这 800 毫秒里屏幕什么都没变，用户不确定点没点上，又点了一下，然后认定这个应用很迟钝。
+
+感知延迟是人经历到的延迟。它取决于真实延迟，也取决于等待时看到了什么：即时的反应、进度的迹象、部分结果。时间完全一样的两个界面，感觉可以差很远。
+
+<Callout title="两个数字，而不是一个。">既要测真实延迟，*也*要测第一次看得见的反应。用户主要按后者来判断。</Callout>
+
+## 名字的来历
+
+这些说法来自人因工程对响应时间的研究。Robert Miller 在 1968 年提出了三档响应时间，Jakob Nielsen 把它们推广到界面设计：0.1 秒、1 秒、10 秒。<Cite n={1} />
+
+## 参数
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 感觉即时 | **≤ 0.1 s** | 除了结果本身，不需要额外反馈。<Cite n={1} /> |
+| 思路不被打断 | **≤ 1 s** | 用户会察觉，但还在任务里。<Cite n={1} /> |
+| 注意力极限 | **≈ 10 s** | 超过它要显示进度，并允许用户做别的。<Cite n={1} /> |
+| 良好的 INP | **≤ 200 ms** | 交互后到下一次绘制，第 75 百分位。<Cite n={3} /> |
+| Doherty 阈值 | **400 ms** | 低于它，人会保持投入。<Cite n={2} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="latency" field="延迟 · 测量值">从请求到响应的实际时间。感知延迟是这段时间给人的感觉。</Card>
+  <Card term="throughput" field="吞吐量 · 容量">每秒能处理多少工作。吞吐量高的系统，对每个用户仍可能感觉慢。</Card>
+  <Card term="skeleton screen" field="骨架屏 · 一种手段">加载时先显示占位布局。它是降低感知延迟的一个工具，不是这个概念本身。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **只测服务器。**用户等的是画面更新，不是响应。
+2. **很短的等待也放转圈**：闪 150 毫秒的转圈看起来像出错。
+3. **按下时没有任何反应**，用户双击，提交了两次。
+4. **假进度条**卡在 99%，反而让等待显得更长。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 慢网络下按一个按钮 | <span class="ok">✓</span> 100 毫秒内有可见反应 |
+| 线上测 INP | <span class="ok">✓</span> p75 ≤ 200 ms |
+| 执行一个需要 3 秒的操作 | <span class="ok">✓</span> 显示进度或部分结果 |
+| 双击提交按钮 | <span class="ok">✓</span> 只提交一次 |
+| 去掉所有反馈 | <span class="no">✕</span> 用户以为卡死了 |
+
+## 怎么对 AI 说
+
+<Prompt vague="让应用感觉快一点。">
+降低“保存”按钮的感知延迟。按下后 100 毫秒内显示按下状态并禁用按钮，防止重复提交。请求超过 1 秒时显示进度条；超过 10 秒时让用户可以继续操作，完成后再通知。测量 INP，并保持第 75 百分位不超过 200 毫秒。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**管理预期**这一族：不改变等待的长度，只改变等待的感觉。
+
+<Cards>
+  <Card term="queue design" field="排队设计 · 运营">看得见、一直在动的队伍，感觉比看不见的短。<Fragment slot="breaks">不同之处：那里的等待以分钟计，手法也不同。</Fragment></Card>
+  <Card term="coyote time" field="土狼时间 · 游戏手感">原谅玩家按晚了，而不是掩盖系统的延迟。<Fragment slot="breaks">不同之处：它改的是规则，不是反馈。</Fragment></Card>
+  <Card term="mirrors by the lift" field="电梯旁的镜子 · 建筑">一个经典故事：电梯旁装上镜子后，抱怨等待的人少了。<Fragment slot="breaks">不同之处：它是转移注意力，而不是告知进度。</Fragment></Card>
+</Cards>

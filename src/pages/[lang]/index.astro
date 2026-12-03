@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadTerms } from '../../lib';
+import { t, href, highlight, plain, LANGS, other } from '../../i18n/ui';
+import { DOMAINS } from '../../data/domains';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const { lang } = Astro.params as { lang: 'en' | 'zh' };
+const s = t(lang);
+const all = await loadTerms();
+const mine = all.filter((x) => x.lang === lang);
+const theirs = all.filter((x) => x.lang === other(lang));
+const groups = DOMAINS.map((d) => ({ d, items: mine.filter((x) => x.data.domain === d.id) })).filter((g) => g.items.length);
+const searchText = (slug: string) => {
+  const a = mine.find((x) => x.slug === slug)!.data;
+  const b = theirs.find((x) => x.slug === slug)?.data;
+  return [a.term, a.zh, ...(a.aliases ?? []), plain(a.summary), ...a.symptoms, b && plain(b.summary), ...(b?.symptoms ?? [])]
+    .filter(Boolean).join(' ').toLowerCase();
+};
+---
+<Base lang={lang} title={`${s.siteName} · ${s.tagline}`} description={s.intro} alt={href(`${other(lang)}/`)}>
+  <section class="hero">
+    <h1>{s.tagline}</h1>
+    <p>{s.intro}</p>
+    <div class="search">
+      <label for="q">{s.searchLabel}</label>
+      <input id="q" type="search" autocomplete="off" placeholder={s.searchPlaceholder} />
+    </div>
+  </section>
+  {groups.map(({ d, items }) => (
+    <section class="domain" id={d.id} style={`--acc:var(--domain-${d.id});--tint:var(--domain-${d.id}-tint)`}>
+      <h2><i></i>{d[lang]}</h2>
+      <p>{d.blurb[lang]}</p>
+      <div class="grid">
+        {items.map((x) => (
+          <a class="tcard" href={href(`${lang}/terms/${x.slug}/`)} data-search={searchText(x.slug)}>
+            <div class="h"><b>{x.data.term}</b><span>{lang === 'zh' ? x.data.zh : x.data.zh}</span></div>
+            <p class="sum" set:html={highlight(x.data.summary)} />
+            <div class="tags">{(x.data.lever ?? []).map((l) => <span>{s.levers[l]}</span>)}{(x.data.visuals ?? []).includes('interactive') && <span>{s.visuals.interactive}</span>}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+  <p class="empty" id="empty" hidden>{s.noResults}</p>
+  <script>
+    const q = document.getElementById('q') as HTMLInputElement;
+    const cards = [...document.querySelectorAll<HTMLElement>('.tcard')];
+    const run = () => {
+      const words = q.value.toLowerCase().split(/[\s,，。“”"]+/).filter(Boolean);
+      let shown = 0;
+      for (const c of cards) {
+        const text = c.dataset.search ?? '';
+        // a card matches if every word appears; Chinese queries without spaces match on 2-character pieces
+        const hit = words.every((w) => text.includes(w) || ([...w].length > 2 && [...w].some((_, i, a) => i < a.length - 1 && text.includes(a[i] + a[i + 1]))));
+        c.hidden = !hit;
+        if (hit) shown++;
+      }
+      for (const sec of document.querySelectorAll<HTMLElement>('.domain')) sec.hidden = !sec.querySelector('.tcard:not([hidden])');
+      document.getElementById('empty')!.hidden = shown > 0;
+    };
+    q.addEventListener('input', run);
+  </script>
+</Base>

@@ -1,0 +1,99 @@
+---
+/** Interactive: a strike lands; both fighters freeze for N frames (60 fps), then knock-back. Frame strip below. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { hit: '出招', frames: '打击停顿', shake: '停顿时抖动', strip: '每一格 = 1 帧（60fps）', startup: '前摇', active: '命中', stop: '停顿', kb: '击退', ms: '{f} 帧 ≈ {ms} 毫秒', none: '没有停顿：命中像擦过去一样。', aria: '一个角色挥拳击中木桩，命中时两者定格若干帧。' }
+  : { hit: 'Strike', frames: 'Hitstop', shake: 'Shake during freeze', strip: 'Each cell = 1 frame at 60 fps', startup: 'startup', active: 'hit', stop: 'freeze', kb: 'knock-back', ms: '{f} frames ≈ {ms} ms', none: 'No freeze: the hit feels like it slid off.', aria: 'A fighter punches a dummy; on contact both freeze for a few frames.' };
+---
+<div class="hs" data-l={JSON.stringify(L)}>
+  <div class="stage" style="aspect-ratio:16/6"><canvas aria-label={L.aria}></canvas></div>
+  <span class="probe" hidden><i style="color:var(--acc)"></i><i style="color:var(--ink)"></i><i style="color:var(--sand)"></i><i style="color:var(--mute)"></i></span>
+  <div class="panel">
+    <div class="strip" aria-hidden="true"></div>
+    <div class="legend"><span><i class="c-s"></i>{L.startup}</span><span><i class="c-a"></i>{L.active}</span><span><i class="c-f"></i>{L.stop}</span><span><i class="c-k"></i>{L.kb}</span><span class="note">{L.strip}</span></div>
+    <div class="ctl">
+      <button class="btn" type="button" data-hit>{L.hit}</button>
+      <div class="rng"><label>{L.frames}<output data-v></output></label><input data-f type="range" min="0" max="20" value="6" aria-label={L.frames} /></div>
+      <label class="chk"><input data-shake type="checkbox" checked />{L.shake}</label>
+    </div>
+  </div>
+</div>
+<style>
+  .strip{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px;height:18px}
+  .strip :global(i){border-radius:2px;background:var(--hair)}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:13px;margin:8px 0 12px}
+  .legend i,.strip :global(i.s),.strip :global(i.a),.strip :global(i.f),.strip :global(i.k){display:inline-block}
+  .legend i{width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .c-s,.strip :global(i.s){background:color-mix(in srgb,var(--mute) 45%,transparent)!important}
+  .c-a,.strip :global(i.a){background:var(--ink)!important}
+  .c-f,.strip :global(i.f){background:var(--acc)!important}
+  .c-k,.strip :global(i.k){background:color-mix(in srgb,var(--acc) 30%,transparent)!important}
+  .legend .note{margin-left:auto}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.hs')) {
+    const L = JSON.parse(root.dataset.l!);
+    const cv = root.querySelector('canvas')!, cx = cv.getContext('2d')!;
+    const fIn = root.querySelector<HTMLInputElement>('[data-f]')!, out = root.querySelector('[data-v]')!, shakeIn = root.querySelector<HTMLInputElement>('[data-shake]')!;
+    const strip = root.querySelector<HTMLElement>('.strip')!;
+    let acc = '#e8552f', ink = '#141821', sand = '#f1c89b', mute = '#5f6675';
+    const colours = () => { [acc, ink, sand, mute] = [...root.querySelectorAll('.probe i')].map((e) => getComputedStyle(e).color); };
+    const STARTUP = 8, ACTIVE = 2, KB = 14;
+    let frame = -1, stop = +fIn.value, last = performance.now(), accT = 0, idle = 0;
+    const label = () => { stop = +fIn.value; out.textContent = stop ? L.ms.replace('{f}', stop).replace('{ms}', Math.round(stop * 16.67)) : L.none; drawStrip(); };
+    const drawStrip = () => {
+      const cells: string[] = [];
+      for (let i = 0; i < 40; i++) {
+        const k = i < STARTUP ? 's' : i < STARTUP + ACTIVE ? 'a' : i < STARTUP + ACTIVE + stop ? 'f' : i < STARTUP + ACTIVE + stop + KB ? 'k' : '';
+        cells.push(`<i class="${k}"${i === frame ? ' style="outline:2px solid var(--ink);outline-offset:1px"' : ''}></i>`);
+      }
+      strip.innerHTML = cells.join('');
+    };
+    const fit = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; cx.setTransform((d * r.width) / 640, 0, 0, (d * r.width) / 640, 0, 0); colours(); };
+    new ResizeObserver(fit).observe(cv);
+    const strike = () => { frame = 0; };
+    const tick = () => {
+      if (frame < 0) { idle++; if (idle > 70) { idle = 0; strike(); } return; }
+      frame++;
+      if (frame > STARTUP + ACTIVE + stop + KB + 10) frame = -1;
+    };
+    const draw = () => {
+      const c = cx, H = 240;
+      c.clearRect(0, 0, 640, H);
+      c.fillStyle = sand; c.fillRect(0, 196, 640, 44);
+      const f = frame < 0 ? 999 : frame;
+      const freezeStart = STARTUP + ACTIVE, freezeEnd = freezeStart + stop;
+      const frozen = f >= freezeStart && f < freezeEnd;
+      const after = Math.max(0, f - freezeEnd);
+      const jitter = frozen && shakeIn.checked ? (f % 2 ? 3 : -3) : 0;
+      // attacker
+      const lunge = f < STARTUP ? (f / STARTUP) * 40 : f < freezeEnd ? 40 : Math.max(0, 40 - after * 3);
+      const ax = 200 + lunge;
+      c.fillStyle = ink; c.beginPath(); c.roundRect(ax - 26, 120, 52, 76, 14); c.fill();
+      c.beginPath(); c.arc(ax, 104, 18, 0, 7); c.fill();
+      const reach = f >= STARTUP - 2 && f < freezeEnd + 4 ? 70 : 20;
+      c.fillRect(ax + 20, 140, reach, 14);
+      // dummy
+      const kb = f >= freezeEnd && frame >= 0 ? Math.min(after, KB) * 4 : 0;
+      const dx = 330 + kb + jitter;
+      c.fillStyle = frozen ? acc : mute; c.globalAlpha = frozen ? 1 : 0.85;
+      c.beginPath(); c.roundRect(dx - 24, 116, 48, 80, 10); c.fill(); c.beginPath(); c.arc(dx, 100, 17, 0, 7); c.fill(); c.globalAlpha = 1;
+      if (f >= freezeStart && f < freezeEnd + 3 && frame >= 0) {
+        c.strokeStyle = acc; c.lineWidth = 4; c.lineCap = 'round';
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; c.beginPath(); c.moveTo(dx - 30 + Math.cos(a) * 16, 146 + Math.sin(a) * 16); c.lineTo(dx - 30 + Math.cos(a) * 30, 146 + Math.sin(a) * 30); c.stroke(); }
+      }
+      c.fillStyle = mute; c.font = '600 14px Geist, "Noto Sans SC", sans-serif';
+      c.fillText(frame < 0 ? '' : `frame ${Math.min(frame, 40)}${frozen ? '  ■ ' + L.stop : ''}`, 16, 28);
+    };
+    const loop = (now: number) => {
+      accT += Math.min(0.2, (now - last) / 1000); last = now;
+      let changed = false;
+      while (accT >= 1 / 60) { tick(); accT -= 1 / 60; changed = true; }
+      if (changed) { draw(); drawStrip(); }
+      requestAnimationFrame(loop);
+    };
+    fIn.addEventListener('input', label);
+    root.querySelector('[data-hit]')!.addEventListener('click', () => { idle = -9999; strike(); });
+    label(); requestAnimationFrame(loop);
+  }
+</script>

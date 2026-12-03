@@ -1,0 +1,77 @@
+---
+/** Animated on demand: a punch sequence at 12 drawings per second; at contact, impact frames swap the scene to a stark inverted drawing. Never loops by itself (photosensitivity). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { play: '播放', slow: '慢放 ×4', with: '有冲击帧', without: '没有冲击帧', n: '冲击帧数', strip: '逐帧：', warn: '演示只在你点击时播放，冲击帧之间至少隔 1 秒，避免频闪。', aria: '一记重拳命中，接触瞬间画面短暂变成黑白反相的冲击帧。' }
+  : { play: 'Play', slow: 'Slow ×4', with: 'With impact frames', without: 'Without', n: 'Impact frames', strip: 'Frame by frame:', warn: 'Plays only when you press it, with at least a second between flashes.', aria: 'A heavy punch lands; at contact the picture briefly turns into a stark inverted impact frame.' };
+---
+<div class="if" data-l={JSON.stringify(L)}>
+  <div class="stage" style="aspect-ratio:16/7"><svg viewBox="0 0 640 280" role="img" aria-label={L.aria}></svg></div>
+  <div class="panel">
+    <div class="film" aria-hidden="true"></div>
+    <div class="ctl">
+      <button class="btn" type="button" data-play>{L.play}</button>
+      <div class="seg" role="group"><button type="button" aria-pressed="true" data-mode="1">{L.with}</button><button type="button" aria-pressed="false" data-mode="0">{L.without}</button></div>
+      <div class="rng"><label>{L.n}<output data-nv>2</output></label><input data-n type="range" min="1" max="4" value="2" aria-label={L.n} /></div>
+      <label class="chk"><input data-slow type="checkbox" />{L.slow}</label>
+    </div>
+    <p class="warn">{L.warn}</p>
+  </div>
+</div>
+<style>
+  .film{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-bottom:12px}
+  .film :global(svg){width:100%;height:auto;border-radius:4px;border:2px solid transparent;display:block}
+  .film :global(svg.on){border-color:var(--acc)}
+  .warn{margin:10px 0 0;color:var(--mute);font-size:13px}
+</style>
+<script>
+  // A frame = a pose. 0–3 wind-up, 4 contact, then impact frames (inverted), then follow-through.
+  type Pose = { fx: number; arm: number; tx: number; lean: number };
+  const POSES: Pose[] = [
+    { fx: 170, arm: 10, tx: 420, lean: 0 }, { fx: 160, arm: -10, tx: 420, lean: -6 }, { fx: 175, arm: 0, tx: 420, lean: 0 }, { fx: 210, arm: 40, tx: 420, lean: 8 },
+    { fx: 240, arm: 95, tx: 420, lean: 12 },
+    { fx: 244, arm: 95, tx: 440, lean: 12 }, { fx: 244, arm: 90, tx: 470, lean: 10 }, { fx: 240, arm: 80, tx: 500, lean: 8 }, { fx: 232, arm: 60, tx: 520, lean: 4 }, { fx: 225, arm: 40, tx: 530, lean: 2 }, { fx: 220, arm: 30, tx: 534, lean: 0 }, { fx: 218, arm: 25, tx: 536, lean: 0 },
+  ];
+  const scene = (p: Pose, impact: boolean, w = 640, h = 280) => {
+    const fg = impact ? 'var(--bg)' : 'var(--ink)', bg = impact ? 'var(--ink)' : 'transparent', hit = 'var(--acc)';
+    const rays = impact ? Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return `<line x1="${p.fx + 120}" y1="130" x2="${p.fx + 120 + Math.cos(a) * 700}" y2="${130 + Math.sin(a) * 700}" stroke="var(--bg)" stroke-width="${i % 3 ? 2 : 6}"/>`; }).join('') : '';
+    return `<rect width="${w}" height="${h}" fill="${bg}"/>${rays}
+      ${impact ? '' : `<rect y="226" width="${w}" height="54" fill="var(--sand)"/>`}
+      <g transform="translate(${p.fx},0) rotate(${p.lean} 0 200)" fill="${fg}"><rect x="-26" y="120" width="52" height="86" rx="14"/><circle cy="100" r="19"/>
+      <rect x="18" y="134" width="${40 + p.arm}" height="16" rx="8"/></g>
+      <g transform="translate(${p.tx},0)" fill="${impact ? 'var(--bg)' : hit}"><rect x="-24" y="118" width="48" height="88" rx="10"/><circle cy="100" r="17"/></g>`;
+  };
+  for (const root of document.querySelectorAll<HTMLElement>('.if')) {
+    const L = JSON.parse(root.dataset.l!);
+    const svg = root.querySelector('svg')!, film = root.querySelector<HTMLElement>('.film')!;
+    const nIn = root.querySelector<HTMLInputElement>('[data-n]')!, slow = root.querySelector<HTMLInputElement>('[data-slow]')!, play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    let withImpact = true, timer = 0, lastFlash = 0;
+    const seq = () => { const n = +nIn.value; return POSES.map((p, i) => ({ p, impact: withImpact && i >= 5 && i < 5 + n })); };
+    const render = (cur = -1) => {
+      const s = seq();
+      film.innerHTML = s.map((f, i) => `<svg viewBox="0 0 640 280" class="${i === cur ? 'on' : ''}" style="background:${f.impact ? 'var(--ink)' : 'var(--sky)'}">${scene(f.p, f.impact)}</svg>`).join('');
+      svg.innerHTML = scene((s[cur] ?? s[0]).p, cur >= 0 && s[cur].impact);
+    };
+    const run = () => {
+      if (timer || performance.now() - lastFlash < 1000) return;
+      const s = seq(); let i = 0; play.disabled = true;
+      const stepMs = (1000 / 12) * (slow.checked ? 4 : 1);
+      const next = () => {
+        render(i); if (s[i].impact) lastFlash = performance.now();
+        i++;
+        if (i < s.length) timer = window.setTimeout(next, stepMs);
+        else timer = window.setTimeout(() => { timer = 0; play.disabled = false; render(); }, 900);
+      };
+      next();
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) slow.checked = true;
+    play.addEventListener('click', run);
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-mode]')) b.addEventListener('click', () => {
+      withImpact = b.dataset.mode === '1';
+      root.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    });
+    nIn.addEventListener('input', () => { root.querySelector('[data-nv]')!.textContent = nIn.value; render(); });
+    render();
+  }
+</script>

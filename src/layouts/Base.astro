@@ -1,0 +1,37 @@
+---
+import '../styles/theme.css';
+import '../styles/global.css';
+import { t, other, href } from '../i18n/ui';
+
+interface Props { lang: string; title: string; description?: string; alt: string; domain?: string }
+const { lang, title, description, alt, domain = 'game-feel' } = Astro.props;
+const s = t(lang);
+const accent = `--acc:var(--domain-${domain});--tint:var(--domain-${domain}-tint)`;
+---
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="alternate" hreflang={other(lang) === 'zh' ? 'zh-CN' : 'en'} href={alt} />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
+  </head>
+  <body style={accent}>
+    <div class="page">
+      <header class="top">
+        <a class="mark" href={href(`${lang}/`)}><i></i>{s.siteName}</a>
+        <nav class="lang" aria-label="Language">
+          {lang === 'en' ? <span>English</span> : <a href={alt} hreflang="en">English</a>}
+          {lang === 'zh' ? <span>中文</span> : <a href={alt} hreflang="zh-CN">中文</a>}
+        </nav>
+      </header>
+      <slot />
+      <footer class="foot">{s.siteName} · {s.footer}</footer>
+    </div>
+  </body>
+</html>

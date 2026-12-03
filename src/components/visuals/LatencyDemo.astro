@@ -1,0 +1,63 @@
+---
+/** Interactive: two Save buttons with the same server delay; one answers instantly with feedback, one stays silent. Below, Nielsen's three limits with the delay marked. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { delay: '服务器耗时', a: '没有即时反馈', b: '即时反馈', save: '保存', saving: '保存中…', saved: '已保存 ✓', note: '两边等的时间完全一样。', l1: '0.1 秒：感觉是“立即”', l2: '1 秒：思路不被打断', l3: '10 秒：注意力的极限', you: '当前' }
+  : { delay: 'Server time', a: 'No immediate feedback', b: 'Immediate feedback', save: 'Save', saving: 'Saving…', saved: 'Saved ✓', note: 'Both sides wait exactly as long.', l1: '0.1 s: feels instant', l2: '1 s: flow of thought holds', l3: '10 s: limit of attention', you: 'now' };
+---
+<div class="lat" data-l={JSON.stringify(L)}>
+  <div class="pair">
+    <div class="side"><p class="h">{L.a}</p><button class="fake" type="button" data-mode="silent">{L.save}</button><p class="st" aria-live="polite"></p></div>
+    <div class="side"><p class="h">{L.b}</p><button class="fake" type="button" data-mode="instant">{L.save}</button><div class="bar"><i></i></div><p class="st" aria-live="polite"></p></div>
+  </div>
+  <div class="panel">
+    <div class="ctl"><div class="rng"><label>{L.delay}<output data-dv></output></label><input data-d type="range" min="100" max="4000" step="100" value="1200" aria-label={L.delay} /></div></div>
+    <div class="scale" aria-hidden="true"><div class="zones"><span style="flex:1">{L.l1}</span><span style="flex:1">{L.l2}</span><span style="flex:1">{L.l3}</span></div><div class="track"><i data-mark></i></div><div class="ticks"><span>0.1 s</span><span>1 s</span><span>10 s</span></div></div>
+    <p class="note">{L.note}</p>
+  </div>
+</div>
+<style>
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--hair)}
+  .side{padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:200px}
+  .side+.side{border-left:1px solid var(--hair)}
+  .h{margin:0;font-size:14px;color:var(--mute);text-align:center}
+  .fake{font:600 16px/1 var(--font-sans);min-width:140px;min-height:48px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;transition:transform .08s}
+  .fake.down{transform:scale(.96);background:var(--acc)}
+  .fake[disabled]{cursor:default}
+  .bar{width:140px;height:4px;border-radius:4px;background:var(--hair);overflow:hidden;visibility:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--acc)}
+  .st{margin:0;font-size:14px;min-height:1.5em}
+  .scale{margin-top:12px}
+  .zones{display:flex;font-size:12px;color:var(--mute);gap:8px}
+  .track{position:relative;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--good),var(--sand-deep) 50%,var(--acc));margin:6px 0 4px;opacity:.8}
+  .track i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);border:3px solid var(--soft)}
+  .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .note{margin:10px 0 0;color:var(--mute);font-size:13px}
+  @media(max-width:560px){.pair{grid-template-columns:1fr}.side+.side{border-left:0;border-top:1px solid var(--hair)}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.lat')) {
+    const L = JSON.parse(root.dataset.l!);
+    const dIn = root.querySelector<HTMLInputElement>('[data-d]')!;
+    const pos = (ms: number) => Math.min(100, Math.max(0, (Math.log10(ms / 100) / 2) * 100));
+    const upd = () => { const v = +dIn.value; root.querySelector('[data-dv]')!.textContent = v >= 1000 ? (v / 1000).toFixed(1) + ' s' : v + ' ms'; root.querySelector<HTMLElement>('[data-mark]')!.style.left = pos(v) + '%'; };
+    dIn.addEventListener('input', upd); upd();
+    for (const side of root.querySelectorAll<HTMLElement>('.side')) {
+      const b = side.querySelector<HTMLButtonElement>('.fake')!, st = side.querySelector<HTMLElement>('.st')!, bar = side.querySelector<HTMLElement>('.bar i');
+      b.addEventListener('click', () => {
+        const ms = +dIn.value, instant = b.dataset.mode === 'instant';
+        b.disabled = true; st.textContent = '';
+        if (instant) {
+          b.classList.add('down'); b.textContent = L.saving; st.textContent = '';
+          const wrap = bar!.parentElement!; wrap.style.visibility = 'visible'; bar!.style.transition = 'none'; bar!.style.width = '0';
+          requestAnimationFrame(() => { bar!.style.transition = `width ${ms}ms cubic-bezier(.2,.7,.4,1)`; bar!.style.width = '92%'; });
+        }
+        setTimeout(() => {
+          b.disabled = false; b.classList.remove('down'); b.textContent = L.save; st.textContent = L.saved;
+          if (bar) { bar.style.transition = 'width .15s'; bar.style.width = '100%'; setTimeout(() => (bar.parentElement!.style.visibility = 'hidden'), 300); }
+          setTimeout(() => (st.textContent = ''), 1800);
+        }, ms);
+      });
+    }
+  }
+</script>

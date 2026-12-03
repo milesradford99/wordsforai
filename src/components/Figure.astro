@@ -1,0 +1,11 @@
+---
+/** Card around a visual. kind = interactive | animated | static; n = figure number. */
+import { t } from '../i18n/ui';
+interface Props { n: number; kind: 'interactive' | 'animated' | 'static'; caption?: string; flush?: boolean }
+const { n, kind, caption, flush = false } = Astro.props;
+const s = t(Astro.currentLocale ?? 'en');
+---
+<figure class="card">
+  <div class:list={['body', { flush }]}><slot /></div>
+  <figcaption><span>{caption}<slot name="caption" /></span><span>{s.fig} {n} · {s.visuals[kind]}</span></figcaption>
+</figure>

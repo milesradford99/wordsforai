@@ -1,0 +1,88 @@
+---
+pos: 名词
+area: 战斗
+aliases: [hit stop, hitlag, 顿帧, 卡肉]
+summary: 命中的一瞬间，让攻击方和被击方一起定格==几帧==，让这一下显得结实。
+typical: 6–12 帧（约 100–200 毫秒）
+family: 用打断来强调
+symptoms:
+  - 打击感弱
+  - 攻击像从敌人身上滑过去
+  - 战斗没有分量
+  - 拳头软绵绵的
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import HitstopDemo from '../../../components/visuals/HitstopDemo.astro';
+
+<Figure n={1} kind="interactive" caption="把停顿调到 0 再出招：同一段动画立刻变得没有分量。" flush>
+  <HitstopDemo />
+</Figure>
+
+## 它命名了什么
+
+“打击感弱。”动画没问题，伤害数字没问题，音效也没问题，缺的是一个停顿。现实里拳头打到身体会被挡住减速；屏幕上一拳以原速穿过去，看起来就像擦过。
+
+打击停顿在接触的瞬间让双方的时钟停几帧。眼睛有时间意识到*这里发生了什么*，停顿的长短也就成了表达*有多重*的方式。
+
+<Callout title="两边都要停。">只停被击方像是被定身；两边都停，并且只让被击方抖动，读起来才是冲击。<Cite n={1} /></Callout>
+
+## 名字的来历
+
+日本开发者叫它ヒットストップ，字面就是“hit stop”。格斗游戏玩家更常说 *hitlag*，SmashWiki 用的就是这个名字。中文社区也叫“顿帧”或“卡肉”。指的是同一种定格。<Cite n={1} />
+
+## 参数
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 《任天堂明星大乱斗 特别版》 | **⌊d × 0.65 + 6⌋ 帧** | d 为伤害值，未计各种倍率。<Cite n={1} /> |
+| 轻击（约 5%） | **≈ 9 帧 ≈ 150 ms** | 由同一公式算出。 |
+| 特别版上限 | **30 帧** | 《大乱斗 DX》为 20 帧。<Cite n={1} /> |
+| 没有伤害 | **0 帧** | 没打中就不停。<Cite n={1} /> |
+
+<Callout title="按轻重缩放。">所有攻击用同一个值，每一下就都一样重。把停顿和伤害挂钩，刺拳和终结技才有区别。</Callout>
+
+## 容易混淆
+
+<Cards>
+  <Card term="hitstun" field="硬直 · 紧随其后">定格结束后被击方*不能行动*的时间。打击停顿管手感，硬直管平衡。</Card>
+  <Card term="screen shake" field="屏幕震动 · 常搭配">动的是镜头，不是时间。和打击停顿配合很好，但替代不了它。</Card>
+  <Card term="slow motion" field="慢动作 · 更长的表亲">以秒计的放慢，不是以帧计。留给少数戏剧性时刻。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **整个游戏都冻住**，连 UI 和音乐也停，看起来像卡顿。
+2. **所有攻击一个长度。**没有谁比谁更重，分量就消失了。
+3. **连击时停太久**：十段连击每下 10 帧，凭空多出将近两秒。
+4. **停顿期间不缓冲输入**，玩家在定格中按的键丢了。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 分别打出轻击和重击 | <span class="ok">✓</span> 重击定格明显更长 |
+| 逐帧看录屏 | <span class="ok">✓</span> 双方都停；只有被击方抖动 |
+| 定格期间按攻击键 | <span class="ok">✓</span> 输入被保留，定格后打出 |
+| 定格时看 HUD | <span class="ok">✓</span> 计时和音乐照常 |
+| 把停顿设为 0 | <span class="no">✕</span> 攻击像滑过去 |
+
+## 怎么对 AI 说
+
+<Prompt vague="让打击感更强一点。">
+加入打击停顿（hitstop）：攻击命中时，攻击方和被击方按 60fps 一起定格 N 帧，N = floor(伤害 × 0.65 + 6)，上限 20。定格期间只让被击方小幅抖动并逐渐减弱；UI、音乐和输入缓冲继续运行。把公式写成具名函数 `hitstopFrames(damage)`。验收：5 点伤害定格 9 帧，20 点伤害定格 19 帧。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**用打断来强调**这一族：让其他一切短暂停下，来标记某件事很重要。
+
+<Cards>
+  <Card term="impact frame" field="冲击帧 · 动画">命中瞬间插入一两帧强烈、常常反色的画面。<Fragment slot="breaks">不同之处：它改的是画面，不是时间。</Fragment></Card>
+  <Card term="dramatic pause" field="停顿 · 演讲">演讲者在关键句前后停一下。<Fragment slot="breaks">不同之处：演讲的停顿可以好几秒；打击停顿超过半秒就像卡了。</Fragment></Card>
+  <Card term="haptic tick" field="触感反馈 · 交互设计">开关或吸附时的一下短振动。<Fragment slot="breaks">不同之处：它是加一个感觉，而不是让运动停下。</Fragment></Card>
+</Cards>

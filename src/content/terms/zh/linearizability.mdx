@@ -1,0 +1,87 @@
+---
+pos: 名词
+area: 一致性模型
+aliases: [linearizability, 原子一致性, 强一致性]
+summary: 每个操作都像是在==它开始与结束之间的某一个瞬间==生效，所有客户端看到同一段符合真实时间先后的历史。
+family: 一致性模型
+symptoms:
+  - 我写入成功了，再读却是旧值
+  - 两个用户同一时间看到不同的值
+  - 锁服务把同一把锁给了两个人
+  - 余额回到了之前的数字
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LinearizabilityDemo from '../../../components/visuals/LinearizabilityDemo.astro';
+
+<Figure n={1} kind="interactive" caption="每根条是一个操作，从开始到结束。点一个读操作改变它的结果，看检查器怎么判断。" flush>
+  <LinearizabilityDemo />
+</Figure>
+
+## 它命名了什么
+
+你保存了一个设置，服务器返回成功，你一刷新，旧值又回来了。数据没丢，只是写入还没传到你读的那个副本。对个人资料页来说这只是烦人；对锁服务或银行余额来说就是 bug。
+
+线性一致性承诺：一个有多个副本的对象，表现得就像只有一份。每个操作在某一个瞬间生效，即它的*线性化点*，这个点落在调用和返回之间。如果一个操作在另一个开始之前就结束了，所有人看到的顺序都是这样。
+
+<Callout title="重叠的地方才有自由。">如果一次读和一次写在时间上重叠，读到旧值或新值都可以。一旦写返回了，之后开始的每一次读都必须看到它。<Cite n={2} /></Callout>
+
+## 名字的来历
+
+Maurice Herlihy 和 Jeannette Wing 在 1990 年给出了定义：如果一段历史中的操作能排成一个顺序，这个顺序对该对象合法，并且尊重互不重叠的操作在真实时间里的先后，这段历史就是可线性化的。<Cite n={1} /> Jepsen 把它列为最强的单对象一致性模型之一。<Cite n={2} />
+
+## 参数
+
+线性一致性是一段历史“是或否”的性质，不是一个可调的数字。
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 真实时间顺序 | **必须尊重** | A 在 B 开始前结束，A 就排在前面。<Cite n={1} /> |
+| 范围 | **单个对象** | 可组合：由线性一致对象组成的系统也是线性一致的。<Cite n={1} /> |
+| 网络分区时 | **某一侧必须等待或失败** | 它和完全可用不能同时拥有。<Cite n={2} /> |
+| 检查一段历史 | **代价高** | 一般情况下是 NP 完全；Knossos、Porcupine 等工具会搜索一个合法顺序。 |
+
+## 容易混淆
+
+<Cards>
+  <Card term="sequential consistency" field="顺序一致性 · 更弱">所有人看到同一个顺序，但不必符合真实时间。写完成之后的读仍可能读到旧值。</Card>
+  <Card term="serializability" field="可串行化 · 事务">事务看起来按*某个*串行顺序执行，不一定是真实时间顺序。两者兼得叫*严格可串行化*。</Card>
+  <Card term="eventual consistency" field="最终一致性 · 弱得多">写入停止后各副本终将收敛。对任何一次读返回什么不做承诺。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **写到主节点、从任意副本读**，客户端读到自己刚写的却是旧值。
+2. **只说“强一致”**而不说是哪种模型，后来才发现其实更弱。
+3. **相信时钟**：按墙上时钟的时间戳排序，时钟一漂移就错。
+4. **只在健康集群上测试**：违反只在分区和故障切换时出现。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 写入、等成功、从另一个节点读 | <span class="ok">✓</span> 读到新值 |
+| 在故障注入下记录并发历史（如 Jepsen） | <span class="ok">✓</span> 检查器找到合法顺序 |
+| 把主节点分区隔离 | <span class="ok">✓</span> 少数派一侧拒绝或等待，而不是返回旧值 |
+| 两个客户端抢同一把锁 | <span class="ok">✓</span> 恰好一个成功 |
+| 不用租约或 read index 直接从从节点读 | <span class="no">✕</span> 可能读到旧值 |
+
+## 怎么对 AI 说
+
+<Prompt vague="让数据保持一致。">
+让配置存储的读满足线性一致性：一次写被确认之后，此后开始的每一次读，不论来自哪个客户端、哪个节点，都必须返回这个值或更新的值。读请求经由主节点并使用 read index（或主节点租约），绝不直接读从节点的本地状态。加一个 Jepsen 风格的测试：在隔离主节点的同时记录并发读写历史，并用 Porcupine 这类线性一致性检查器验证。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**一致性模型**这一族：不同的观察者被允许看到什么，以什么顺序看到。
+
+<Cards>
+  <Card term="single source of truth" field="单一事实来源 · 数据管理">只有一份权威数据，所有地方都读它。<Fragment slot="breaks">不同之处：那是组织上的约定；线性一致性是对历史的精确条件。</Fragment></Card>
+  <Card term="atomic commit" field="原子提交 · 数据库">多步修改要么一起生效，要么都不生效。<Fragment slot="breaks">不同之处：原子性关乎一次修改；线性一致性关乎许多操作的顺序。</Fragment></Card>
+  <Card term="live broadcast" field="直播 · 媒体">所有观众同时看到进球。<Fragment slot="breaks">不同之处：直播延迟相差几秒，没人认为那是 bug。</Fragment></Card>
+</Cards>

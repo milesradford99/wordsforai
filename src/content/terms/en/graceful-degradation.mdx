@@ -1,0 +1,103 @@
+---
+term: graceful degradation
+zh: 优雅降级
+domain: web
+area: Resilience
+aliases: [fault tolerance (UI), fail soft]
+summary: When a part of the system fails, the rest keeps working with reduced features, so ==the core task can still be done==.
+lever: [principle]
+family: failing safe
+visuals: [interactive]
+symptoms:
+  - one broken widget takes down the whole page
+  - the page is blank when JavaScript fails
+  - the site dies when a third-party service is down
+  - text is invisible until the font loads
+related: [optimistic-ui, progressive-disclosure]
+sources:
+  - title: MDN, Graceful degradation
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Graceful_degradation
+  - title: MDN, Progressive enhancement
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement
+  - title: GOV.UK Service Manual, Building a robust frontend using progressive enhancement
+    url: https://www.gov.uk/service-manual/technology/using-progressive-enhancement
+    note: core content and functions must work without JavaScript
+  - title: W3C wiki, Graceful degradation versus progressive enhancement
+    url: https://www.w3.org/wiki/Graceful_degradation_versus_progressive_enhancement
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import DegradationDemo from '../../../components/visuals/DegradationDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch parts off. The graceful page loses decoration; the brittle page loses the sale." flush>
+  <DegradationDemo />
+</Figure>
+
+## What it names
+
+The recommendation service times out, and the whole product page shows “Something went wrong”. A side feature nobody came for has taken down the one thing everyone came for: buying.
+
+Graceful degradation means deciding in advance what the *core task* is and making sure it survives when other parts fail. Images fall back to text, custom fonts fall back to system fonts, optional widgets disappear quietly, and the button still works.
+
+<Callout title="Name the core task first.">You can’t degrade gracefully without knowing what must survive. Write it down: “On this page, the user must be able to add to cart.”</Callout>
+
+## Where the name comes from
+
+The term comes from engineering, where a system that loses a component keeps running at reduced capacity. Web developers used it for sites built for the latest browsers that still work, more plainly, in older ones. Its counterpart, *progressive enhancement*, starts from the plain version and adds layers on top.<Cite n={1} /><Cite n={2} />
+
+## Numbers
+
+Graceful degradation is a principle, so it has checks rather than a single number.
+
+| Parameter | Value | Note |
+|---|---|---|
+| Core task without JavaScript | **works** | GOV.UK’s rule for its services.<Cite n={3} /> |
+| Third-party failure | **isolated** | One section empties; the page stays. |
+| Images missing | **alt text** | Space is kept, meaning is kept. |
+| Web font missing | **fallback shown** | `font-display: swap`, not invisible text. |
+
+## Easily confused
+
+<Cards>
+  <Card term="progressive enhancement" field="the other direction">Start from a basic version that works everywhere, then add. Graceful degradation starts from the full version and plans the fallbacks.<Cite n={4} /></Card>
+  <Card term="error handling" field="narrower">Catching one failure. Graceful degradation is a design decision about the whole page.</Card>
+  <Card term="high availability" field="infrastructure">Keeping the service up. Graceful degradation accepts that parts will be down.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **No defined core task**, so everything is treated as equally essential and nothing is.
+2. **One error boundary for the whole page**: a widget crash shows a full-page error.
+3. **Rendering everything with JavaScript**, so a script error means a blank page.
+4. **Never testing the failure**: the fallback exists in code but has never been seen.
+
+## How to check it
+
+| Do this | Expect |
+|---|---|
+| Disable JavaScript and complete the core task | <span class="ok">✓</span> it still works, perhaps plainer |
+| Block the recommendations API | <span class="ok">✓</span> that section disappears; page works |
+| Block images | <span class="ok">✓</span> alt text in reserved space |
+| Block web fonts | <span class="ok">✓</span> text visible in a fallback font |
+| Throw an error in one widget | <span class="no">✕</span> no full-page error screen |
+
+## Say it to an AI
+
+<Prompt vague="Make the page more robust.">
+Make the product page degrade gracefully. The core task is adding the item to the cart; it must work even without JavaScript (a plain form POST). Wrap the recommendations widget in its own error boundary with a 2 s timeout; on failure, show “Recommendations unavailable” instead of failing the page. Give every image alt text and reserved dimensions, and load fonts with `font-display: swap`. Add tests that block each dependency and assert the cart still works.
+</Prompt>
+
+## Relatives in other fields
+
+The family is **failing safe**: when something breaks, the system ends up in a state that is still acceptable.
+
+<Cards>
+  <Card term="limp mode" field="cars">The engine limits power after a fault so you can still drive to a garage.<Fragment slot="breaks">Where it breaks: the driver is told; on the web the user often isn’t.</Fragment></Card>
+  <Card term="circuit breaker" field="distributed systems">Stops calling a failing service and uses a fallback.<Fragment slot="breaks">Where it breaks: it is one mechanism; graceful degradation is the design goal it serves.</Fragment></Card>
+  <Card term="redundancy" field="aviation">Duplicate systems so one failure changes nothing.<Fragment slot="breaks">Where it breaks: redundancy avoids degradation; graceful degradation accepts it.</Fragment></Card>
+</Cards>

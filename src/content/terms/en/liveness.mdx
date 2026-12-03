@@ -1,0 +1,101 @@
+---
+term: liveness
+zh: 活性
+domain: distributed
+area: Correctness properties
+aliases: [liveness property, progress]
+summary: The guarantee that ==something good eventually happens==, such as every request getting an answer, as opposed to safety, which only promises nothing bad happens.
+lever: [property]
+family: safety and liveness
+visuals: [interactive]
+symptoms:
+  - some requests hang forever
+  - one user never gets their turn
+  - the system is correct but stuck
+  - jobs wait in the queue indefinitely
+related: [deadlock-freedom, linearizability, vacuously-true]
+sources:
+  - title: Wikipedia, Safety and liveness properties
+    url: https://en.wikipedia.org/wiki/Liveness
+  - title: Alpern & Schneider, “Defining Liveness” (1985)
+    url: https://www.dmi.unict.it/barba/PRINC-FUN-CONC/PROGRAMMI-TESTI/READING-MATERIAL/Defining_Liveness.pdf
+    note: every property is the intersection of a safety and a liveness property
+  - title: Nir Shavit, “Data Structures in the Multicore Age” (CACM 2011)
+    url: https://cs.helsinki.fi/group/nodes/kurssit/rio/papers/shavit_2011.pdf
+    note: deadlock-free vs. starvation-free
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LivenessDemo from '../../../components/visuals/LivenessDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch to the unfair scheduler. Safety still holds, but P3 never gets in." flush>
+  <LivenessDemo />
+</Figure>
+
+## What it names
+
+Every test passes. No two writers ever corrupt the file, no balance ever goes negative. And yet one customer’s request has been waiting for an hour. Nothing *wrong* has happened; something *right* just never does.
+
+Correctness has two halves. **Safety**: something bad never happens. **Liveness**: something good eventually happens. A system that does nothing at all is perfectly safe, which is exactly why you also need liveness.
+
+<Callout title="A quick test.">If you can point to a moment where it went wrong, it’s a safety property. If you can only ever say “not yet”, it’s a liveness property.<Cite n={1} /></Callout>
+
+## Where the name comes from
+
+Leslie Lamport introduced the safety/liveness split in 1977. Bowen Alpern and Fred Schneider gave it a precise definition in 1985, and showed that every property of a system can be written as a safety part plus a liveness part.<Cite n={2} />
+
+## Numbers
+
+Liveness has no number by design: “eventually” means *no fixed bound*. When a bound matters, you’ve moved to a stronger, timed property.
+
+| Parameter | Value | Note |
+|---|---|---|
+| Pure liveness | **eventually** | No deadline; can only fail over an infinite run. |
+| Bounded liveness | **within N steps or ms** | Actually a safety property: missing the deadline is a bad moment. |
+| Deadlock-free lock | **someone gets in** | Some waiting thread eventually succeeds.<Cite n={3} /> |
+| Starvation-free lock | **everyone gets in** | Every waiting thread eventually succeeds.<Cite n={3} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="safety" field="the other half">Nothing bad ever happens. Can be violated at a specific moment.</Card>
+  <Card term="availability" field="operations">The fraction of time a service answers. A measured number, not a property of every run.</Card>
+  <Card term="fairness" field="an assumption">A rule such as “a waiting process is not ignored forever”. Many liveness proofs depend on it.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Testing only safety.** Tests that check outputs never notice a request that never finishes.
+2. **Ignoring starvation**: the system as a whole makes progress, so nobody notices that one client never does.
+3. **Writing “eventually” in a spec** when the business needs “within 2 seconds”.
+4. **Livelock**: everyone keeps busy retrying and backing off, and nobody gets through.
+
+## How to check it
+
+| Do this | Expect |
+|---|---|
+| Run a long soak test with many clients | <span class="ok">✓</span> every request completes |
+| Track max wait per client, not the average | <span class="ok">✓</span> no client’s wait grows without bound |
+| Model-check with fairness assumptions (e.g. TLA+) | <span class="ok">✓</span> liveness holds |
+| Disable fairness in the scheduler | <span class="no">✕</span> a client can starve |
+
+## Say it to an AI
+
+<Prompt vague="Make sure the queue doesn’t get stuck.">
+State and test a liveness property for the job queue: every job that is enqueued is eventually started, regardless of how many other jobs arrive. Use a FIFO or aging scheduler so no job can be overtaken forever. Add a soak test with 50 producers for 10 minutes that records the maximum wait per job and fails if any job waits longer than 30 s. Separately, keep the safety property: no job runs twice.
+</Prompt>
+
+## Relatives in other fields
+
+The family is **safety and liveness**: what must never happen, and what must eventually happen.
+
+<Cards>
+  <Card term="service-level objective" field="operations">“99% of requests answer within 300 ms.”<Fragment slot="breaks">Where it breaks: an SLO is statistical and timed; liveness is about every run with no deadline.</Fragment></Card>
+  <Card term="due process" field="law">A case must eventually be heard.<Fragment slot="breaks">Where it breaks: in law, a missed deadline is itself the violation.</Fragment></Card>
+  <Card term="vacuously true" field="logic">A system that does nothing satisfies every safety property, vacuously.<Fragment slot="breaks">Where it breaks: vacuous truth is about empty sets, liveness about time.</Fragment></Card>
+</Cards>

@@ -1,0 +1,84 @@
+---
+pos: 形容词
+area: 量词
+aliases: [vacuous truth, 空虚真, 虚真]
+summary: 关于一个群体“所有成员”的陈述，==当群体为空时为真==，因为不存在能让它为假的反例。
+family: 量词的边界情况
+symptoms:
+  - 空订单被标记为已付款
+  - 所有检查都通过了，但其实什么都没检查
+  - 一个测试用例都没有，测试却通过了
+  - 空列表被当作合法
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import VacuousDemo from '../../../components/visuals/VacuousDemo.astro';
+
+<Figure n={1} kind="interactive" caption="清空购物车，检查依然说“允许发货”。再加上非空检查试试。" flush>
+  <VacuousDemo />
+</Figure>
+
+## 它命名了什么
+
+发货检查写的是 `items.every(i => i.paid)`，用了好几年都没问题。后来一个 bug 生成了一张没有商品的订单，它被发货了：一个空箱子、一张面单、一笔快递费。检查并没有错。那张订单里的每一件商品*确实*都付过款，因为一件都没有。
+
+只要不存在 A，“所有 A 都是 B”就为真，因为找不到反例。数学家对此很满意，它让逻辑保持一致。程序继承了这条规则，而当空的情况本不该通过时，它就会咬人。
+
+<Callout title="问一句：如果是空的呢？">规格或检查里的每一个“所有”“每个”“没有”，都值得问一句：没有东西可检查时，应该怎样？</Callout>
+
+## 名字的来历
+
+“vacuous”意思是空的。这个陈述为真，不是因为它对主语说了什么，而是因为根本没有主语。标准例子是一个没有孩子的人说：“我所有的孩子都是宇航员。”<Cite n={1} />
+
+## 参数
+
+| 表达式 | 值 | 说明 |
+|---|---|---|
+| JavaScript 中 `[].every(f)` | **true** | 对任何测试函数 f 都成立。<Cite n={2} /> |
+| Python 中 `all([])` | **True** | 同样的规则。 |
+| `[].some(f)` | **false** | 对偶：“至少一个”在空集合上不成立。 |
+| SQL 中 `x > ALL (空子查询)` | **true** | 空真地满足。 |
+
+## 容易混淆
+
+<Cards>
+  <Card term="null" field="空值 · 缺失">一个未知的值。空列表是已知的，只是为空。</Card>
+  <Card term="false positive" field="误报 · 后果">本不该通过的检查通过了。空真是常见原因之一。</Card>
+  <Card term="trivially true" field="平凡真 · 更宽泛">因为显而易见的理由而为真。空真是“没有东西可检查”这一特例。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **“所有检查都通过”**，其实一个检查都没跑，比如测试过滤条件什么都没匹配到。
+2. **权限检查**，比如“用户拥有所有必需角色”，而必需角色列表为空，于是放行。
+3. **列表校验**：`every(isValid)` 接受了一个空表单提交。
+4. **规格只写“所有”**，没说一个都没有时允不允许。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 把空列表传给每个“所有”检查 | <span class="ok">✓</span> 行为符合预期且有测试 |
+| 在关键路径里搜 `every(`、`all(` | <span class="ok">✓</span> 每处都有非空检查或注释 |
+| 用一个什么都匹配不到的过滤条件跑测试 | <span class="ok">✓</span> 结果是失败，而不是通过 |
+| 空购物车走到发货 | <span class="no">✕</span> 必须更早被拦下 |
+
+## 怎么对 AI 说
+
+<Prompt vague="确保只有付过款的订单才发货。">
+把发货检查改成 `items.length > 0 && items.every(i => i.paid)`，因为 `[].every()` 返回 true，而空订单不能发货。补充单元测试：空订单（拦截）、有一件未付款的订单（拦截）、全部已付款的订单（放行）。然后在代码库里搜索安全或支付路径上其他的 `every(` 和 `all(` 检查，列出哪些会接受空输入。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**量词的边界情况**这一族：关于“所有”或“没有”的陈述，在数量为零时表现出人意料。
+
+<Cards>
+  <Card term="liveness" field="活性 · 并发">什么都不做的系统空真地满足所有安全性质，所以还需要活性。<Fragment slot="breaks">不同之处：那里的“空”在时间上（没有步骤），而不是列表里。</Fragment></Card>
+  <Card term="empty product = 1" field="空积为 1 · 数学">一个数都不乘，结果是单位元 1，道理相同。<Fragment slot="breaks">不同之处：那只是约定，不带风险。</Fragment></Card>
+  <Card term="quorum" field="法定人数 · 议事规则">出席人数够了，表决才有效。<Fragment slot="breaks">不同之处：法定人数是一道显式的检查，正是空真检查缺的那道。</Fragment></Card>
+</Cards>

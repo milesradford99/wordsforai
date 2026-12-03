@@ -1,0 +1,24 @@
+---
+/** "Say it to an AI": the vague request struck out, then the precise prompt with a copy button. */
+import { t } from '../i18n/ui';
+const { vague } = Astro.props as { vague: string };
+const s = t(Astro.currentLocale ?? 'en');
+---
+<div class="prompt" data-copied={s.copied}>
+  <p class="vague"><s>“{vague}”</s></p>
+  <div class="precise" data-label={s.prompt}><slot /></div>
+  <button class="btn ghost" type="button" data-copy>{s.copy}</button>
+</div>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('.prompt')) {
+    const btn = box.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const label = btn.textContent;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(box.querySelector('.precise')!.textContent!.trim());
+        btn.textContent = box.dataset.copied!;
+        setTimeout(() => (btn.textContent = label), 1600);
+      } catch { /* clipboard refused: leave the text selectable */ }
+    });
+  }
+</script>

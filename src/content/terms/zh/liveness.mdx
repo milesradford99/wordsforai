@@ -1,0 +1,86 @@
+---
+pos: 名词
+area: 正确性性质
+aliases: [liveness, 进展性]
+summary: “==好事终究会发生==”的保证，比如每个请求最终都得到回应；与之相对的安全性只保证坏事不发生。
+family: 安全性与活性
+symptoms:
+  - 有些请求永远挂着
+  - 有个用户永远轮不到
+  - 系统没出错，但卡住了
+  - 任务在队列里无限期等待
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LivenessDemo from '../../../components/visuals/LivenessDemo.astro';
+
+<Figure n={1} kind="interactive" caption="切到不公平调度：安全性依然成立，但 P3 永远进不去。" flush>
+  <LivenessDemo />
+</Figure>
+
+## 它命名了什么
+
+所有测试都通过了。没有两个写者同时把文件写坏，余额也从没变成负数。可是有一位顾客的请求已经等了一个小时。没有发生任何*错事*；只是某件*对的事*一直没发生。
+
+正确性有两半。**安全性**：坏事永远不发生。**活性**：好事终究会发生。一个什么都不做的系统是绝对安全的，这正是为什么还需要活性。
+
+<Callout title="一个快速判断。">如果你能指出“就是这一刻出错了”，那是安全性。如果你永远只能说“还没有”，那是活性。<Cite n={1} /></Callout>
+
+## 名字的来历
+
+Leslie Lamport 在 1977 年提出了安全性与活性的划分。Bowen Alpern 和 Fred Schneider 在 1985 年给出了精确定义，并证明系统的任何性质都可以写成一个安全部分加一个活性部分。<Cite n={2} />
+
+## 参数
+
+活性按定义就没有数字：“终究”的意思是*没有固定上限*。一旦上限变得重要，你就换成了一个更强的、带时间的性质。
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 纯活性 | **终究** | 没有截止时间；只有在无限长的运行里才算违反。 |
+| 有界活性 | **N 步或 N 毫秒内** | 其实是安全性：错过截止时间就是那个“坏的时刻”。 |
+| 无死锁的锁 | **总有人能进** | 某个等待的线程终究会成功。<Cite n={3} /> |
+| 无饥饿的锁 | **每个人都能进** | 每个等待的线程终究都会成功。<Cite n={3} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="safety" field="安全性 · 另一半">坏事永远不发生。可以在某个具体时刻被违反。</Card>
+  <Card term="availability" field="可用性 · 运维">服务能响应的时间比例。是一个测出来的数，不是每次运行都成立的性质。</Card>
+  <Card term="fairness" field="公平性 · 一种假设">比如“等待的进程不会被永远忽略”。很多活性证明都依赖它。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **只测安全性。**检查输出的测试，永远发现不了一个永远不结束的请求。
+2. **忽视饥饿**：系统整体在推进，没人注意到某个客户端一直没进展。
+3. **规格里写“终究”**，而业务其实需要“2 秒内”。
+4. **活锁**：大家都在忙着重试、退避，谁也过不去。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 用很多客户端跑长时间压测 | <span class="ok">✓</span> 每个请求都完成 |
+| 看每个客户端的最长等待，而不是平均值 | <span class="ok">✓</span> 没有谁的等待无限增长 |
+| 带公平性假设做模型检查（如 TLA+） | <span class="ok">✓</span> 活性成立 |
+| 关掉调度器的公平性 | <span class="no">✕</span> 某个客户端会饿死 |
+
+## 怎么对 AI 说
+
+<Prompt vague="确保队列不会卡住。">
+为任务队列写出并测试一条活性性质：每个入队的任务终究都会开始执行，不管后面又来了多少任务。用 FIFO 或老化（aging）调度，保证没有任务会被永远插队。加一个压测：50 个生产者跑 10 分钟，记录每个任务的最长等待，任何任务等待超过 30 秒就失败。同时保留安全性：没有任务会被执行两次。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**安全性与活性**这一族：什么永远不能发生，什么终究必须发生。
+
+<Cards>
+  <Card term="service-level objective" field="服务等级目标 · 运维">“99% 的请求在 300 毫秒内响应。”<Fragment slot="breaks">不同之处：SLO 是统计的、带时限的；活性针对每一次运行，没有截止时间。</Fragment></Card>
+  <Card term="due process" field="正当程序 · 法律">案件终究要被审理。<Fragment slot="breaks">不同之处：在法律里，错过期限本身就是违规。</Fragment></Card>
+  <Card term="vacuously true" field="空真 · 逻辑">什么都不做的系统，空真地满足所有安全性质。<Fragment slot="breaks">不同之处：空真关乎空集合，活性关乎时间。</Fragment></Card>
+</Cards>

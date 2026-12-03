@@ -1,0 +1,101 @@
+---
+term: optimistic UI
+zh: 乐观更新
+domain: ux
+area: Responsiveness
+aliases: [optimistic update, optimistic rendering]
+summary: Show the result of an action ==immediately, before the server confirms it==, and roll back with a clear message if it fails.
+lever: [pattern]
+typical: success rate ≳ 99%
+family: acting before confirmation
+visuals: [interactive]
+symptoms:
+  - the like button is laggy
+  - every click waits for the server
+  - the UI feels sluggish on mobile
+  - the item reappeared after I deleted it
+related: [perceived-latency, graceful-degradation]
+sources:
+  - title: React, useOptimistic
+    url: https://react.dev/reference/react/useOptimistic
+  - title: TanStack Query, Optimistic Updates
+    url: https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates
+    note: snapshot, update the cache, roll back on error, refetch on settle
+  - title: Jakob Nielsen, Response Times (NN/g)
+    url: https://www.nngroup.com/articles/response-times-3-important-limits/
+    note: why the instant update matters
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import OptimisticDemo from '../../../components/visuals/OptimisticDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Turn the failure rate up and watch the rollback. Then switch to “Wait for server” and feel the difference." flush>
+  <OptimisticDemo />
+</Figure>
+
+## What it names
+
+You tap the heart and nothing happens for a second. Then it turns red. Every interaction is a round-trip to the server, so on a phone the whole app feels like it’s thinking.
+
+Optimistic UI bets that the request will succeed, because it almost always does. The interface updates the instant you act, the request goes out in the background, and only on the rare failure does the UI undo the change and say so.
+
+<Callout title="The bet must be safe.">Optimism fits actions that nearly always succeed and are cheap to undo: likes, toggles, reordering, sending a chat message. It doesn’t fit payments or anything irreversible.</Callout>
+
+## Where the name comes from
+
+It borrows from *optimistic concurrency control* in databases: proceed as if there will be no conflict, and check at the end. In front-end libraries it is usually called an *optimistic update*.<Cite n={2} />
+
+## Numbers
+
+| Parameter | Value | Note |
+|---|---|---|
+| UI update | **≤ 100 ms** | Within the “feels instant” limit.<Cite n={3} /> |
+| Success rate | **very high** | Rule of thumb: if failures are common, rollbacks feel like bugs. |
+| Rollback | **always** | Restore the snapshot taken before the change.<Cite n={2} /> |
+| After settle | **refetch** | Re-sync with the server either way.<Cite n={2} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="pessimistic UI" field="the opposite">Waits for confirmation before showing the change. Safer, slower.</Card>
+  <Card term="loading state" field="a different fix">Shows that something is happening. It improves the wait; optimism removes it.</Card>
+  <Card term="offline-first" field="a bigger idea">Stores changes locally and syncs later. Optimistic UI is often one part of it.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Silent rollback**: the change just disappears and the user thinks they imagined it.
+2. **No snapshot**, so a failed request leaves the UI in a state the server never had.
+3. **Racing requests**: a slow early response overwrites a newer optimistic value. Cancel or ignore stale responses.
+4. **Optimism on irreversible actions** like payment, where showing “done” too early is a lie.
+
+## How to check it
+
+| Do this | Expect |
+|---|---|
+| Like on a 2 s connection | <span class="ok">✓</span> heart fills immediately |
+| Force the request to fail | <span class="ok">✓</span> heart reverts and a message explains it |
+| Click like, unlike, like quickly | <span class="ok">✓</span> final state matches the server |
+| Reload after success | <span class="ok">✓</span> state persists |
+| Use it for checkout | <span class="no">✕</span> not appropriate |
+
+## Say it to an AI
+
+<Prompt vague="Make the like button faster.">
+Make the like button optimistic. On click, snapshot the current state, flip the heart and the count immediately, then send the request. If it fails, restore the snapshot and show a toast “Couldn’t like that. Undone.” with a Retry action. Ignore responses from requests that a newer click has replaced. After the request settles, refetch the count. Don’t apply this pattern to payment or delete actions.
+</Prompt>
+
+## Relatives in other fields
+
+The family is **acting before confirmation**: go ahead on the likely outcome, and keep a way back.
+
+<Cards>
+  <Card term="optimistic concurrency control" field="databases">Transactions proceed without locks and check for conflicts at commit.<Fragment slot="breaks">Where it breaks: on conflict the database retries silently; a UI must tell the user.</Fragment></Card>
+  <Card term="speculative execution" field="CPU design">The processor guesses a branch and runs ahead, discarding the work if wrong.<Fragment slot="breaks">Where it breaks: the user never sees a CPU’s wrong guess.</Fragment></Card>
+  <Card term="pencilled-in booking" field="everyday life">Holding a date before the venue confirms.<Fragment slot="breaks">Where it breaks: everyone knows it is tentative; an optimistic UI looks final.</Fragment></Card>
+</Cards>

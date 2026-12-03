@@ -1,0 +1,86 @@
+---
+pos: 名词
+area: 交互设计
+aliases: [progressive disclosure, 渐进式披露, “更多选项”]
+summary: 先展示多数人需要的少数几个选项，其余放在==一步可达、但需主动点开==的地方，界面保持简单而能力不减。
+typical: 最多 2 层
+family: 管理注意力
+symptoms:
+  - 设置页让人不知所措
+  - 选项太多了
+  - 新用户不知道从哪开始
+  - 高级用户找不到高级设置
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import DisclosureDemo from '../../../components/visuals/DisclosureDemo.astro';
+
+<Figure n={1} kind="interactive" caption="十四个决定，还是三个。同一个对话框，同样的能力。" flush>
+  <DisclosureDemo />
+</Figure>
+
+## 它命名了什么
+
+你打开导出对话框只想存个 PDF，却面对十四个字段：边距、DPI、色彩空间、PDF/A。几乎每一项都有合理的默认值。你只想点“导出”，现在却不确定能不能直接点。
+
+渐进展开把功能分成两类：多数人现在就要的，和少数人偶尔才要的。第一类放在屏幕上；第二类放在一个标得很清楚的入口后面，比如“更多选项”或“高级”。什么都没删，只是排了顺序。
+
+<Callout title="难的是怎么分。">决定什么放前面，需要知道人们实际用什么，靠数据或研究。藏错了东西，常见任务反而更难。<Cite n={1} /></Callout>
+
+## 名字的来历
+
+这个词来自交互设计。Jakob Nielsen 2006 年的文章给出了通行的说法：先展示最重要的选项，专门的选项在用户需要时再提供。<Cite n={1} /><Cite n={3} />
+
+## 参数
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 层级 | **≤ 2 层** | 超过两层用户就容易迷路。<Cite n={1} /> |
+| 首屏 | **常用的那几个** | 按使用数据挑，不按感觉。 |
+| 入口文案 | **说清后面是什么** | “更多导出选项”胜过“更多”。 |
+| 默认值 | **合理** | 被收起的字段，多数人不应需要改。 |
+
+## 容易混淆
+
+<Cards>
+  <Card term="staged disclosure" field="分步展开 · 兄弟概念">把任务拆成先后几步，比如向导。渐进展开是在同一步里收起可选的深度。</Card>
+  <Card term="hiding features" field="藏功能 · 失败形态">把东西删掉或埋起来，却没有清楚的入口。渐进展开始终保留一个看得见的入口。</Card>
+  <Card term="information scent" field="信息气味 · 相关">标签能不能告诉你后面有什么。展开入口需要很强的气味。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **把人们最常用的藏起来**，因为团队觉得它“高级”。
+2. **入口文案含糊**，比如“更多”或“…”，没人知道后面有什么。
+3. **三层或更多**：“高级”里面再套“高级”。
+4. **不记住状态**：每次都收起，常用的人只能一遍遍重新打开。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 完成最常见的任务 | <span class="ok">✓</span> 不用展开任何东西 |
+| 找一个高级设置 | <span class="ok">✓</span> 一步可达，靠标签就能找到 |
+| 数首屏上的决定 | <span class="ok">✓</span> 几个，而不是一打 |
+| 检查嵌套深度 | <span class="ok">✓</span> 不超过两层 |
+| 把常用选项藏起来 | <span class="no">✕</span> 任务变慢 |
+
+## 怎么对 AI 说
+
+<Prompt vague="把导出对话框简化一下。">
+对导出对话框做渐进展开。默认只显示“格式”“页面范围”“文件名”，其余都用合理默认值。另外十一个选项放在一个“更多选项”按钮后面，原地展开，并记住上次是否展开。不要再嵌套更多层。用默认值导出的用户，应该正好只面对三个决定。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**管理注意力**这一族：决定人先看到什么，好让其他东西不来抢。
+
+<Cards>
+  <Card term="inverted pyramid" field="倒金字塔 · 新闻写作">最重要的事实放最前，细节往后。<Fragment slot="breaks">不同之处：读者可以随时不读了；用户却必须仍能找到细节。</Fragment></Card>
+  <Card term="appendix" field="附录 · 技术写作">正文保持易读，表格放到后面。<Fragment slot="breaks">不同之处：附录很少被读；高级选项却有人经常用。</Fragment></Card>
+  <Card term="set menu vs. à la carte" field="套餐与单点 · 餐厅">多数客人点套餐，想要完整菜单可以再要。<Fragment slot="breaks">不同之处：切换要开口问，不是点一下。</Fragment></Card>
+</Cards>

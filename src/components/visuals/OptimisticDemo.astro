@@ -1,0 +1,83 @@
+---
+/** Interactive: a like button in two modes. Optimistic flips at once and rolls back on failure; pessimistic waits for the server. Event log shows the order of events. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { opt: '乐观更新', pes: '等服务器', delay: '服务器耗时', fail: '失败率', like: '赞', liked: '已赞', log: '事件', click: '点击', ui: '界面更新', ok: '服务器：成功', err: '服务器：失败', rb: '回滚', toast: '没赞上，已撤回。', retry: '重试', wait: '等待中…', hint: '点一下按钮，看界面和服务器谁先到。' }
+  : { opt: 'Optimistic', pes: 'Wait for server', delay: 'Server time', fail: 'Failure rate', like: 'Like', liked: 'Liked', log: 'Events', click: 'click', ui: 'UI updated', ok: 'server: ok', err: 'server: failed', rb: 'rolled back', toast: 'Couldn’t like that. Undone.', retry: 'Retry', wait: 'waiting…', hint: 'Press the button and watch which arrives first, the UI or the server.' };
+---
+<div class="opt" data-l={JSON.stringify(L)}>
+  <div class="row">
+    <div class="phone">
+      <div class="post"><div class="av"></div><div class="lines"><i></i><i></i><i style="width:60%"></i></div></div>
+      <div class="acts"><button type="button" class="like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.2 5 6.6 5c2 0 3.5 1.1 4.4 2.6h2C13.9 6.1 15.4 5 17.4 5c3.4 0 5.6 3.4 4.2 6.7C19.5 16.4 12 21 12 21z"/></svg><span data-n>41</span></button><span class="spin" hidden>{L.wait}</span></div>
+      <div class="toast" hidden role="status"><span>{L.toast}</span><button type="button" data-retry>{L.retry}</button></div>
+    </div>
+    <div class="log"><p class="h">{L.log}</p><ol data-log></ol><p class="hint">{L.hint}</p></div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="opt" aria-pressed="true">{L.opt}</button><button type="button" data-m="pes" aria-pressed="false">{L.pes}</button></div>
+    <div class="rng"><label>{L.delay}<output data-dv></output></label><input data-d type="range" min="100" max="3000" step="100" value="1200" aria-label={L.delay} /></div>
+    <div class="rng"><label>{L.fail}<output data-fv></output></label><input data-f type="range" min="0" max="100" step="10" value="30" aria-label={L.fail} /></div>
+  </div></div>
+</div>
+<style>
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--hair)}
+  .phone{position:relative;padding:24px;display:flex;flex-direction:column;gap:14px;min-height:230px}
+  .post{display:flex;gap:12px;border:1px solid var(--hair);border-radius:var(--radius-m);padding:14px;background:var(--bg)}
+  .av{width:36px;height:36px;border-radius:50%;background:var(--tint);flex:none}
+  .lines{flex:1;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+  .lines i{display:block;height:8px;border-radius:4px;background:var(--hair)}
+  .acts{display:flex;align-items:center;gap:12px}
+  .like{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--font-sans);border:1px solid var(--hair);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px 9px 12px;cursor:pointer;font-variant-numeric:tabular-nums}
+  .like svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .15s}
+  .like[aria-pressed="true"]{color:var(--acc);border-color:var(--acc);background:var(--tint)}
+  .like[aria-pressed="true"] svg{fill:currentColor}
+  .like.pop svg{transform:scale(1.25)}
+  .spin{color:var(--mute);font-size:13px}
+  .toast{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:var(--radius-m);padding:10px 14px;font-size:14px}
+  .toast button{font:600 14px/1 var(--font-sans);background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer}
+  .log{padding:20px 20px 16px;border-left:1px solid var(--hair);font-size:13px;display:flex;flex-direction:column}
+  .h{margin:0 0 8px;color:var(--mute);font-weight:600}
+  .log ol{list-style:none;margin:0;padding:0;font-family:var(--font-mono);display:flex;flex-direction:column;gap:4px;flex:1}
+  .log :global(li){display:flex;gap:10px}
+  .log :global(li b){font-weight:500;color:var(--mute);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+  .log :global(li.e){color:var(--acc)}.log :global(li.g){color:var(--good)}
+  .hint{margin:8px 0 0;color:var(--mute)}
+  @media(max-width:620px){.row{grid-template-columns:1fr}.log{border-left:0;border-top:1px solid var(--hair);min-height:160px}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.opt')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const like = q<HTMLButtonElement>('.like'), nEl = q('[data-n]'), spin = q('.spin'), toast = q('.toast'), log = q('[data-log]');
+    const dIn = q<HTMLInputElement>('[data-d]'), fIn = q<HTMLInputElement>('[data-f]');
+    let mode = 'opt', liked = false, count = 41, t0 = 0, busy = false, hideT = 0;
+    const upd = () => { q('[data-dv]').textContent = (+dIn.value >= 1000 ? (+dIn.value / 1000).toFixed(1) + ' s' : dIn.value + ' ms'); q('[data-fv]').textContent = fIn.value + '%'; };
+    dIn.oninput = fIn.oninput = upd; upd();
+    const show = () => { like.setAttribute('aria-pressed', String(liked)); nEl.textContent = String(count); like.classList.toggle('pop', liked); setTimeout(() => like.classList.remove('pop'), 160); };
+    const add = (txt: string, cls = '') => { const li = document.createElement('li'); li.className = cls; li.innerHTML = `<b>${Math.round(performance.now() - t0)} ms</b><span></span>`; li.lastChild!.textContent = txt; log.append(li); };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+    const act = () => {
+      if (busy) return;
+      busy = true; t0 = performance.now(); log.textContent = ''; toast.hidden = true; clearTimeout(hideT);
+      const want = !liked, before = { liked, count };
+      add(L.click);
+      if (mode === 'opt') { liked = want; count += want ? 1 : -1; show(); add(L.ui, 'g'); }
+      else { spin.hidden = false; like.disabled = true; }
+      setTimeout(() => {
+        const fail = Math.random() * 100 < +fIn.value;
+        spin.hidden = true; like.disabled = false; busy = false;
+        if (fail) {
+          add(L.err, 'e');
+          if (mode === 'opt') { liked = before.liked; count = before.count; show(); add(L.rb, 'e'); }
+          toast.hidden = false; hideT = window.setTimeout(() => (toast.hidden = true), 4000);
+        } else {
+          add(L.ok, 'g');
+          if (mode === 'pes') { liked = want; count += want ? 1 : -1; show(); add(L.ui, 'g'); }
+        }
+      }, +dIn.value);
+    };
+    like.onclick = act;
+    q('[data-retry]').onclick = () => { toast.hidden = true; act(); };
+  }
+</script>

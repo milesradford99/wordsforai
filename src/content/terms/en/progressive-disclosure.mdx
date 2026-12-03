@@ -1,0 +1,100 @@
+---
+term: progressive disclosure
+zh: 渐进展开
+domain: ux
+area: Interaction design
+aliases: [progressive reveal, "More options"]
+summary: Show the few options most people need first, and put the rest ==one deliberate step away==, so the screen stays simple without removing power.
+lever: [pattern]
+typical: 2 levels at most
+family: managing attention
+visuals: [interactive]
+symptoms:
+  - the settings screen is overwhelming
+  - too many options
+  - new users don’t know where to start
+  - power users can’t find advanced settings
+related: [information-scent, graceful-degradation]
+sources:
+  - title: Jakob Nielsen, “Progressive Disclosure” (NN/g)
+    url: https://www.nngroup.com/articles/progressive-disclosure/
+    note: initial vs. secondary features; more than two levels usually hurts
+  - title: Interaction Design Foundation, Progressive Disclosure
+    url: https://ixdf.org/literature/topics/progressive-disclosure
+  - title: Wikipedia, Progressive disclosure
+    url: https://en.wikipedia.org/wiki/Progressive_disclosure
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import DisclosureDemo from '../../../components/visuals/DisclosureDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Fourteen decisions or three. Same dialog, same power." flush>
+  <DisclosureDemo />
+</Figure>
+
+## What it names
+
+You open the export dialog to save a PDF and face fourteen fields: margins, DPI, colour space, PDF/A. Nearly all of them have sensible defaults. You just wanted to press Export, but now you’re not sure whether you’re allowed to.
+
+Progressive disclosure splits features into the ones most people need now and the ones a few people need sometimes. The first group is on screen; the second waits behind a clearly labelled step such as “More options” or “Advanced”. Nothing is removed, it’s just ordered.
+
+<Callout title="The hard part is the split.">Deciding what goes first needs data or research about what people actually use. Hide the wrong thing and you’ve made the common task harder.<Cite n={1} /></Callout>
+
+## Where the name comes from
+
+The term comes from interaction design. Jakob Nielsen’s 2006 article set out the standard version: show the most important options first, and offer the specialised ones on request.<Cite n={1} /><Cite n={3} />
+
+## Numbers
+
+| Parameter | Value | Note |
+|---|---|---|
+| Levels | **≤ 2** | Beyond two, users get lost.<Cite n={1} /> |
+| First screen | **the common few** | Choose them from usage data, not opinion. |
+| Trigger label | **says what’s behind it** | “More export options” beats “More”. |
+| Defaults | **sensible** | Hidden fields must not need changing for most people. |
+
+## Easily confused
+
+<Cards>
+  <Card term="staged disclosure" field="a sibling">Splits a task into sequential steps, like a wizard. Progressive disclosure hides optional depth inside one step.</Card>
+  <Card term="hiding features" field="the failure mode">Removing or burying things without a clear path. Disclosure keeps a visible way in.</Card>
+  <Card term="information scent" field="related">Whether the label tells you what’s behind it. A disclosure trigger needs strong scent.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Hiding what people use most** because the team thought it was advanced.
+2. **Vague triggers** like “More” or “…”, so nobody knows what’s behind them.
+3. **Three or more levels**, nested “Advanced” inside “Advanced”.
+4. **Forgetting the state**: the panel collapses every time, so frequent users open it again and again.
+
+## How to check it
+
+| Do this | Expect |
+|---|---|
+| Complete the most common task | <span class="ok">✓</span> without opening anything |
+| Find an advanced setting | <span class="ok">✓</span> in one step, by its label |
+| Count decisions on the first screen | <span class="ok">✓</span> a handful, not a dozen |
+| Check nesting depth | <span class="ok">✓</span> two levels or fewer |
+| Hide a commonly used option | <span class="no">✕</span> task gets slower |
+
+## Say it to an AI
+
+<Prompt vague="Simplify the export dialog.">
+Apply progressive disclosure to the export dialog. Show only Format, Pages and File name by default, with sensible defaults for everything else. Put the other eleven options behind a button labelled “More options” that expands in place, and remember whether it was open last time. Don’t nest any further levels. A user who exports with defaults should face exactly three decisions.
+</Prompt>
+
+## Relatives in other fields
+
+The family is **managing attention**: deciding what someone sees first so the rest doesn’t compete.
+
+<Cards>
+  <Card term="inverted pyramid" field="journalism">The most important facts first, details further down.<Fragment slot="breaks">Where it breaks: readers can just stop; users must still be able to reach the details.</Fragment></Card>
+  <Card term="appendix" field="technical writing">The main text stays readable; the tables live at the back.<Fragment slot="breaks">Where it breaks: an appendix is read rarely; advanced options are used regularly by some.</Fragment></Card>
+  <Card term="tasting menu vs. à la carte" field="restaurants">A set menu for most diners, the full card on request.<Fragment slot="breaks">Where it breaks: switching costs a conversation, not a click.</Fragment></Card>
+</Cards>

@@ -1,0 +1,103 @@
+---
+term: perceived latency
+zh: 感知延迟
+domain: ux
+area: Responsiveness
+aliases: [perceived performance, perceived wait]
+summary: How long a wait feels rather than how long it is; ==under 0.1 s feels instant==, and feedback can make the same delay feel much shorter.
+lever: [metric]
+typical: 0.1 s / 1 s / 10 s
+family: managing expectations
+visuals: [interactive]
+symptoms:
+  - the app feels slow even though it’s fast
+  - users click the button twice
+  - people think it froze
+  - it feels laggy
+related: [optimistic-ui, coyote-time]
+sources:
+  - title: "Jakob Nielsen, “Response Times: The 3 Important Limits” (NN/g)"
+    url: https://www.nngroup.com/articles/response-times-3-important-limits/
+    note: 0.1 s instant, 1 s flow, 10 s attention
+  - title: Laws of UX, “Doherty Threshold”
+    url: https://lawsofux.com/doherty-threshold/
+    note: productivity rises when responses come within 400 ms
+  - title: web.dev, “Interaction to Next Paint (INP)”
+    url: https://web.dev/articles/inp
+    note: good ≤ 200 ms at the 75th percentile
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LatencyDemo from '../../../components/visuals/LatencyDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Same delay on both sides. Press both and compare which one felt slow." flush>
+  <LatencyDemo />
+</Figure>
+
+## What it names
+
+“It feels slow.” You measure and the server answers in 800 ms, which is fine on paper. But nothing on screen changes for those 800 ms, so the user wonders whether the click registered, clicks again, and decides the app is sluggish.
+
+Perceived latency is the delay as the person experiences it. It depends on the real delay, but also on what they see while waiting: an immediate reaction, a sign of progress, partial results. Two screens with identical timings can feel very different.
+
+<Callout title="Two numbers, not one.">Measure the real latency *and* the time until the first visible response. Users judge mostly by the second one.</Callout>
+
+## Where the name comes from
+
+The terms come from human-factors research on response times. Robert Miller described three response-time limits in 1968, and Jakob Nielsen popularised them for interfaces: 0.1 s, 1 s and 10 s.<Cite n={1} />
+
+## Numbers
+
+| Parameter | Value | Note |
+|---|---|---|
+| Feels instant | **≤ 0.1 s** | No feedback needed beyond the result.<Cite n={1} /> |
+| Flow of thought holds | **≤ 1 s** | The user notices but stays on task.<Cite n={1} /> |
+| Attention limit | **≈ 10 s** | Beyond this, show progress and allow other work.<Cite n={1} /> |
+| Good INP | **≤ 200 ms** | Next paint after an interaction, 75th percentile.<Cite n={3} /> |
+| Doherty threshold | **400 ms** | Responses under it keep people engaged.<Cite n={2} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="latency" field="measurement">The actual time from request to response. Perceived latency is what that time feels like.</Card>
+  <Card term="throughput" field="capacity">How much work per second. A high-throughput system can still feel slow to each user.</Card>
+  <Card term="skeleton screen" field="a technique">A placeholder layout shown while loading. One tool for lowering perceived latency, not the concept.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Only measuring the server.** The user waits for the paint, not the response.
+2. **Spinners for very short waits**: a spinner that flashes for 150 ms looks like a glitch.
+3. **No reaction to the press itself**, so users double-click and submit twice.
+4. **Fake progress bars** that stall at 99%, which make the wait feel longer.
+
+## How to check it
+
+| Do this | Expect |
+|---|---|
+| Press a button on a slow network | <span class="ok">✓</span> it visibly reacts within 100 ms |
+| Measure INP in the field | <span class="ok">✓</span> ≤ 200 ms at p75 |
+| Run an action that takes 3 s | <span class="ok">✓</span> progress or partial result is shown |
+| Double-click a submit button | <span class="ok">✓</span> only one submission |
+| Remove all feedback | <span class="no">✕</span> users think it froze |
+
+## Say it to an AI
+
+<Prompt vague="Make the app feel faster.">
+Reduce perceived latency on the Save button. Within 100 ms of the press, show a pressed state and disable the button so it can’t be submitted twice. If the request takes longer than 1 s, show a progress bar; if it takes longer than 10 s, let the user keep working and notify them when it finishes. Measure INP and keep it at or below 200 ms at the 75th percentile.
+</Prompt>
+
+## Relatives in other fields
+
+The family is **managing expectations**: shaping what a wait feels like without changing its length.
+
+<Cards>
+  <Card term="queue design" field="operations">Visible lines that keep moving feel shorter than hidden ones.<Fragment slot="breaks">Where it breaks: those waits last minutes, so the tricks differ.</Fragment></Card>
+  <Card term="coyote time" field="game feel">Forgives the player’s late press instead of hiding the system’s delay.<Fragment slot="breaks">Where it breaks: it changes the rules, not the feedback.</Fragment></Card>
+  <Card term="mirrors by the lift" field="architecture">A classic story: mirrors near lifts reduced complaints about waiting.<Fragment slot="breaks">Where it breaks: it distracts from the wait rather than informing about it.</Fragment></Card>
+</Cards>

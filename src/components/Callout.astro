@@ -1,0 +1,5 @@
+---
+/** A margin note shown inline: <Callout title="Why seconds.">…</Callout> */
+const { title } = Astro.props as { title?: string };
+---
+<aside class="callout">{title && <b>{title} </b>}<slot /></aside>

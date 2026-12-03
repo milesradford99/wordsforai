@@ -1,0 +1,78 @@
+---
+term: example term
+zh: 示例词
+domain: ux
+area: Responsiveness
+aliases: [other name]
+summary: One sentence that defines it, with ==the key value or idea highlighted==.
+lever: [parameter]
+typical: 100 ms
+family: the general idea it belongs to
+visuals: [interactive]
+symptoms:
+  - how someone describes the problem before knowing the word
+related: [coyote-time]
+sources:
+  - title: Author, “Title”
+    url: https://example.com/
+    note: what this source supports
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ExampleDemo from '../../../components/visuals/ExampleDemo.astro';
+
+<Figure n={1} kind="interactive" caption="What to try in the figure." flush>
+  <ExampleDemo />
+</Figure>
+
+## What it names
+
+Start from the complaint in the person’s words. Then say what the term separates or makes visible.
+
+<Callout title="A short heading.">One idea that is easy to miss.</Callout>
+
+## Where the name comes from
+
+Who named it, when, and why the name fits.<Cite n={1} />
+
+## Numbers
+
+| Parameter | Value | Note |
+|---|---|---|
+| Typical | **100 ms** | Why.<Cite n={1} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="neighbour" field="how it relates">The difference in one or two sentences.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Mistake.** Consequence.
+
+## How to check it
+
+| Do this | Expect |
+|---|---|
+| A concrete action | <span class="ok">✓</span> observable result |
+| The thing to avoid | <span class="no">✕</span> what goes wrong |
+
+## Say it to an AI
+
+<Prompt vague="The vague request.">
+The precise request: name the term, give the number, say what to avoid, and how to check it.
+</Prompt>
+
+## Relatives in other fields
+
+The family is **…**: one sentence on the shared idea.
+
+<Cards>
+  <Card term="relative" field="its field">What it shares.<Fragment slot="breaks">Where it breaks: where the analogy stops working.</Fragment></Card>
+</Cards>

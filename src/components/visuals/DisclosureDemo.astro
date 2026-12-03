@@ -1,0 +1,59 @@
+---
+/** Interactive: the same export dialog, all options at once vs. the common three first with the rest behind "More options". Counts the decisions on screen. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { all: '全部摊开', prog: '渐进展开', title: '导出', more: '更多选项', less: '收起', go: '导出', count: '屏幕上要做的决定：', common: [['格式', 'PDF'], ['页面范围', '全部'], ['文件名', '报告-12月']], adv: [['页面尺寸', 'A4'], ['方向', '纵向'], ['边距', '标准'], ['DPI', '300'], ['色彩空间', 'sRGB'], ['嵌入字体', '是'], ['压缩图片', '是'], ['包含批注', '否'], ['书签', '按标题'], ['PDF/A 归档', '否'], ['密码保护', '否']] }
+  : { all: 'All at once', prog: 'Progressive', title: 'Export', more: 'More options', less: 'Fewer options', go: 'Export', count: 'Decisions on screen: ', common: [['Format', 'PDF'], ['Pages', 'All'], ['File name', 'report-dec']], adv: [['Page size', 'A4'], ['Orientation', 'Portrait'], ['Margins', 'Normal'], ['DPI', '300'], ['Colour space', 'sRGB'], ['Embed fonts', 'Yes'], ['Compress images', 'Yes'], ['Include comments', 'No'], ['Bookmarks', 'From headings'], ['PDF/A archive', 'No'], ['Password', 'No']] };
+---
+<div class="pd" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="dlg" role="group" aria-label={L.title}>
+      <p class="t">{L.title}</p>
+      <div class="rows">
+        {L.common.map(([k, v]) => <div class="r"><span>{k}</span><b>{v}</b></div>)}
+        <div class="advw"><div class="adv">{L.adv.map(([k, v]) => <div class="r"><span>{k}</span><b>{v}</b></div>)}</div></div>
+      </div>
+      <div class="foot"><button type="button" class="more" aria-expanded="false">{L.more}</button><span class="sp"></span><button type="button" class="go" tabindex="-1">{L.go}</button></div>
+    </div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="all" aria-pressed="false">{L.all}</button><button type="button" data-m="prog" aria-pressed="true">{L.prog}</button></div>
+    <p class="cnt">{L.count}<b data-n>3</b></p>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:24px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));display:flex;justify-content:center}
+  .dlg{width:100%;max-width:400px;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:18px 18px 14px}
+  .t{margin:0 0 10px;font-weight:600;font-size:16px}
+  .r{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border:1px solid var(--hair);border-radius:8px;font-size:14px;margin-bottom:6px}
+  .r span{color:var(--mute)}.r b{font-weight:500}
+  .advw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+  .adv{overflow:hidden}
+  .pd.open .advw{grid-template-rows:1fr}
+  .foot{display:flex;align-items:center;margin-top:8px}
+  .sp{flex:1}
+  .more{font:500 14px/1 var(--font-sans);background:none;border:0;color:var(--acc);cursor:pointer;padding:8px 0}
+  .more::after{content:' ▾'}.pd.open .more::after{content:' ▴'}
+  .pd.all .more{visibility:hidden}
+  .go{font:600 14px/1 var(--font-sans);min-height:36px;padding:0 16px;border-radius:8px;border:0;background:var(--acc);color:var(--on-acc)}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px}
+  .cnt b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+  @media(prefers-reduced-motion:reduce){.advw{transition:none}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.pd')) {
+    const L = JSON.parse(root.dataset.l!);
+    const more = root.querySelector<HTMLButtonElement>('.more')!, n = root.querySelector('[data-n]')!;
+    let mode = 'prog', open = false;
+    const draw = () => {
+      const all = mode === 'all', shown = all || open;
+      root.classList.toggle('all', all); root.classList.toggle('open', shown);
+      more.setAttribute('aria-expanded', String(shown)); more.textContent = open ? L.less : L.more;
+      root.querySelectorAll<HTMLElement>('.adv .r').forEach((r) => (r.inert = !shown));
+      n.textContent = String(L.common.length + (shown ? L.adv.length : 0));
+    };
+    more.onclick = () => { open = !open; draw(); };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; open = false; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    draw();
+  }
+</script>
