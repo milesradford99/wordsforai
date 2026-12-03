@@ -4,7 +4,7 @@ zh: 示例词
 domain: ux
 area: Responsiveness
 aliases: [other name]
-summary: One sentence that defines it, with ==the key value or idea highlighted==.
+summary: One plain sentence explaining what it is, with ==the key number or idea highlighted==.
 lever: [parameter]
 typical: 100 ms
 family: the general idea it belongs to
@@ -26,53 +26,76 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import ExampleDemo from '../../../components/visuals/ExampleDemo.astro';
 
-<Figure n={1} kind="interactive" caption="What to try in the figure." flush>
+{/*
+  This template is a starting point, not a rigid form.
+  - Keep sections that earn their space; drop any that feel padded.
+  - Don't pad lists or cards to a fixed count (1–2 strong examples beat 3 weak ones).
+  - Match the middle section to the term: use Numbers for tunable parameters/metrics,
+    or Key rules / How it works for principles and properties.
+  - Only add "Where the name comes from" if the etymology is genuinely memorable or useful.
+  - Only add a <Callout> when there is a real trap or counter-intuitive point.
+*/}
+
+<Figure n={1} kind="interactive" caption="One line telling the reader what to try." flush>
   <ExampleDemo />
 </Figure>
 
-## What it names
+## What it is
 
-Start from the complaint in the person’s words. Then say what the term separates or makes visible.
+Open with a concrete moment where this shows up—a bug, a piece of UI, a line of code, or a feeling—then explain what the term names and why it matters. Write in plain prose; skip dramatic slogans.
 
-<Callout title="A short heading.">One idea that is easy to miss.</Callout>
+{/* Optional: include only if there is a real, non-obvious takeaway.
+<Callout title="Watch out for …">One concrete point that people often miss.</Callout>
+*/}
 
+{/* Optional: include only if the origin of the word is actually interesting or helps memory.
 ## Where the name comes from
 
-Who named it, when, and why the name fits.<Cite n={1} />
+Who coined it or where it was borrowed from, and why the name stuck.<Cite n={1} />
+*/}
+
+{/* Choose the section that fits the term:
+    - For parameters / metrics: a compact Numbers table with cited ranges.
+    - For principles / properties / patterns: a "Key rules" or "What to watch for" section in plain prose or bullets—don't force a parameter table when there are no numbers. */}
 
 ## Numbers
 
 | Parameter | Value | Note |
 |---|---|---|
-| Typical | **100 ms** | Why.<Cite n={1} /> |
+| Starting range | **100 ms** | Why this range works.<Cite n={1} /> |
+
+{/* Optional: include only concepts people actually mix up with this one (1–3 items, or a short paragraph). */}
 
 ## Easily confused
 
 <Cards>
-  <Card term="neighbour" field="how it relates">The difference in one or two sentences.</Card>
+  <Card term="neighbour" field="how it differs">Explain the practical difference directly.</Card>
 </Cards>
+
+{/* Optional: write only real failure modes you've seen or verified—skip filler items. */}
 
 ## Common mistakes
 
-1. **Mistake.** Consequence.
+1. **Concrete mistake** — what actually breaks when you do it.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| A concrete action | <span class="ok">✓</span> observable result |
-| The thing to avoid | <span class="no">✕</span> what goes wrong |
+| A concrete test case | <span class="ok">✓</span> observable outcome |
+| A failure case to guard against | <span class="no">✕</span> what must not happen |
 
 ## Say it to an AI
 
-<Prompt vague="The vague request.">
-The precise request: name the term, give the number, say what to avoid, and how to check it.
+<Prompt vague="The vague request people usually type.">
+Write this the way an experienced engineer or designer actually talks to an AI: name the term, state the concrete constraints or numbers, mention the edge cases to avoid, and say how you will verify it.
 </Prompt>
 
-## Relatives in other fields
+{/* Optional: include 1–2 cross-domain analogies only when they genuinely sharpen intuition.
+    The "breaks" slot is optional—use it only if the analogy is likely to mislead. */}
 
-The family is **…**: one sentence on the shared idea.
+## In other fields
 
 <Cards>
-  <Card term="relative" field="its field">What it shares.<Fragment slot="breaks">Where it breaks: where the analogy stops working.</Fragment></Card>
+  <Card term="relative" field="field">How the same idea shows up there.<Fragment slot="breaks">Where the analogy stops: only add this if needed.</Fragment></Card>
 </Cards>

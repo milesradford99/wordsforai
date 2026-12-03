@@ -34,67 +34,57 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import VacuousDemo from '../../../components/visuals/VacuousDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Empty the cart. The check still says “ship it”. Then add the guard." flush>
+<Figure n={1} kind="interactive" caption="Empty the cart and watch the check still say “ship it”, then turn on the non-empty guard." flush>
   <VacuousDemo />
 </Figure>
 
-## What it names
+## What it is
 
-The shipping check is `items.every(i => i.paid)`. It has worked for years. Then a bug creates an order with no items, and it ships: an empty box, a label, a courier fee. The check wasn’t wrong. Every item in that order *was* paid, because there were none.
+The shipping guard is `items.every(i => i.paid)`, and it runs fine for years. Then an upstream bug creates an order with zero items, and the warehouse ships an empty box with a label and a courier charge. Technically the check didn’t lie: every item in that order *was* paid, because there weren’t any.
 
-“All A are B” is true whenever there are no A, because there’s no counterexample. Mathematicians are happy with this; it keeps logic consistent. Programs inherit it, and it bites when the empty case was never meant to pass.
+In logic, “all A are B” holds whenever there are no A, since no counterexample exists. *Vacuous* literally means empty—the textbook example is someone with no children saying “all of my children are astronauts”.<Cite n={1} /> Programming languages inherit the exact same rule, which quietly breaks business checks whenever an empty list wasn’t supposed to pass.
 
-<Callout title="Ask: what if it’s empty?">Every “all”, “every”, “none” in a spec or a check deserves one question: what should happen when there’s nothing to check?</Callout>
+<Callout title="Always ask: what if the list is empty?">Whenever a spec or guard uses “all”, “every”, or “none”, explicitly decide whether zero items should pass or fail.</Callout>
 
-## Where the name comes from
+## How languages evaluate it
 
-“Vacuous” means empty. The statement is true not because of what it says about its subject, but because there is no subject. The standard example is “all of my children are astronauts”, said by someone with no children.<Cite n={1} />
-
-## Numbers
-
-| Expression | Value | Note |
+| Expression | Result | Note |
 |---|---|---|
-| `[].every(f)` in JavaScript | **true** | For any test function f.<Cite n={2} /> |
-| `all([])` in Python | **True** | Same rule. |
-| `[].some(f)` | **false** | The dual: “at least one” fails on empty. |
-| `x > ALL (empty subquery)` in SQL | **true** | Vacuously satisfied. |
+| `[].every(fn)` in JavaScript | **true** | Returns `true` for any predicate `fn`.<Cite n={2} /> |
+| `all([])` in Python | **True** | Same logical rule. |
+| `[].some(fn)` in JavaScript | **false** | The dual: “at least one” is always false on empty. |
+| `x > ALL (empty subquery)` in SQL | **true** | Satisfied vacuously when the subquery returns no rows. |
 
 ## Easily confused
 
 <Cards>
-  <Card term="null" field="missing value">A value that is unknown. An empty list is known, just empty.</Card>
-  <Card term="false positive" field="the consequence">A check that passes when it shouldn’t. Vacuous truth is one common cause.</Card>
-  <Card term="trivially true" field="looser">True for an obvious reason. Vacuous truth is the specific case of nothing to check.</Card>
+  <Card term="trivially true" field="broader">True for any obvious reason. Vacuous truth is the specific case where there is nothing to check.</Card>
+  <Card term="false positive" field="symptom">A check passing when it shouldn’t; vacuous truth is a frequent root cause.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **“All checks passed”** when zero checks ran, for example a test filter that matched nothing.
-2. **Permission checks** like “user has all required roles” with an empty role list, granting access.
-3. **Validation of lists**: `every(isValid)` accepts an empty form submission.
-4. **Specs that say “all”** without saying whether none is allowed.
+1. **Green CI with zero tests run** — a mistyped test filter matches nothing and the runner exits 0.
+2. **Empty role lists in auth checks** — “user has all required roles” grants access to everyone if `requiredRoles` is accidentally `[]`.
+3. **Form validation** — `fields.every(isValid)` approves an empty submission.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Pass an empty list to every “all” check | <span class="ok">✓</span> the behaviour is intended and tested |
-| Search for `every(`, `all(` in critical paths | <span class="ok">✓</span> each has a non-empty guard or a comment |
-| Run the test suite with a filter that matches nothing | <span class="ok">✓</span> it fails, not passes |
-| Empty cart reaches shipping | <span class="no">✕</span> must be rejected earlier |
+| Pass an empty list to every `every()` / `all()` check | <span class="ok">✓</span> behaviour matches intent and is covered by a unit test |
+| Run the test suite with a filter matching zero tests | <span class="ok">✓</span> exits non-zero instead of passing silently |
+| Send an empty order into the shipping check | <span class="no">✕</span> rejected before dispatch |
 
 ## Say it to an AI
 
 <Prompt vague="Make sure only paid orders ship.">
-Change the shipping check to `items.length > 0 && items.every(i => i.paid)`, because `[].every()` returns true and an empty order must not ship. Add unit tests for an empty order (blocked), an order with one unpaid item (blocked) and an order with all items paid (allowed). Then search the codebase for other `every(` and `all(` checks on security or payment paths and list which ones accept an empty input.
+Fix the vacuous truth bug in the shipping check: `[].every()` returns true, so empty orders currently ship. Change it to `items.length > 0 && items.every(i => i.paid)` and add unit tests covering an empty order, a partially paid order, and a fully paid order. Also audit other `every(` and `all(` checks in our auth and payment paths to flag any that silently accept empty inputs.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **edge cases of quantifiers**: statements about “all” or “none” that behave surprisingly at zero.
+## In other fields
 
 <Cards>
-  <Card term="liveness" field="concurrency">A system that does nothing satisfies every safety property, vacuously. That’s why liveness is needed too.<Fragment slot="breaks">Where it breaks: there the emptiness is in time (no steps), not in a list.</Fragment></Card>
-  <Card term="empty product = 1" field="mathematics">Multiplying no numbers gives 1, the identity, for the same reason.<Fragment slot="breaks">Where it breaks: it’s a convention with no risk attached.</Fragment></Card>
-  <Card term="quorum" field="governance">A vote is only valid if enough members are present.<Fragment slot="breaks">Where it breaks: a quorum is an explicit guard, which is exactly what vacuous checks lack.</Fragment></Card>
+  <Card term="quorum" field="governance">A vote is invalid unless enough members are present—an explicit minimum-count guard against vacuous approval.</Card>
+  <Card term="empty product = 1" field="mathematics">Multiplying zero numbers yields the identity 1 so algebraic rules stay consistent on empty sets.</Card>
 </Cards>

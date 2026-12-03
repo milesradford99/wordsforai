@@ -24,10 +24,10 @@ Every term has an interactive, animated or static figure, because most of these 
 
 ## What an entry contains
 
-1. A one-sentence summary with the key value highlighted.
+1. A one-sentence definition with the key number or idea highlighted.
 2. Meta: lever type (parameter, metric, property, pattern, anti-pattern, principle), typical value, family.
-3. Figure 1: the visual explanation.
-4. **What it names** · **Where the name comes from** · **Numbers** (with citations) · **Easily confused** · **Common mistakes** · **How to check it** · **Say it to an AI** · **Relatives in other fields**.
+3. An interactive, animated, or static figure.
+4. Sections tailored to the term: what it is in practice, reference numbers or key rules, real confusions and mistakes, how to check it, and a ready-to-copy prompt for an AI (plus etymology or cross-domain links when they genuinely add value).
 5. Sources, every one opened and checked.
 
 ## Run it

@@ -33,69 +33,57 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import LivenessDemo from '../../../components/visuals/LivenessDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Switch to the unfair scheduler. Safety still holds, but P3 never gets in." flush>
+<Figure n={1} kind="interactive" caption="Switch to the unfair scheduler: safety still holds, yet P3 never gets a turn." flush>
   <LivenessDemo />
 </Figure>
 
-## What it names
+## What it is
 
-Every test passes. No two writers ever corrupt the file, no balance ever goes negative. And yet one customer’s request has been waiting for an hour. Nothing *wrong* has happened; something *right* just never does.
+Every unit test is green: no two writers corrupt the file, and no balance ever goes negative. Yet one customer’s request has been sitting in the queue for an hour. Nothing *wrong* happened—something *right* just never did.
 
-Correctness has two halves. **Safety**: something bad never happens. **Liveness**: something good eventually happens. A system that does nothing at all is perfectly safe, which is exactly why you also need liveness.
+Leslie Lamport split correctness into two halves in 1977: **safety** promises that bad things never happen, while **liveness** promises that good things eventually happen. Bowen Alpern and Fred Schneider later formalised the split and proved that any system property can be expressed as a safety part plus a liveness part.<Cite n={2} /> A system that does nothing at all satisfies every safety property, which is why liveness matters just as much.
 
-<Callout title="A quick test.">If you can point to a moment where it went wrong, it’s a safety property. If you can only ever say “not yet”, it’s a liveness property.<Cite n={1} /></Callout>
+<Callout title="A quick way to tell them apart">If you can point to a timestamp in a log and say “it broke right here”, that’s a safety violation. If all you can ever say is “still waiting”, that’s liveness.<Cite n={1} /></Callout>
 
-## Where the name comes from
+## Key distinctions
 
-Leslie Lamport introduced the safety/liveness split in 1977. Bowen Alpern and Fred Schneider gave it a precise definition in 1985, and showed that every property of a system can be written as a safety part plus a liveness part.<Cite n={2} />
+Pure liveness deliberately omits a clock—“eventually” has no fixed bound. Once you attach a deadline, the category changes:
 
-## Numbers
-
-Liveness has no number by design: “eventually” means *no fixed bound*. When a bound matters, you’ve moved to a stronger, timed property.
-
-| Parameter | Value | Note |
-|---|---|---|
-| Pure liveness | **eventually** | No deadline; can only fail over an infinite run. |
-| Bounded liveness | **within N steps or ms** | Actually a safety property: missing the deadline is a bad moment. |
-| Deadlock-free lock | **someone gets in** | Some waiting thread eventually succeeds.<Cite n={3} /> |
-| Starvation-free lock | **everyone gets in** | Every waiting thread eventually succeeds.<Cite n={3} /> |
+- **Pure liveness (eventually)**: has no cutoff, so it can only be violated over an infinite execution.
+- **Bounded liveness (e.g. within 2 seconds)**: formally a safety property, because missing the deadline is a concrete bad moment.
+- **Deadlock-free vs. starvation-free**: a deadlock-free lock guarantees *some* waiting thread eventually gets in; a starvation-free lock guarantees *every* waiting thread does.<Cite n={3} />
 
 ## Easily confused
 
 <Cards>
-  <Card term="safety" field="the other half">Nothing bad ever happens. Can be violated at a specific moment.</Card>
-  <Card term="availability" field="operations">The fraction of time a service answers. A measured number, not a property of every run.</Card>
-  <Card term="fairness" field="an assumption">A rule such as “a waiting process is not ignored forever”. Many liveness proofs depend on it.</Card>
+  <Card term="safety" field="other half">Guarantees bad states never occur (mutual exclusion, no data loss). Can be falsified at a single point in time.</Card>
+  <Card term="availability" field="operations">An empirical uptime percentage (e.g. 99.9%) rather than a formal guarantee over every execution.</Card>
+  <Card term="fairness" field="scheduling assumption">An assumption such as “a ready thread isn’t skipped forever”. Most liveness proofs rely on some fairness guarantee.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Testing only safety.** Tests that check outputs never notice a request that never finishes.
-2. **Ignoring starvation**: the system as a whole makes progress, so nobody notices that one client never does.
-3. **Writing “eventually” in a spec** when the business needs “within 2 seconds”.
-4. **Livelock**: everyone keeps busy retrying and backing off, and nobody gets through.
+1. **Testing only outputs** — assertions on return values never catch a request that hangs forever.
+2. **Watching average latency instead of per-client max wait** — healthy throughput hides a low-priority client that is starving.
+3. **Writing “eventually” in a spec when the product needs “within 3 seconds”** — conflating pure liveness with a real timeout requirement.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Run a long soak test with many clients | <span class="ok">✓</span> every request completes |
-| Track max wait per client, not the average | <span class="ok">✓</span> no client’s wait grows without bound |
-| Model-check with fairness assumptions (e.g. TLA+) | <span class="ok">✓</span> liveness holds |
-| Disable fairness in the scheduler | <span class="no">✕</span> a client can starve |
+| Run a long multi-producer soak test | <span class="ok">✓</span> every enqueued job completes; nothing hangs indefinitely |
+| Track max wait per job (not just the mean) | <span class="ok">✓</span> wait times stay bounded instead of climbing over time |
+| Model-check with fairness assumptions (e.g. TLA+) | <span class="ok">✓</span> liveness property holds |
 
 ## Say it to an AI
 
 <Prompt vague="Make sure the queue doesn’t get stuck.">
-State and test a liveness property for the job queue: every job that is enqueued is eventually started, regardless of how many other jobs arrive. Use a FIFO or aging scheduler so no job can be overtaken forever. Add a soak test with 50 producers for 10 minutes that records the maximum wait per job and fails if any job waits longer than 30 s. Separately, keep the safety property: no job runs twice.
+Add a liveness guarantee to the job queue: every enqueued job must eventually run, no matter how many high-priority jobs arrive behind it. Use FIFO or an aging priority queue so lower-priority jobs can’t be overtaken forever. Add a soak test with 50 concurrent producers that tracks max wait per job and fails if any job waits longer than 30 s, while preserving the existing safety rule that no job runs twice.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **safety and liveness**: what must never happen, and what must eventually happen.
+## In other fields
 
 <Cards>
-  <Card term="service-level objective" field="operations">“99% of requests answer within 300 ms.”<Fragment slot="breaks">Where it breaks: an SLO is statistical and timed; liveness is about every run with no deadline.</Fragment></Card>
-  <Card term="due process" field="law">A case must eventually be heard.<Fragment slot="breaks">Where it breaks: in law, a missed deadline is itself the violation.</Fragment></Card>
-  <Card term="vacuously true" field="logic">A system that does nothing satisfies every safety property, vacuously.<Fragment slot="breaks">Where it breaks: vacuous truth is about empty sets, liveness about time.</Fragment></Card>
+  <Card term="vacuously true" field="logic">A system that does nothing is “completely safe” only because it never takes a bad step—it satisfies safety vacuously.</Card>
+  <Card term="SLO" field="operations">Targets like “99% of requests finish within 300 ms”.<Fragment slot="breaks">An SLO is statistical and time-bounded; pure liveness applies to every run with no deadline.</Fragment></Card>
 </Cards>

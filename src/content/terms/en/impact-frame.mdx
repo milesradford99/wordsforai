@@ -36,70 +36,63 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import ImpactFrameDemo from '../../../components/visuals/ImpactFrameDemo.astro';
 
-<Figure n={1} kind="interactive" caption="The same twelve drawings, with and without impact frames. Slow it down to see them one by one." flush>
+<Figure n={1} kind="interactive" caption="The same twelve drawings with and without impact frames. Slow playback down to inspect them." flush>
   <ImpactFrameDemo />
 </Figure>
 
-## What it names
+## What it is
 
-The fight builds for a whole episode, the decisive punch arrives, and it looks like every other punch. Motion alone has a ceiling: you can draw faster, bigger, with more smears, and still not convey *this one is different*.
+A fight builds for twenty minutes, the decisive punch finally lands, and it looks just like every other punch in the episode. Motion alone hits a ceiling—drawing faster or adding more motion blur can only go so far.
 
-An impact frame breaks the picture instead of the motion. For one to a few drawings the shot turns into something else: colours inverted, the scene reduced to black and white, heavy lines radiating from the point of contact. Then it snaps back. The viewer barely sees it consciously, but feels the jolt.
+An impact frame interrupts the visual style instead. For one to three drawings right at contact, the shot flips to stark black-and-white or inverted colours with heavy lines radiating from the hit, then snaps straight back. Viewers barely register the drawing consciously, yet they feel the jolt.
 
-<Callout title="Handle with care.">Impact frames are flashes. Large, bright, repeated flashes can trigger seizures in people with photosensitive epilepsy. Keep them few and short.<Cite n={2} /></Callout>
+<Callout title="Photosensitivity is a hard limit">Large, high-contrast flashes can trigger seizures. In 1997, rapid red-blue flashing in a *Pokémon* broadcast sent hundreds of viewers in Japan to hospital, leading broadcasters and WCAG 2.3.1 to cap large bright flashes at no more than three per second.<Cite n={2} /><Cite n={3} /></Callout>
 
 ## Where the name comes from
 
-Fans and animators on sakuga (animation-highlight) sites named the technique for what it does. The earliest online description is usually traced to a Sakugabooru post from 2013, and animator Yutaka Nakamura is often credited with making it mainstream. The term spread widely after *One Piece* fight scenes in 2023.<Cite n={1} />
+Sakuga (animation-highlight) fans and animators named the technique after its job. Early online descriptions trace back to a 2013 Sakugabooru post, with animator Yutaka Nakamura widely credited for popularising the look and 2023 *One Piece* fights bringing the term into the mainstream.<Cite n={1} />
 
 ## Numbers
 
-| Parameter | Value | Note |
+| Item | Value | Note |
 |---|---|---|
-| Length | **1–3 drawings** | Rule of thumb; longer stops reading as a flash. |
-| At 12 drawings/s | **≈ 83 ms each** | Animation “on twos” at 24 fps. |
-| Flash limit | **≤ 3 per second** | WCAG 2.3.1, for large bright flashes.<Cite n={2} /> |
-| Per scene | **1** | Use it on the hit that matters. |
-
-<Callout title="Why the limit is real.">In 1997 a *Pokémon* episode with rapid red-blue flashing sent hundreds of viewers in Japan to hospital. Broadcasters tightened flashing rules afterwards.<Cite n={3} /></Callout>
+| Length | **1–3 drawings** | Hold any longer and it reads as a still frame instead of a jolt. |
+| At 12 drawings/s | **≈ 83 ms each** | Standard 24 fps animation “on twos”. |
+| Flash ceiling | **≤ 3 per second** | WCAG 2.3.1 limit for large bright flashes.<Cite n={2} /> |
+| Budget | **1 per scene** | Save it for the blow that actually changes the fight. |
 
 ## Easily confused
 
 <Cards>
-  <Card term="hitstop" field="games">Freezes *time* on a hit. Impact frames change the *picture*. They combine well.</Card>
-  <Card term="smear frame" field="animation">A stretched, blurred drawing that conveys speed *before* contact, not the impact itself.</Card>
-  <Card term="white flash" field="editing">A cut to white between shots. It marks a transition, not a hit.</Card>
+  <Card term="hitstop" field="games">Pauses motion for a few frames while keeping the same visuals. Many action games stack both.</Card>
+  <Card term="smear frame" field="animation">A stretched, blurred drawing showing extreme speed *before* contact rather than the collision itself.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Using them on every hit**, so none of them feels special.
-2. **Holding them too long**: past a few drawings it becomes a still image, not a jolt.
-3. **Ignoring photosensitivity**: several full-screen inversions within one second can exceed the flash threshold.<Cite n={2} />
-4. **No reduced-motion path** on the web, where `prefers-reduced-motion` should soften or remove the flash.<Cite n={4} />
+1. **Using them on routine hits** — once every jab flashes, the finisher has nowhere left to go.
+2. **Holding the frame too long** — once the viewer starts reading the details, the shock wears off.
+3. **Chaining full-screen inversions during combos** — easily crosses the 3-flashes-per-second safety limit.<Cite n={2} />
+4. **Skipping `prefers-reduced-motion` on the web** — full-screen colour inversion is harsh for users who explicitly asked for reduced motion.<Cite n={4} />
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Step through the hit frame by frame | <span class="ok">✓</span> 1–3 stylised drawings, then back |
-| Count flashes in any one second | <span class="ok">✓</span> three or fewer |
-| Watch the scene at normal speed | <span class="ok">✓</span> the key hit stands out from the others |
-| Enable reduced motion (web) | <span class="ok">✓</span> no full-screen flash |
-| Remove the frames | <span class="no">✕</span> the hit blends in |
+| Step through the hit frame by frame | <span class="ok">✓</span> 1–3 stylised frames, then normal colours return |
+| Count large flashes in any 1-second window | <span class="ok">✓</span> 3 or fewer |
+| Watch the scene at full speed | <span class="ok">✓</span> the decisive hit clearly stands apart |
+| Enable `prefers-reduced-motion` (web) | <span class="ok">✓</span> full-screen inversion is disabled or softened |
 
 ## Say it to an AI
 
 <Prompt vague="Make the final punch more epic.">
-At the moment the final punch connects, insert 2 impact frames at 12 drawings per second: invert the colours, reduce the scene to black and white, and draw thick lines radiating from the point of contact. Use this only on the final punch, never on regular hits. Keep it to at most 3 flashes in any one second, and when `prefers-reduced-motion` is set, replace the inversion with a static high-contrast frame.
+Add 2 impact frames (at 12 drawings/s, ~160 ms total) right when the final punch lands: flip the shot to high-contrast black and white with thick lines radiating from the impact point, then snap back. Don’t add this to regular attacks. Keep total flashes under 3 per second, and when `prefers-reduced-motion: reduce` is active, skip the full-screen inversion in favour of a brief local highlight.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **emphasis by interruption**: you mark a moment by briefly breaking the normal flow.
+## In other fields
 
 <Cards>
-  <Card term="hitstop" field="game feel">Both fighters freeze for a few frames on contact.<Fragment slot="breaks">Where it breaks: hitstop pauses time; the picture stays the same.</Fragment></Card>
-  <Card term="onomatopoeia panel" field="comics">A huge “BAM!” that takes over the panel.<Fragment slot="breaks">Where it breaks: on paper it never disappears, so the reader controls how long it lasts.</Fragment></Card>
-  <Card term="sting" field="film scoring">A sudden musical hit on a key moment.<Fragment slot="breaks">Where it breaks: it works through sound, so it carries no flash risk.</Fragment></Card>
+  <Card term="onomatopoeia panel" field="comics">A full-bleed “BAM!” panel that breaks the page grid to punctuate a single beat.</Card>
+  <Card term="musical sting" field="film scoring">A sudden brass or percussion hit that underlines a cut without any visual flash risk.</Card>
 </Cards>

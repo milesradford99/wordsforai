@@ -35,68 +35,55 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import DeadlockDemo from '../../../components/visuals/DeadlockDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Run 1000 random interleavings in opposite order, then in global order. Only one of them can form a cycle." flush>
+<Figure n={1} kind="interactive" caption="Run 1000 random interleavings in opposite lock order, then switch to one global order." flush>
   <DeadlockDemo />
 </Figure>
 
-## What it names
+## What it is
 
-Thread 1 holds lock A and waits for B. Thread 2 holds B and waits for A. Neither will ever let go. Nothing crashes, nothing logs an error, the CPU sits idle, and the request never returns. Under light load it never happens; under heavy load it happens once a day.
+Thread 1 holds lock A and waits for lock B; thread 2 holds B and waits for A. Neither will budge. Nothing crashes, nothing logs an error, CPU sits near zero, and requests hang forever. You won’t see it on a quiet laptop, and then it takes down production once a day at peak load.
 
-Deadlock freedom is the promise that this state can’t be reached, however the scheduler interleaves the threads. The usual way to get it is boring and effective: every thread takes locks in the same global order.
+**Deadlock freedom** guarantees that no thread interleaving can reach that standstill. In 1971, Edward Coffman and colleagues identified the four conditions that must all hold at once for a deadlock: mutual exclusion, hold and wait, no preemption, and circular wait.<Cite n={1} /><Cite n={2} /> In practice, the cleanest fix breaks circular wait by enforcing **one global lock order** across the whole codebase.
 
-<Callout title="Safety or liveness?">“Never reach a state where everyone waits on everyone” is a safety statement. Concurrency texts phrase deadlock-freedom of a lock as progress: if threads try, *some* thread gets in. Starvation-freedom strengthens that to *every* thread.<Cite n={3} /></Callout>
+<Callout title="Safety vs. progress phrasing">“Never reach a state where everyone waits on everyone” is a safety statement. Concurrency textbooks often phrase lock deadlock-freedom as progress instead: if threads contend for a lock, *some* thread eventually gets in. Requiring *every* thread to get in is the stronger property of starvation freedom.<Cite n={3} /></Callout>
 
-## Where the name comes from
+## Practical rules
 
-“Deadlock” was in use for stuck operating systems by the 1960s. In 1971 Edward Coffman and colleagues listed four conditions that must all hold for a deadlock: mutual exclusion, hold and wait, no preemption, and circular wait. Break any one and deadlock is impossible.<Cite n={1} /><Cite n={2} />
-
-## Numbers
-
-| Parameter | Value | Note |
-|---|---|---|
-| Necessary conditions | **4** | All must hold at once.<Cite n={1} /> |
-| Usual fix | **break circular wait** | One global lock order.<Cite n={2} /> |
-| Locks held at once | **as few as possible** | Ideally one; each extra lock adds orderings to check. |
-| Lock timeout | **a fallback** | Detects, doesn’t prevent; callers must retry. |
+- **Enforce a single global lock order**: when transferring between two accounts, always lock the smaller account ID first regardless of transfer direction.<Cite n={2} />
+- **Hold as few locks at once as possible**: every nested lock multiplies the orderings you have to keep straight.
+- **Don’t treat lock timeouts as a design**: timeouts detect a jam and force a retry, but they don’t prevent deadlocks—under load they just turn them into slow, erratic failures.
 
 ## Easily confused
 
 <Cards>
-  <Card term="livelock" field="the busy twin">Threads keep reacting to each other, retrying and backing off, so nobody progresses although nobody is blocked.</Card>
-  <Card term="starvation" field="weaker failure">The system progresses, but one thread never gets its turn. A deadlock-free lock can still starve a thread.<Cite n={3} /></Card>
-  <Card term="race condition" field="different bug">Results depend on timing. Locks fix races; careless locks create deadlocks.</Card>
+  <Card term="livelock" field="active standstill">Threads aren’t blocked—they keep retrying and backing off in response to each other, burning CPU while making zero progress.</Card>
+  <Card term="starvation" field="unfairness">The system keeps moving, but one thread never wins the lock. A deadlock-free lock can still starve a thread.<Cite n={3} /></Card>
+  <Card term="race condition" field="timing bug">Incorrect results caused by unsynchronised access. Locks fix races; inconsistent lock ordering introduces deadlocks.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Order depends on input**, e.g. “lock the source account, then the destination”: transfers A→B and B→A deadlock. Order by account id instead.
-2. **Calling out while holding a lock**: callbacks or I/O inside a critical section take locks you can’t see.
-3. **Relying on timeouts** as the design, so deadlocks become slow random failures.
-4. **Testing on a quiet machine**: the bad interleaving only shows under load.
+1. **Locking in argument order** — “lock `from`, then lock `to`” deadlocks as soon as A→B and B→A run concurrently.
+2. **Calling external callbacks or I/O while holding a lock** — hidden code inside the critical section may acquire another lock out of order.
+3. **Testing only under light load** — the bad interleaving rarely shows up until contention is high.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| List every place two locks are held | <span class="ok">✓</span> all follow the documented order |
-| Run a lock-order checker (e.g. Linux lockdep, TSan) | <span class="ok">✓</span> no inversion reported |
-| Stress test with many threads and random delays | <span class="ok">✓</span> no hang |
-| Transfer A→B and B→A concurrently | <span class="ok">✓</span> both complete |
-| Lock by argument order | <span class="no">✕</span> deadlock under load |
+| Audit every path that holds two or more locks | <span class="ok">✓</span> all follow one documented global order |
+| Run a lock-order checker (Linux lockdep, TSan, etc.) | <span class="ok">✓</span> zero lock-order inversions reported |
+| Stress-test concurrent A→B and B→A transfers with random jitter | <span class="ok">✓</span> all transfers finish within the deadline, no hang |
 
 ## Say it to an AI
 
 <Prompt vague="Fix the hanging transfers.">
-Make account transfers deadlock-free. When a transfer needs two account locks, always lock the account with the smaller id first, regardless of transfer direction. Don’t do I/O or call callbacks while holding either lock. Add a stress test that runs 10,000 concurrent transfers between the same two accounts in both directions with random delays, and fails if it doesn’t finish within 10 s. Document the lock order in a comment next to the lock.
+Make account transfers deadlock-free: whenever a transfer needs two account locks, always lock the lower `accountId` first regardless of direction, and document that lock order in a comment next to the lock. Don’t perform I/O or invoke callbacks while holding either lock. Add a stress test that runs 10,000 concurrent transfers in both directions between the same two accounts with random delays and fails if it doesn’t finish within 10 s.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **safety and liveness**: some states must never be reached, and progress must still happen.
+## In other fields
 
 <Cards>
-  <Card term="gridlock" field="traffic">Four cars at a junction, each waiting for the one on its right.<Fragment slot="breaks">Where it breaks: drivers can negotiate; threads can’t.</Fragment></Card>
-  <Card term="dining philosophers" field="computer science teaching">Five philosophers, five forks, each needs two. The classic illustration.<Fragment slot="breaks">Where it breaks: it’s a model, built to show exactly this problem.</Fragment></Card>
-  <Card term="Catch-22" field="bureaucracy">You need the permit to get the job and the job to get the permit.<Fragment slot="breaks">Where it breaks: it’s a rule problem, not a timing problem.</Fragment></Card>
+  <Card term="gridlock" field="traffic">Four cars enter an intersection and each waits for the one on its right to clear.<Fragment slot="breaks">Drivers can at least coordinate or back up; threads can’t negotiate.</Fragment></Card>
+  <Card term="dining philosophers" field="CS teaching">Five philosophers sharing five forks where each needs two—the classic textbook illustration of circular wait.</Card>
 </Cards>

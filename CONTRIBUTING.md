@@ -1,26 +1,37 @@
 # Contributing a term
 
-A term belongs here if knowing its name changes what you can ask for. The test: can you write a vague request and a precise one side by side, where the precise one names this term, gives a number or a check, and an AI (or a colleague) could build it?
+A term belongs here if knowing its name changes what you can ask for. The test: can you write a vague request and a precise one side by side, where the precise one names this term, gives a number or a clear check, and an AI (or a colleague) could build it?
 
 ## Rules
 
 1. **One domain.** Pick the craft whose results the term describes, from `src/data/domains.ts`. When two fit, the first in that list wins.
-2. **Numbers or checks are required.** If the term has a typical value, give it with a source. If it’s a principle or property, the **How to check it** table carries the weight instead.
-3. **Every source is opened.** Don’t cite from memory. Each claim in **Numbers** gets a `<Cite n={…} />` pointing at the `sources` list.
+2. **Numbers or checks are required.** If the term has a typical value, give it with a source. If it’s a principle or property, describe the concrete constraints and checks—don’t force a fake “Numbers” table.
+3. **Every source is opened.** Don’t cite from memory. Each factual claim gets a `<Cite n={…} />` pointing at the `sources` list.
 4. **Symptoms in plain words.** List how people describe the problem **before** they know the word (“I pressed jump but fell”). They feed the search box.
 5. **A figure that explains.** Interactive if the idea is about a value you can tune, animated if it’s about timing, static if a diagram is enough. Respect `prefers-reduced-motion` and keep flashing below three times a second.
 6. **No italics, anywhere.** Not in content, components, figures or themes. To emphasise, use bold, the accent colour, an underline or a tinted background. Writing `*word*` in content is fine: the site renders it upright, semibold and underlined. `npm run build` fails if any source asks for italic text.
-7. **English first, then Chinese.** The English file holds the full record. The Chinese file only needs the fields it translates and the translated body.
+7. **English first, then idiomatic Chinese.** The English file holds the full record. The Chinese file only needs the fields it translates and a natural Chinese body—rewrite for Chinese rhythm rather than translating sentence by sentence.
+
+## Writing style (avoiding template / AI-sounding prose)
+
+Every term is different, so entries shouldn’t read like filled-in forms:
+
+- **Drop sections that don’t pull their weight.** Only include *Where the name comes from* if the etymology is genuinely interesting or memorable. Only include *In other fields* when an analogy actually sharpens intuition.
+- **Never pad to a fixed count.** One or two real confusions, mistakes, or checks are much better than three or four padded ones.
+- **Vary the opening and rhythm.** Start with a bug, a UI moment, a line of code, or a direct explanation—don’t start every entry with a quoted complaint followed by a `<Callout>`.
+- **Go easy on aphorisms.** Avoid repeating “It’s not X, it’s Y” / “X is for A; Y is for B” across the same entry. Plain cause-and-effect reads better.
+- **Write prompts like a real person.** In `<Prompt>`, write what you would actually paste to an AI: concrete behaviour, numbers, and edge cases—not stiff boilerplate.
+- **Keep Chinese natural.** Don’t put periods at the end of `<Callout>` titles in Chinese, don’t force literal heading translations (`它命名了什么`、`这样做 | 预期`), and only add `breaks` on `<Card>` when the analogy could actually mislead.
 
 ## Steps
 
-1. Copy `docs/template/term.mdx` to `src/content/terms/en/<slug>.mdx` and fill it in.
+1. Copy `docs/template/term.mdx` to `src/content/terms/en/<slug>.mdx` and adapt the sections to fit the term.
 2. Add the figure under `src/components/visuals/`. Follow the existing ones:
    - put labels for both languages in the component and pass them via a `data-l` JSON attribute;
    - use only theme tokens (`var(--acc)`, `var(--ink)`…); for canvas, read colours from hidden `.probe` elements;
    - loop over every instance with `querySelectorAll`, so the component can appear twice.
-3. Copy the English file to `src/content/terms/zh/<slug>.mdx`, keep only the translatable front-matter fields (`pos`, `area`, `aliases`, `summary`, `typical`, `family`, `symptoms`) and translate the body. Section headings in Chinese: 它命名了什么 · 名字的来历 · 参数 · 容易混淆 · 常见的坑 · 怎么验收 · 怎么对 AI 说 · 其他领域的亲戚.
-4. Run `npm run build`. It fails if a required field is missing.
+3. Copy the English file to `src/content/terms/zh/<slug>.mdx`, keep only the translatable front-matter fields (`pos`, `area`, `aliases`, `summary`, `typical`, `family`, `symptoms`) and write the Chinese body naturally. Use natural Chinese section headings that fit the term (for example: `这是什么` / `解决什么问题`、`名字怎么来的`、`参考数值` / `落地要点`、`容易混淆`、`常见踩坑`、`怎么验收`、`怎么对 AI 说`、`跨领域联想`).
+4. Run `npm run build`. It fails if a required field is missing or italics appear anywhere.
 5. Open a pull request with screenshots of the figure in light and dark mode.
 
 ## Front-matter reference

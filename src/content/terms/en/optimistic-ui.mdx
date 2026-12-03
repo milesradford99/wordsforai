@@ -34,68 +34,56 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import OptimisticDemo from '../../../components/visuals/OptimisticDemo.astro';
 
-<Figure n={1} kind="interactive" caption="Turn the failure rate up and watch the rollback. Then switch to “Wait for server” and feel the difference." flush>
+<Figure n={1} kind="interactive" caption="Turn the failure rate up to watch the rollback, then compare with “Wait for server”." flush>
   <OptimisticDemo />
 </Figure>
 
-## What it names
+## What it is
 
-You tap the heart and nothing happens for a second. Then it turns red. Every interaction is a round-trip to the server, so on a phone the whole app feels like it’s thinking.
+Tap a like button on a phone and wait a full second before the heart turns red—every tiny action is stuck waiting on a network round-trip.
 
-Optimistic UI bets that the request will succeed, because it almost always does. The interface updates the instant you act, the request goes out in the background, and only on the rare failure does the UI undo the change and say so.
+Optimistic UI (borrowing its name from database *optimistic concurrency control*) flips that default: since routine actions like likes, toggles, and reordering succeed almost every time, update the screen right away and send the request in the background.<Cite n={2} /> Only in the rare case that the server rejects it do you revert the UI and tell the user.
 
-<Callout title="The bet must be safe.">Optimism fits actions that nearly always succeed and are cheap to undo: likes, toggles, reordering, sending a chat message. It doesn’t fit payments or anything irreversible.</Callout>
+<Callout title="Only bet when a rollback is safe">Likes, bookmarks, list reordering, and chat messages are great fits. Payments, transfers, and irreversible deletes are not—showing “Paid” prematurely is far worse than waiting a second.</Callout>
 
-## Where the name comes from
+## Key rules
 
-It borrows from *optimistic concurrency control* in databases: proceed as if there will be no conflict, and check at the end. In front-end libraries it is usually called an *optimistic update*.<Cite n={2} />
-
-## Numbers
-
-| Parameter | Value | Note |
-|---|---|---|
-| UI update | **≤ 100 ms** | Within the “feels instant” limit.<Cite n={3} /> |
-| Success rate | **very high** | Rule of thumb: if failures are common, rollbacks feel like bugs. |
-| Rollback | **always** | Restore the snapshot taken before the change.<Cite n={2} /> |
-| After settle | **refetch** | Re-sync with the server either way.<Cite n={2} /> |
+- **Update the screen within 100 ms** so the interaction feels local and instant.<Cite n={3} />
+- **Snapshot before mutating** so an error cleanly restores the exact prior state.<Cite n={2} />
+- **Re-sync when the request settles** — refetch or reconcile with the server response whether it succeeded or failed so client state doesn’t drift.<Cite n={2} />
+- **Reserve it for high-success endpoints** — if failures happen often, constant snap-backs look like a broken app.
 
 ## Easily confused
 
 <Cards>
-  <Card term="pessimistic UI" field="the opposite">Waits for confirmation before showing the change. Safer, slower.</Card>
-  <Card term="loading state" field="a different fix">Shows that something is happening. It improves the wait; optimism removes it.</Card>
-  <Card term="offline-first" field="a bigger idea">Stores changes locally and syncs later. Optimistic UI is often one part of it.</Card>
+  <Card term="pessimistic UI" field="opposite approach">Waits for server confirmation before updating the screen. Slower, but the right choice for money or destructive actions.</Card>
+  <Card term="offline-first" field="broader architecture">Treats local storage as the primary store and syncs later. Optimistic UI is often part of it, without requiring offline support.</Card>
 </Cards>
 
 ## Common mistakes
 
-1. **Silent rollback**: the change just disappears and the user thinks they imagined it.
-2. **No snapshot**, so a failed request leaves the UI in a state the server never had.
-3. **Racing requests**: a slow early response overwrites a newer optimistic value. Cancel or ignore stale responses.
-4. **Optimism on irreversible actions** like payment, where showing “done” too early is a lie.
+1. **Silent rollback** — the heart quietly turns grey again with no explanation, leaving users wondering if their tap registered.
+2. **Out-of-order responses** — clicking like → unlike → like quickly lets a slow first response overwrite the latest state. Cancel or ignore stale responses.
+3. **Leaving temporary IDs behind** — inserting an optimistic item without swapping in the real server ID breaks subsequent edit or delete actions.
 
 ## How to check it
 
-| Do this | Expect |
+| Scenario | Expected behaviour |
 |---|---|
-| Like on a 2 s connection | <span class="ok">✓</span> heart fills immediately |
-| Force the request to fail | <span class="ok">✓</span> heart reverts and a message explains it |
-| Click like, unlike, like quickly | <span class="ok">✓</span> final state matches the server |
-| Reload after success | <span class="ok">✓</span> state persists |
-| Use it for checkout | <span class="no">✕</span> not appropriate |
+| Like an item on a 2 s throttled connection | <span class="ok">✓</span> heart and count update immediately |
+| Force the API to return 500 | <span class="ok">✓</span> state reverts cleanly with a clear message and Retry option |
+| Rapidly click like → unlike → like | <span class="ok">✓</span> final UI state matches the server with no flicker back |
+| Reload after a successful action | <span class="ok">✓</span> change persists |
 
 ## Say it to an AI
 
 <Prompt vague="Make the like button faster.">
-Make the like button optimistic. On click, snapshot the current state, flip the heart and the count immediately, then send the request. If it fails, restore the snapshot and show a toast “Couldn’t like that. Undone.” with a Retry action. Ignore responses from requests that a newer click has replaced. After the request settles, refetch the count. Don’t apply this pattern to payment or delete actions.
+Convert the like button to optimistic UI: on click, snapshot the current liked state and count, update the UI immediately, and send the request in the background. If it fails, roll back to the snapshot and show a toast (“Couldn’t save like”) with a Retry button. Ignore responses from superseded requests when the user clicks rapidly, and refetch the count once the latest request settles. Don’t apply this pattern to checkout or delete actions.
 </Prompt>
 
-## Relatives in other fields
-
-The family is **acting before confirmation**: go ahead on the likely outcome, and keep a way back.
+## In other fields
 
 <Cards>
-  <Card term="optimistic concurrency control" field="databases">Transactions proceed without locks and check for conflicts at commit.<Fragment slot="breaks">Where it breaks: on conflict the database retries silently; a UI must tell the user.</Fragment></Card>
-  <Card term="speculative execution" field="CPU design">The processor guesses a branch and runs ahead, discarding the work if wrong.<Fragment slot="breaks">Where it breaks: the user never sees a CPU’s wrong guess.</Fragment></Card>
-  <Card term="pencilled-in booking" field="everyday life">Holding a date before the venue confirms.<Fragment slot="breaks">Where it breaks: everyone knows it is tentative; an optimistic UI looks final.</Fragment></Card>
+  <Card term="speculative execution" field="CPU design">A processor predicts a branch and runs ahead, discarding the work if the prediction misses.<Fragment slot="breaks">CPU rollbacks are invisible; UI rollbacks must always be communicated to the user.</Fragment></Card>
+  <Card term="optimistic concurrency control" field="databases">Transactions run without locks and check for conflicts at commit time, retrying on collision.</Card>
 </Cards>
