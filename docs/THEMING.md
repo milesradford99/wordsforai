@@ -29,6 +29,10 @@ The whole look of the site lives in one file of CSS custom properties: `src/styl
 
 Colours use `light-dark(light, dark)`, so each token carries both modes. Canvas-based figures can’t read `light-dark()` directly; they read the computed colour of hidden `.probe` elements, so they follow the theme automatically.
 
+## House rule: no italics
+
+`global.css` forces every element upright (`font-style: normal`) and draws `<em>` as semibold with an accent underline. A theme may restyle emphasis with weight, colour, underline or background, but must not bring italics back; `scripts/check-no-italics.mjs` runs before every build.
+
 ## Adding a domain
 
 Add it to `src/data/domains.ts`, then add `--domain-<id>` and `--domain-<id>-tint` to every theme file.
