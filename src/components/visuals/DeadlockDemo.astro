@@ -1,0 +1,88 @@
+---
+/** Interactive: two threads take locks A and B. In opposite order some interleavings deadlock (a cycle in the wait-for graph); with one global order none can. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { opp: '相反顺序', ord: '统一顺序（先 A 后 B）', run: '随机跑一次', many: '随机跑 1000 次', acq: '加锁', rel: '解锁', work: '干活', done: '完成', dead: '死锁：T1 等 T2，T2 等 T1，环出现了。', fine: '两个线程都完成了。', stats: '1000 次里死锁 {n} 次', held: '持有', waits: '等待', graph: '等待图' }
+  : { opp: 'Opposite order', ord: 'Global order (A then B)', run: 'Run once, random', many: 'Run 1000 times', acq: 'lock', rel: 'unlock', work: 'work', done: 'done', dead: 'Deadlock: T1 waits for T2, T2 waits for T1. A cycle.', fine: 'Both threads finished.', stats: '{n} deadlocks in 1000 runs', held: 'held by', waits: 'waits for', graph: 'wait-for graph' };
+---
+<div class="dl" data-l={JSON.stringify(L)}>
+  <div class="body">
+    <div class="code"><p class="tn">T1</p><ol data-t="0"></ol></div>
+    <div class="code"><p class="tn">T2</p><ol data-t="1"></ol></div>
+    <div class="g"><svg viewBox="0 0 220 170" role="img" aria-label={L.graph}>
+      <defs><marker id="dl-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah" /></marker><marker id="dl-ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah2" /></marker></defs>
+      <g data-edges></g>
+      <g class="n t"><circle cx="40" cy="85" r="22" /><text x="40" y="90">T1</text></g>
+      <g class="n t"><circle cx="180" cy="85" r="22" /><text x="180" y="90">T2</text></g>
+      <g class="n l"><rect x="92" y="10" width="36" height="30" rx="6" /><text x="110" y="30">A</text></g>
+      <g class="n l"><rect x="92" y="130" width="36" height="30" rx="6" /><text x="110" y="150">B</text></g>
+    </svg><p class="gc">{L.graph}: <span>— {L.held}</span> · <span>┄ {L.waits}</span></p></div>
+  </div>
+  <p class="msg" aria-live="polite" data-msg></p>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="opp" aria-pressed="true">{L.opp}</button><button type="button" data-m="ord" aria-pressed="false">{L.ord}</button></div>
+    <button type="button" class="btn" data-run>{L.run}</button>
+    <button type="button" class="btn ghost" data-many>{L.many}</button>
+    <span class="stats" data-stats></span>
+  </div></div>
+</div>
+<style>
+  .body{display:grid;grid-template-columns:1fr 1fr 220px;gap:16px;padding:20px 22px;background:var(--bg);align-items:start}
+  .tn{margin:0 0 6px;font:600 14px/1 var(--font-mono)}
+  .code ol{list-style:none;margin:0;padding:0;font:13px/1 var(--font-mono);display:flex;flex-direction:column;gap:3px}
+  .code :global(li){padding:6px 8px;border-radius:6px;border:1px solid transparent;color:var(--mute)}
+  .code :global(li.past){color:var(--ink)}
+  .code :global(li.pc){border-color:var(--acc);color:var(--ink);background:var(--tint)}
+  .code :global(li.stuck){border-style:dashed;color:var(--acc)}
+  .g{margin:0}
+  .g svg{width:100%;height:auto;display:block}
+  .n circle,.n rect{fill:var(--soft);stroke:var(--hair);stroke-width:1.5}
+  .n text{font:600 14px var(--font-mono);text-anchor:middle;fill:var(--ink)}
+  .ah{fill:var(--mute)}.ah2{fill:var(--acc)}
+  .g :global(path.e){fill:none;stroke:var(--mute);stroke-width:1.8}
+  .g :global(path.w){stroke-dasharray:5 4}
+  .g :global(path.cyc){stroke:var(--acc);stroke-width:2.4}
+  .gc{margin:4px 0 0;font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+  .msg{margin:0;padding:10px 22px;border-top:1px solid var(--hair);min-height:1.5em;font-weight:600}
+  .msg.bad{color:var(--acc)}.msg.good{color:var(--good)}
+  .stats{color:var(--mute);min-height:40px;display:flex;align-items:center;font-variant-numeric:tabular-nums}
+  @media(max-width:700px){.body{grid-template-columns:1fr 1fr}.g{grid-column:1/-1;max-width:260px;justify-self:center}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.dl')) {
+    const L = JSON.parse(root.dataset.l!);
+    type Op = ['acq' | 'rel', string] | ['work'] | ['done'];
+    const prog = (x: string, y: string): Op[] => [['acq', x], ['acq', y], ['work'], ['rel', y], ['rel', x], ['done']];
+    let mode = 'opp', pcs = [0, 0], owner: Record<string, number | null> = {}, timer = 0;
+    const progs = () => [prog('A', 'B'), mode === 'opp' ? prog('B', 'A') : prog('A', 'B')];
+    const lists = [0, 1].map((i) => root.querySelector<HTMLElement>(`[data-t="${i}"]`)!);
+    const msg = root.querySelector<HTMLElement>('[data-msg]')!, edges = root.querySelector<SVGGElement>('[data-edges]')!;
+    const txt = (o: Op) => (o[0] === 'acq' ? `${L.acq}(${o[1]})` : o[0] === 'rel' ? `${L.rel}(${o[1]})` : o[0] === 'work' ? L.work + '()' : L.done);
+    const can = (P: Op[][], i: number) => { const o = P[i][pcs[i]]; return o[0] !== 'done' && !(o[0] === 'acq' && owner[o[1]] != null); };
+    const exec = (P: Op[][], i: number) => { const o = P[i][pcs[i]]; if (o[0] === 'acq') owner[o[1]] = i; if (o[0] === 'rel') owner[o[1]] = null; pcs[i]++; };
+    const fresh = () => { pcs = [0, 0]; owner = { A: null, B: null }; };
+    const state = (P: Op[][]) => { const r = [0, 1].filter((i) => can(P, i)); return r.length ? 'go' : pcs.every((p, i) => P[i][p][0] === 'done') ? 'fine' : 'dead'; };
+    const draw = () => {
+      const P = progs(), st = state(P);
+      lists.forEach((ol, i) => { ol.innerHTML = ''; P[i].forEach((o, k) => { const li = document.createElement('li'); li.textContent = txt(o); li.className = k < pcs[i] ? 'past' : k === pcs[i] ? (st === 'dead' ? 'pc stuck' : 'pc') : ''; ol.append(li); }); });
+      const pos: Record<string, [number, number]> = { T0: [40, 85], T1: [180, 85], A: [110, 25], B: [110, 145] };
+      const line = (a: string, b: string, cls: string) => { const [x1, y1] = pos[a], [x2, y2] = pos[b]; const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), s = 24 / d; return `<path class="e ${cls}" marker-end="url(#dl-ah${cls.includes('cyc') ? '2' : ''})" d="M${x1 + dx * s} ${y1 + dy * s}L${x2 - dx * s} ${y2 - dy * s}"/>`; };
+      let h = '';
+      for (const k of ['A', 'B']) if (owner[k] != null) h += line(k, 'T' + owner[k], st === 'dead' ? 'cyc' : '');
+      [0, 1].forEach((i) => { const o = P[i][pcs[i]]; if (o[0] === 'acq' && owner[o[1]] != null && owner[o[1]] !== i) h += line('T' + i, o[1], 'w' + (st === 'dead' ? ' cyc' : '')); });
+      edges.innerHTML = h;
+      msg.textContent = st === 'dead' ? L.dead : st === 'fine' ? L.fine : ''; msg.className = 'msg ' + (st === 'dead' ? 'bad' : st === 'fine' ? 'good' : '');
+      return st;
+    };
+    const pick = (P: Op[][]) => { const r = [0, 1].filter((i) => can(P, i)); return r[Math.floor(Math.random() * r.length)]; };
+    const run = () => { clearInterval(timer); fresh(); draw(); const P = progs(); const slow = matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 450; timer = window.setInterval(() => { if (state(P) !== 'go') return clearInterval(timer); exec(P, pick(P)); draw(); }, slow); };
+    root.querySelector<HTMLButtonElement>('[data-run]')!.onclick = run;
+    root.querySelector<HTMLButtonElement>('[data-many]')!.onclick = () => {
+      clearInterval(timer); const P = progs(); let n = 0;
+      for (let k = 0; k < 1000; k++) { fresh(); while (state(P) === 'go') exec(P, pick(P)); if (state(P) === 'dead') n++; }
+      draw(); root.querySelector('[data-stats]')!.textContent = L.stats.replace('{n}', n);
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; clearInterval(timer); root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); fresh(); root.querySelector('[data-stats]')!.textContent = ''; draw(); };
+    fresh(); draw();
+  }
+</script>

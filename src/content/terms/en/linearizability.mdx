@@ -1,0 +1,100 @@
+---
+term: linearizability
+zh: 线性一致性
+domain: distributed
+area: Consistency models
+aliases: [atomic consistency, strong consistency]
+summary: Every operation appears to take effect ==at a single instant between its start and its finish==, so all clients see one history that respects real time.
+lever: [property]
+family: consistency models
+visuals: [interactive]
+symptoms:
+  - I wrote it, got OK, and then read the old value
+  - two users see different values at the same time
+  - a lock service granted the same lock twice
+  - the balance went back to an earlier number
+related: [liveness, deadlock-freedom]
+sources:
+  - title: Herlihy & Wing, “Linearizability, a Correctness Condition for Concurrent Objects” (TOPLAS 1990)
+    url: https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf
+  - title: Jepsen, Linearizability
+    url: https://jepsen.io/consistency/models/linearizable
+  - title: Wikipedia, Linearizability
+    url: https://en.wikipedia.org/wiki/Linearizability
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LinearizabilityDemo from '../../../components/visuals/LinearizabilityDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Each bar is one operation from start to finish. Click a read to change its result and watch the checker." flush>
+  <LinearizabilityDemo />
+</Figure>
+
+## What it names
+
+You save a setting, the server says OK, you refresh, and the old value comes back. Nothing was lost, the write simply hasn’t reached the replica you read from. For a profile page that’s an annoyance; for a lock service or a bank balance it’s a bug.
+
+Linearizability is the promise that a replicated object behaves like a single copy. Each operation takes effect at one instant, its *linearization point*, somewhere between when it was called and when it returned. If one operation finished before another started, everyone sees them in that order.
+
+<Callout title="Overlap is where the freedom is.">If a read overlaps a write in time, it may return either the old or the new value. Once the write has returned, every later read must see it.<Cite n={2} /></Callout>
+
+## Where the name comes from
+
+Maurice Herlihy and Jeannette Wing defined it in 1990: a history is linearizable if its operations can be put in one order that is legal for the object and respects the real-time order of non-overlapping operations.<Cite n={1} /> Jepsen calls it one of the strongest single-object consistency models.<Cite n={2} />
+
+## Numbers
+
+Linearizability is a yes-or-no property of a history, not a tunable number.
+
+| Parameter | Value | Note |
+|---|---|---|
+| Real-time order | **respected** | If A ends before B starts, A comes first.<Cite n={1} /> |
+| Scope | **single object** | Composes: a system of linearizable objects is linearizable.<Cite n={1} /> |
+| Under partition | **some side must wait or fail** | You can’t have it and full availability at once.<Cite n={2} /> |
+| Checking a history | **expensive** | In general NP-complete; tools like Knossos and Porcupine search for an order. |
+
+## Easily confused
+
+<Cards>
+  <Card term="sequential consistency" field="weaker">One order for everyone, but it needn’t match real time. A read after a completed write may still be stale.</Card>
+  <Card term="serializability" field="transactions">Transactions appear in *some* serial order, not necessarily real-time order. Both together is *strict serializability*.</Card>
+  <Card term="eventual consistency" field="much weaker">Replicas converge if writes stop. No promise about what any single read returns.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Reading from any replica** after writing to the leader, so a client reads its own write as stale.
+2. **Calling it “strong consistency”** without saying which model, then discovering it was something weaker.
+3. **Trusting clocks**: ordering by wall-clock timestamps breaks when clocks drift.
+4. **Testing on a healthy cluster**: violations appear during partitions and failovers.
+
+## How to check it
+
+| Do this | Expect |
+|---|---|
+| Write, wait for OK, read from another node | <span class="ok">✓</span> new value |
+| Record a concurrent history under faults (e.g. Jepsen) | <span class="ok">✓</span> checker finds a valid order |
+| Partition the leader away | <span class="ok">✓</span> minority side refuses or waits, rather than answering stale |
+| Two clients acquire the same lock | <span class="ok">✓</span> exactly one succeeds |
+| Read from followers without a lease or read index | <span class="no">✕</span> stale reads possible |
+
+## Say it to an AI
+
+<Prompt vague="Make the data consistent.">
+Make reads of the config store linearizable: once a write has been acknowledged, every read that starts afterwards, from any client and any node, must return that value or a newer one. Serve reads through the leader with a read index (or a leader lease), never from a follower’s local state. Add a Jepsen-style test that records a history of concurrent reads and writes while partitioning the leader, and checks it with a linearizability checker such as Porcupine.
+</Prompt>
+
+## Relatives in other fields
+
+The family is **consistency models**: what different observers are allowed to see, and in what order.
+
+<Cards>
+  <Card term="single source of truth" field="data management">One authoritative copy that everything reads.<Fragment slot="breaks">Where it breaks: that’s an organisational rule; linearizability is a precise condition on histories.</Fragment></Card>
+  <Card term="atomic commit" field="databases">A multi-step change appears all at once or not at all.<Fragment slot="breaks">Where it breaks: atomicity is about one change; linearizability is about ordering many.</Fragment></Card>
+  <Card term="live broadcast" field="media">Everyone watching sees the goal at the same time.<Fragment slot="breaks">Where it breaks: broadcast delays differ by seconds, and nobody calls it a bug.</Fragment></Card>
+</Cards>

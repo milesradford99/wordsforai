@@ -1,0 +1,52 @@
+/*
+ * Theme: "default" (friendly technical blog).
+ * A theme is only this file: colours, fonts, radii, shadows, domain colours.
+ * Components never use raw values, only these tokens. To make a new theme,
+ * copy this file, change values, and point src/styles/theme.css at it.
+ * See docs/THEMING.md.
+ */
+:root {
+  color-scheme: light dark;
+  --font-sans: "Geist", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-display: var(--font-sans);
+  --fonts-url: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap";
+
+  --bg: light-dark(#ffffff, #0f1115);
+  --ink: light-dark(#141821, #e8eaf0);
+  --mute: light-dark(#5f6675, #9aa2b2);
+  --hair: light-dark(#e7e9ee, #232733);
+  --soft: light-dark(#f6f7f9, #161a21);
+  --good: light-dark(#1f9d6a, #3ccf8e);
+  --on-acc: #ffffff;
+
+  /* scene colours used by the drawings */
+  --sky: light-dark(#eaf3ff, #152033);
+  --sand: light-dark(#f1c89b, #6b4a2d);
+  --sand-deep: light-dark(#e3ac74, #8a5f39);
+  --critter: light-dark(#8a5a35, #d9a374);
+
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --shadow: light-dark(0 1px 2px #1418210d, 0 1px 2px #0006), light-dark(0 8px 24px -12px #14182126, 0 8px 24px -12px #000a);
+
+  /* one colour per domain; --acc and --tint are set from these on each page */
+  --domain-game-feel: light-dark(#e8552f, #ff7a55);
+  --domain-game-feel-tint: light-dark(#fff1eb, #2a1a14);
+  --domain-motion: light-dark(#7a4ff0, #a98bff);
+  --domain-motion-tint: light-dark(#f3efff, #1f1a33);
+  --domain-ux: light-dark(#0e8f83, #3cc7b8);
+  --domain-ux-tint: light-dark(#e8f7f5, #12262a);
+  --domain-web: light-dark(#2463eb, #6b9bff);
+  --domain-web-tint: light-dark(#ecf2ff, #151d33);
+  --domain-distributed: light-dark(#c2410c, #fb8b4b);
+  --domain-distributed-tint: light-dark(#fff4ec, #2a1c12);
+  --domain-logic: light-dark(#b7791f, #f0b84a);
+  --domain-logic-tint: light-dark(#fdf6e7, #2a2312);
+
+  --acc: var(--domain-game-feel);
+  --tint: var(--domain-game-feel-tint);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

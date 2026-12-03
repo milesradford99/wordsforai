@@ -1,0 +1,64 @@
+---
+/** Interactive: a task and a menu. With weak labels the scent is flat and users guess; with strong labels one link clearly smells of the goal. Bars show how strongly each label suggests the task. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { task: '任务：订单里的杯子摔碎了，我想退款。', weak: '模糊标签', strong: '清晰标签', bars: '显示“气味”强度', hit: '找到了，{n} 次点击。', miss: '走错了：“{x}”里没有。返回再试。', tries: '点击次数', reset: '重来',
+      w: [['服务', 18], ['资源', 14], ['我的', 22], ['解决方案', 12], ['支持', 30]], wGoal: [2],
+      s: [['订单与退货', 82], ['退款进度', 70], ['账户设置', 10], ['配送', 18], ['帮助中心', 30]], sGoal: [0, 1] }
+  : { task: 'Task: a mug in my order arrived broken. I want my money back.', weak: 'Weak labels', strong: 'Strong labels', bars: 'Show scent strength', hit: 'Found it in {n} click(s).', miss: 'Wrong turn: not under “{x}”. Back and try again.', tries: 'Clicks', reset: 'Reset',
+      w: [['Services', 18], ['Resources', 14], ['My stuff', 22], ['Solutions', 12], ['Support', 30]], wGoal: [2],
+      s: [['Orders & returns', 82], ['Refund status', 70], ['Account settings', 10], ['Delivery', 18], ['Help centre', 30]], sGoal: [0, 1] };
+---
+<div class="sc" data-l={JSON.stringify(L)}>
+  <div class="body">
+    <p class="task">{L.task}</p>
+    <ul class="nav" data-nav></ul>
+    <p class="msg" aria-live="polite" data-msg></p>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="w" aria-pressed="true">{L.weak}</button><button type="button" data-m="s" aria-pressed="false">{L.strong}</button></div>
+    <label class="chk"><input type="checkbox" data-bars />{L.bars}</label>
+    <button type="button" class="btn ghost" data-reset>{L.reset}</button>
+  </div></div>
+</div>
+<style>
+  .body{padding:22px 24px 16px;background:var(--bg)}
+  .task{margin:0 0 14px;font-weight:600;padding:10px 14px;border-left:3px solid var(--acc);background:var(--tint);border-radius:0 8px 8px 0}
+  .nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .nav :global(button){width:100%;display:grid;grid-template-columns:minmax(120px,190px) 1fr;align-items:center;gap:14px;text-align:left;font:500 15px/1.2 var(--font-sans);color:var(--ink);background:var(--bg);border:1px solid var(--hair);border-radius:8px;padding:10px 12px;cursor:pointer}
+  .nav :global(button:hover){border-color:var(--acc)}
+  .nav :global(button.miss){color:var(--mute);text-decoration:line-through;border-style:dashed}
+  .nav :global(button.hit){border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--bg))}
+  .nav :global(.bar){height:8px;border-radius:8px;background:var(--hair);overflow:hidden;visibility:hidden}
+  .sc.bars .nav :global(.bar){visibility:visible}
+  .nav :global(.bar i){display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .3s}
+  .msg{margin:12px 0 0;min-height:1.5em;font-size:14px;color:var(--mute)}
+  .msg.good{color:var(--good);font-weight:600}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.sc')) {
+    const L = JSON.parse(root.dataset.l!);
+    const nav = root.querySelector<HTMLElement>('[data-nav]')!, msg = root.querySelector<HTMLElement>('[data-msg]')!;
+    let mode = 'w', clicks = 0, done = false;
+    const draw = () => {
+      const items: [string, number][] = L[mode], goal: number[] = L[mode + "Goal"];
+      nav.textContent = ''; clicks = 0; done = false; msg.textContent = ''; msg.className = 'msg';
+      items.forEach(([label, s], i) => {
+        const li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button'; b.innerHTML = '<span></span><span class="bar"><i></i></span>';
+        b.firstChild!.textContent = label; (b.querySelector('.bar i') as HTMLElement).style.width = s + '%';
+        b.onclick = () => {
+          if (done || b.classList.contains('miss')) return;
+          clicks++;
+          if (goal.includes(i)) { done = true; b.classList.add('hit'); msg.textContent = L.hit.replace('{n}', clicks); msg.className = 'msg good'; }
+          else { b.classList.add('miss'); msg.textContent = L.miss.replace('{x}', label); }
+        };
+        li.append(b); nav.append(li);
+      });
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    root.querySelector<HTMLInputElement>('[data-bars]')!.onchange = (e) => root.classList.toggle('bars', (e.target as HTMLInputElement).checked);
+    root.querySelector<HTMLButtonElement>('[data-reset]')!.onclick = draw;
+    draw();
+  }
+</script>

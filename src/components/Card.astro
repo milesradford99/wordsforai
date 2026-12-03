@@ -1,0 +1,11 @@
+---
+/** term = the word; field = its relation or field; slot = explanation; slot "breaks" = where the analogy fails. */
+interface Props { term: string; field?: string; href?: string }
+const { term, field, href } = Astro.props;
+const hasBreak = Astro.slots.has('breaks');
+---
+<div>
+  <div class="t">{href ? <a href={href}>{term}</a> : term}</div>
+  {field && <span class="k">{field}</span>}
+  <div class="d"><slot />{hasBreak && <span class="brk"><slot name="breaks" /></span>}</div>
+</div>

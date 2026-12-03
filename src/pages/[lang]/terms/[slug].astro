@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { loadTerms, type Entry, type TermData } from '../../../lib';
+import { t, href, highlight, plain, other } from '../../../i18n/ui';
+import { domainOf } from '../../../data/domains';
+
+export async function getStaticPaths() {
+  const all = await loadTerms();
+  return all.map((x) => ({
+    params: { lang: x.lang, slug: x.slug },
+    props: { entry: x.entry, data: x.data, others: all.filter((y) => y.lang === x.lang && y.slug !== x.slug).map((y) => y.data) },
+  }));
+}
+interface Props { entry: Entry; data: TermData; others: TermData[] }
+const { entry, data, others } = Astro.props;
+const { lang } = Astro.params as { lang: 'en' | 'zh' };
+const s = t(lang);
+const d = domainOf(data.domain!);
+const { Content, headings } = await render(entry);
+const toc = [...headings.filter((h) => h.depth === 2), { slug: 'sources', text: s.sources }];
+const related = (data.related ?? []).map((r) => others.find((o) => o.slug === r)).filter(Boolean) as TermData[];
+const pos = data.pos ?? (lang === 'zh' ? '名词' : 'noun');
+---
+<Base lang={lang} title={`${data.term} · ${data.zh} · ${s.siteName}`} description={plain(data.summary)} alt={href(`${other(lang)}/terms/${data.slug}/`)} domain={data.domain}>
+  <div class="layout">
+    <article>
+      <div class="entry">
+        <a class="crumb" href={href(`${lang}/#${d.id}`)}>{d[lang]}{data.area && ` · ${data.area}`}</a>
+        <h1>{data.term}</h1>
+        <p class="pron"><i>{pos}</i> · {data.zh}{data.aliases?.length ? <> · {s.also} {data.aliases.map((a, i) => <>{i > 0 && (lang === 'zh' ? '、' : ', ')}<i>{a}</i></>)}</> : null}</p>
+        <p class="lede" set:html={highlight(data.summary)} />
+        <dl class="meta">
+          <div><dt>{s.lever}</dt><dd>{(data.lever ?? []).map((l) => s.levers[l]).join(lang === 'zh' ? '、' : ', ')}</dd></div>
+          {data.typical && <div><dt>{s.typical}</dt><dd>{data.typical}</dd></div>}
+          {data.family && <div><dt>{s.family}</dt><dd>{data.family}</dd></div>}
+          {data.visuals && <div><dt>{s.figures}</dt><dd>{data.visuals.map((v) => s.visuals[v]).join(lang === 'zh' ? '、' : ', ')}</dd></div>}
+        </dl>
+      </div>
+      <div class="prose">
+        <Content />
+        <h2 id="sources">{s.sources}</h2>
+        <ol class="sources">
+          {(data.sources ?? []).map((src, i) => (
+            <li id={`s${i + 1}`}><a href={src.url} rel="noopener">{src.title}</a>{src.note && <span class="n"> · {src.note}</span>}</li>
+          ))}
+        </ol>
+        {related.length > 0 && (
+          <>
+            <h2 id="related">{s.related}</h2>
+            <div class="cards">
+              {related.map((r) => (
+                <div><div class="t"><a href={href(`${lang}/terms/${r.slug}/`)}>{r.term}</a></div><span class="k">{r.zh}</span><div class="d" set:html={highlight(r.summary)} /></div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </article>
+    <nav class="toc" aria-label={s.onThisPage}>
+      <p>{s.onThisPage}</p>
+      {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+      {related.length > 0 && <a href="#related">{s.related}</a>}
+    </nav>
+  </div>
+</Base>

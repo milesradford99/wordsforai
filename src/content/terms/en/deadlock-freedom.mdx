@@ -1,0 +1,102 @@
+---
+term: deadlock freedom
+zh: 无死锁
+domain: distributed
+area: Concurrency
+aliases: [deadlock-free, deadlock avoidance]
+summary: The guarantee that threads can never end up ==each waiting for a lock another one holds==, usually achieved by always taking locks in one global order.
+lever: [property]
+typical: one global lock order
+family: safety and liveness
+visuals: [interactive]
+symptoms:
+  - the app hangs under load and never recovers
+  - two jobs block each other
+  - the database reports a deadlock
+  - CPU is idle but nothing moves
+related: [liveness, linearizability]
+sources:
+  - title: Wikipedia, Deadlock (computer science)
+    url: https://en.wikipedia.org/wiki/Deadlock_(computer_science)
+    note: Coffman conditions (1971)
+  - title: UIUC CS 341 coursebook, Deadlock
+    url: https://cs341.cs.illinois.edu/coursebook/Deadlock
+    note: four conditions; break circular wait with lock ordering
+  - title: Nir Shavit, “Data Structures in the Multicore Age” (CACM 2011)
+    url: https://cs.helsinki.fi/group/nodes/kurssit/rio/papers/shavit_2011.pdf
+    note: deadlock-free means some thread succeeds; starvation-free means every thread does
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import DeadlockDemo from '../../../components/visuals/DeadlockDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Run 1000 random interleavings in opposite order, then in global order. Only one of them can form a cycle." flush>
+  <DeadlockDemo />
+</Figure>
+
+## What it names
+
+Thread 1 holds lock A and waits for B. Thread 2 holds B and waits for A. Neither will ever let go. Nothing crashes, nothing logs an error, the CPU sits idle, and the request never returns. Under light load it never happens; under heavy load it happens once a day.
+
+Deadlock freedom is the promise that this state can’t be reached, however the scheduler interleaves the threads. The usual way to get it is boring and effective: every thread takes locks in the same global order.
+
+<Callout title="Safety or liveness?">“Never reach a state where everyone waits on everyone” is a safety statement. Concurrency texts phrase deadlock-freedom of a lock as progress: if threads try, *some* thread gets in. Starvation-freedom strengthens that to *every* thread.<Cite n={3} /></Callout>
+
+## Where the name comes from
+
+“Deadlock” was in use for stuck operating systems by the 1960s. In 1971 Edward Coffman and colleagues listed four conditions that must all hold for a deadlock: mutual exclusion, hold and wait, no preemption, and circular wait. Break any one and deadlock is impossible.<Cite n={1} /><Cite n={2} />
+
+## Numbers
+
+| Parameter | Value | Note |
+|---|---|---|
+| Necessary conditions | **4** | All must hold at once.<Cite n={1} /> |
+| Usual fix | **break circular wait** | One global lock order.<Cite n={2} /> |
+| Locks held at once | **as few as possible** | Ideally one; each extra lock adds orderings to check. |
+| Lock timeout | **a fallback** | Detects, doesn’t prevent; callers must retry. |
+
+## Easily confused
+
+<Cards>
+  <Card term="livelock" field="the busy twin">Threads keep reacting to each other, retrying and backing off, so nobody progresses although nobody is blocked.</Card>
+  <Card term="starvation" field="weaker failure">The system progresses, but one thread never gets its turn. A deadlock-free lock can still starve a thread.<Cite n={3} /></Card>
+  <Card term="race condition" field="different bug">Results depend on timing. Locks fix races; careless locks create deadlocks.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Order depends on input**, e.g. “lock the source account, then the destination”: transfers A→B and B→A deadlock. Order by account id instead.
+2. **Calling out while holding a lock**: callbacks or I/O inside a critical section take locks you can’t see.
+3. **Relying on timeouts** as the design, so deadlocks become slow random failures.
+4. **Testing on a quiet machine**: the bad interleaving only shows under load.
+
+## How to check it
+
+| Do this | Expect |
+|---|---|
+| List every place two locks are held | <span class="ok">✓</span> all follow the documented order |
+| Run a lock-order checker (e.g. Linux lockdep, TSan) | <span class="ok">✓</span> no inversion reported |
+| Stress test with many threads and random delays | <span class="ok">✓</span> no hang |
+| Transfer A→B and B→A concurrently | <span class="ok">✓</span> both complete |
+| Lock by argument order | <span class="no">✕</span> deadlock under load |
+
+## Say it to an AI
+
+<Prompt vague="Fix the hanging transfers.">
+Make account transfers deadlock-free. When a transfer needs two account locks, always lock the account with the smaller id first, regardless of transfer direction. Don’t do I/O or call callbacks while holding either lock. Add a stress test that runs 10,000 concurrent transfers between the same two accounts in both directions with random delays, and fails if it doesn’t finish within 10 s. Document the lock order in a comment next to the lock.
+</Prompt>
+
+## Relatives in other fields
+
+The family is **safety and liveness**: some states must never be reached, and progress must still happen.
+
+<Cards>
+  <Card term="gridlock" field="traffic">Four cars at a junction, each waiting for the one on its right.<Fragment slot="breaks">Where it breaks: drivers can negotiate; threads can’t.</Fragment></Card>
+  <Card term="dining philosophers" field="computer science teaching">Five philosophers, five forks, each needs two. The classic illustration.<Fragment slot="breaks">Where it breaks: it’s a model, built to show exactly this problem.</Fragment></Card>
+  <Card term="Catch-22" field="bureaucracy">You need the permit to get the job and the job to get the permit.<Fragment slot="breaks">Where it breaks: it’s a rule problem, not a timing problem.</Fragment></Card>
+</Cards>

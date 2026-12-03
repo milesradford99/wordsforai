@@ -1,0 +1,86 @@
+---
+pos: 名词
+area: 并发
+aliases: [deadlock-free, 死锁避免]
+summary: 保证线程永远不会陷入==彼此等待对方持有的锁==的状态，通常的做法是所有线程按同一个全局顺序加锁。
+typical: 一个全局加锁顺序
+family: 安全性与活性
+symptoms:
+  - 高负载下应用卡死，再也恢复不了
+  - 两个任务互相卡住
+  - 数据库报死锁
+  - CPU 空闲但什么都不动
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import DeadlockDemo from '../../../components/visuals/DeadlockDemo.astro';
+
+<Figure n={1} kind="interactive" caption="先用相反顺序随机跑 1000 次，再用统一顺序跑。只有一种会形成环。" flush>
+  <DeadlockDemo />
+</Figure>
+
+## 它命名了什么
+
+线程 1 拿着锁 A 等 B，线程 2 拿着 B 等 A，谁也不会放手。没有崩溃，没有错误日志，CPU 闲着，请求永远不返回。轻负载时从来不出现；重负载时一天出现一次。
+
+无死锁是一个承诺：不管调度器怎么交错执行线程，这种状态都不可能出现。通常的做法朴素而有效：每个线程都按同一个全局顺序加锁。
+
+<Callout title="安全性还是活性？">“永远不会到达所有人都在互相等待的状态”是一条安全性陈述。并发教材则把锁的无死锁表述为进展：只要有线程在尝试，*某个*线程终究能进去。无饥饿更强：*每个*线程都能进去。<Cite n={3} /></Callout>
+
+## 名字的来历
+
+“死锁”一词在 1960 年代就被用来描述卡住的操作系统。1971 年，Edward Coffman 等人列出了死锁必须同时满足的四个条件：互斥、持有并等待、不可抢占、循环等待。破坏任意一个，死锁就不可能发生。<Cite n={1} /><Cite n={2} />
+
+## 参数
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 必要条件 | **4 个** | 必须同时成立。<Cite n={1} /> |
+| 常用解法 | **打破循环等待** | 一个全局加锁顺序。<Cite n={2} /> |
+| 同时持有的锁 | **越少越好** | 最好一个；每多一把锁就多一些顺序要检查。 |
+| 加锁超时 | **兜底手段** | 只能发现，不能预防；调用方必须重试。 |
+
+## 容易混淆
+
+<Cards>
+  <Card term="livelock" field="活锁 · 忙碌的孪生">线程不断对彼此做出反应、重试、退避，没人被阻塞，却也没人前进。</Card>
+  <Card term="starvation" field="饥饿 · 更弱的失败">系统在推进，但某个线程永远轮不到。无死锁的锁仍可能让某个线程饿死。<Cite n={3} /></Card>
+  <Card term="race condition" field="竞态条件 · 另一种 bug">结果取决于时序。锁用来修竞态；锁用得不小心就造成死锁。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **加锁顺序取决于输入**，比如“先锁转出账户，再锁转入账户”：A→B 和 B→A 同时转账就会死锁。改成按账户 id 排序。
+2. **持锁时调用外部代码**：临界区里的回调或 I/O 会去拿你看不见的锁。
+3. **把超时当成设计**，于是死锁变成了缓慢、随机的失败。
+4. **在空闲机器上测试**：坏的交错只在高负载下出现。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 列出所有同时持有两把锁的地方 | <span class="ok">✓</span> 都遵守文档里的顺序 |
+| 运行锁顺序检查器（如 Linux lockdep、TSan） | <span class="ok">✓</span> 没有报告顺序颠倒 |
+| 多线程加随机延迟做压测 | <span class="ok">✓</span> 没有卡死 |
+| 同时进行 A→B 和 B→A 转账 | <span class="ok">✓</span> 两笔都完成 |
+| 按参数顺序加锁 | <span class="no">✕</span> 高负载下死锁 |
+
+## 怎么对 AI 说
+
+<Prompt vague="修一下转账卡死的问题。">
+让账户转账无死锁。一笔转账需要两把账户锁时，不论方向，总是先锁 id 较小的账户。持有任一把锁时不做 I/O、不调用回调。加一个压测：在同样两个账户之间双向并发执行 10,000 笔转账并加入随机延迟，10 秒内没跑完就失败。在锁旁边用注释写明加锁顺序。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**安全性与活性**这一族：有些状态永远不能到达，同时进展必须发生。
+
+<Cards>
+  <Card term="gridlock" field="交通死锁 · 交通">路口四辆车，每辆都在等右边那辆先走。<Fragment slot="breaks">不同之处：司机可以商量；线程不能。</Fragment></Card>
+  <Card term="dining philosophers" field="哲学家就餐 · 计算机教学">五位哲学家、五把叉子，每人要两把。经典示例。<Fragment slot="breaks">不同之处：它是专门为展示这个问题而造的模型。</Fragment></Card>
+  <Card term="Catch-22" field="第二十二条军规 · 官僚体系">要有工作才能办许可，要有许可才能找工作。<Fragment slot="breaks">不同之处：那是规则问题，不是时序问题。</Fragment></Card>
+</Cards>

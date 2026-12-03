@@ -1,0 +1,165 @@
+---
+/** Fig: a coyote runs at a gap; the player (or autoplay) presses jump late. Timing in seconds, fixed 120 Hz step. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { jump: '跳', win: '土狼时间', autoLate: '自动演示按键', auto: '自动演示', off: '关闭', edge: '边缘', label: '土狼窗口',
+      late: '晚 {v} 毫秒', early: '提前 {v} 毫秒', ok: '<b>跳起来了。</b>离开边缘 {ms} 毫秒后按下，在 {w} 毫秒窗口内。', okg: '<b>正常起跳</b>，比边缘早 {ms} 毫秒。',
+      bad: '<b>掉下去了。</b>离开边缘 {ms} 毫秒后才按，超出 {w} 毫秒窗口。', bad0: '<b>掉下去了。</b>离开边缘 {ms} 毫秒后才按，且没有土狼时间。', none: '<b>掉下去了。</b>没有按跳。', ready: '在边缘附近按“跳”。',
+      aria: '一只郊狼跑向坑边。在边缘附近按跳。' }
+  : { jump: 'Jump', win: 'Coyote window', autoLate: 'Autoplay presses', auto: 'Autoplay', off: 'off', edge: 'edge', label: 'coyote window',
+      late: '{v} ms late', early: '{v} ms early', ok: '<b>Jumped.</b> Pressed {ms} ms after the edge, inside the {w} ms window.', okg: '<b>Jumped</b> from solid ground, {ms} ms before the edge.',
+      bad: '<b>Fell.</b> Pressed {ms} ms after the edge, outside the {w} ms window.', bad0: '<b>Fell.</b> Pressed {ms} ms after the edge, with no coyote time.', none: '<b>Fell.</b> Jump was never pressed.', ready: 'Press Jump near the edge.',
+      aria: 'A coyote runs toward a gap. Press jump near the edge.' };
+---
+<div class="coyote" data-l={JSON.stringify(L)}>
+  <div class="stage" style="aspect-ratio:968/290"><canvas aria-label={L.aria}></canvas></div>
+  <span class="probe" hidden><i style="color:var(--sand)"></i><i style="color:var(--sand-deep)"></i><i style="color:var(--critter)"></i><i style="color:var(--acc)"></i></span>
+  <div class="panel">
+    <div class="tl" aria-hidden="true"><div class="tlbar"><div class="tlground"></div><div class="tlwin"></div><div class="tlmark"></div></div><div class="tlaxis"></div></div>
+    <div class="ctl">
+      <button class="btn" type="button" data-jump>{L.jump}<kbd>Space</kbd></button>
+      <div class="rng"><label>{L.win}<output data-winv>100 ms</output></label><input data-win type="range" min="0" max="250" step="10" value="100" aria-label={L.win} /></div>
+      <div class="rng"><label>{L.autoLate}<output data-latev></output></label><input data-late type="range" min="-100" max="240" step="10" value="60" aria-label={L.autoLate} /></div>
+      <label class="chk"><input data-auto type="checkbox" checked />{L.auto}</label>
+    </div>
+  </div>
+  <p class="verdict" aria-live="polite"></p>
+</div>
+<style>
+  .coyote .stage{min-height:200px}
+  .tl{padding:0 0 4px}
+  .tlbar{position:relative;height:14px}
+  .tlbar::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:var(--hair)}
+  .tlground{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:var(--mute);opacity:.6}
+  .tlwin{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:var(--acc)}
+  .tlmark{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);border:3px solid var(--soft);transition:left .25s}
+  .tlmark.bad{background:var(--soft);border:2px solid var(--ink)}
+  .tlaxis{position:relative;height:20px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-top:4px}
+  .tlaxis :global(span){position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .tlaxis :global(span:first-child){transform:none}.tlaxis :global(span:last-child){transform:translateX(-100%)}
+  .ctl{padding-top:12px}
+  .verdict{margin:0;padding:12px 20px 0;font-size:14px;min-height:2.6em}
+  @media(max-width:700px){.coyote .stage{aspect-ratio:968/560!important}.tlaxis :global(span:nth-child(2)),.tlaxis :global(span:nth-child(5)){display:none}}
+</style>
+<script>
+  type L = Record<string, string>;
+  const fmt = (s: string, o: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(o[k]));
+  const BODY = new Path2D('M-22 -15C-10 -18 2 -17 9 -16L12 -21L13 -30L17 -23L19 -24L30 -19L29 -17L19 -15C15 -13 12 -10 10 -8C2 -7 -10 -7 -18 -8C-21 -9 -23 -11 -22 -15Z');
+  const TAIL = new Path2D('M-21 -14C-30 -15 -38 -9 -42 -1C-35 -5 -28 -8 -20 -10Z');
+  const VW = 968, VH = 290, GY = 200, EDGE = 440, FAR = 548, END = 900, SPEED = 230, G = 1150, JV = -450, STEP = 1 / 120;
+
+  for (const root of document.querySelectorAll<HTMLElement>('.coyote')) {
+    const L: L = JSON.parse(root.dataset.l!);
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const cv = $<HTMLCanvasElement>('canvas'), cx = cv.getContext('2d')!;
+    let W = 100, LATE = 60, auto = true;
+    let last: { k: string; ms?: number } | null = null;
+    type P = { x: number; y: number; vy: number; ground: boolean; air: number; jumped: boolean; pressed: number | null; dead: number; done: number; autoDone: boolean; t: number };
+    let p: P;
+    const reset = () => { p = { x: 60, y: GY, vy: 0, ground: true, air: 0, jumped: false, pressed: null, dead: 0, done: 0, autoDone: false, t: 0 }; };
+    reset();
+    let sand = '#f1c89b', deep = '#e3ac74', critter = '#8a5a35', acc = '#e8552f';
+    const colours = () => { [sand, deep, critter, acc] = [...root.querySelectorAll('.probe i')].map((e) => getComputedStyle(e).color); };
+
+    const mark = (ms: number, k: string) => { const m = $<HTMLElement>('.tlmark'); m.style.left = pct(Math.max(MIN, Math.min(MAX, ms))) + '%'; m.className = 'tlmark ' + k; };
+    const say = () => {
+      const el = $<HTMLElement>('.verdict');
+      if (!last) { el.textContent = L.ready; el.className = 'verdict'; return; }
+      const key = last.k === 'bad' && !W ? 'bad0' : last.k;
+      el.innerHTML = fmt(L[key], { ms: Math.abs(last.ms ?? 0), w: W });
+      el.className = 'verdict' + (last.k.startsWith('ok') ? ' good' : '');
+    };
+    const press = () => {
+      if (p.dead || p.done) return;
+      const ms = Math.round(((p.x - EDGE) / SPEED) * 1000), near = p.x > EDGE - SPEED * 0.4;
+      const coyote = !p.ground && !p.jumped && p.air * 1000 <= W && p.vy >= 0;
+      if (p.ground || coyote) { p.vy = JV; p.ground = false; p.jumped = true; if (near) { last = { k: ms > 0 ? 'ok' : 'okg', ms }; say(); mark(ms, ''); } }
+      else if (!p.jumped && p.x > EDGE) { last = { k: 'bad', ms }; say(); mark(ms, 'bad'); }
+      if (near && p.pressed === null) p.pressed = ms;
+    };
+    const step = (dt: number) => {
+      if (p.dead) { p.dead -= dt; if (p.dead <= 0) reset(); return; }
+      if (p.done) { p.done -= dt; if (p.done <= 0) reset(); return; }
+      p.t += dt;
+      if (auto && !p.autoDone && p.x >= EDGE + (SPEED * LATE) / 1000) { p.autoDone = true; press(); }
+      p.x += SPEED * dt;
+      const solid = p.x < EDGE || p.x > FAR + 2;
+      if (p.ground) { if (!solid) { p.ground = false; p.air = 0; } }
+      else {
+        p.air += dt; p.vy += G * dt; let ny = p.y + p.vy * dt;
+        if (p.vy > 0 && solid && p.y <= GY && ny >= GY) { ny = GY; p.vy = 0; p.ground = true; p.jumped = false; }
+        if (!p.ground && ny > GY + 2 && p.x > FAR - 30 && p.x < FAR + 30) p.x = FAR - 30;
+        p.y = ny;
+      }
+      if (p.y > VH + 80) { p.dead = 0.6; if (p.pressed === null) { last = { k: 'none' }; say(); } }
+      if (p.x > END && p.ground) p.done = 0.4;
+    };
+    let sc = 1, ox = 0, oy = 0;
+    const fit = () => {
+      const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+      cv.width = r.width * d; cv.height = r.height * d;
+      sc = Math.max(r.width / VW, r.height / VH);
+      ox = Math.min(0, Math.max(r.width - VW * sc, r.width / 2 - ((EDGE + FAR) / 2) * sc));
+      oy = r.height - VH * sc;
+      cx.setTransform(d * sc, 0, 0, d * sc, d * ox, d * oy);
+      colours();
+    };
+    new ResizeObserver(fit).observe(cv);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(colours, 50));
+
+    const draw = () => {
+      const c = cx;
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.restore();
+      c.globalAlpha = 0.35; c.fillStyle = deep; c.beginPath();
+      [[-200, GY], [-200, GY - 40], [120, GY - 40], [150, GY - 92], [300, GY - 92], [330, GY - 40], [640, GY - 40], [675, GY - 120], [790, GY - 120], [825, GY - 40], [1300, GY - 40], [1300, GY]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.fill(); c.globalAlpha = 0.22; c.fillRect(EDGE, GY + 34, FAR - EDGE, VH); c.globalAlpha = 1;
+      for (const [x0, x1] of [[-300, EDGE], [FAR, 1300]]) { c.fillStyle = deep; c.fillRect(x0, GY, x1 - x0, VH); c.fillStyle = sand; c.fillRect(x0, GY, x1 - x0, 12); }
+      if (W > 0) {
+        const w = (SPEED * W) / 1000, top = GY - 118;
+        c.globalAlpha = 0.16; c.fillStyle = acc; c.fillRect(EDGE, top, w, GY - top); c.globalAlpha = 1;
+        c.fillRect(EDGE, top, 2, GY - top); c.fillRect(EDGE + w - 2, top, 2, GY - top);
+        const fs = 13 / sc, txt = `${L.label} · ${W} ms`;
+        c.font = `600 ${fs}px Geist, "Noto Sans SC", sans-serif`;
+        const ph = fs * 1.9, pw = c.measureText(txt).width + fs * 1.4, px = EDGE - 1, py = top - ph - 6 / sc;
+        c.beginPath(); if (c.roundRect) c.roundRect(px, py, pw, ph, ph / 2); else c.rect(px, py, pw, ph); c.fill();
+        c.fillStyle = '#fff'; c.fillText(txt, px + fs * 0.7, py + ph * 0.68);
+      }
+      const sw = p.ground ? Math.sin(p.t * 30) * 0.32 : 0.15;
+      c.save(); c.translate(p.x, p.y); c.scale(1.35, 1.35);
+      if (p.y <= GY + 1) { c.globalAlpha = 0.18; c.fillStyle = '#000'; c.beginPath(); c.ellipse(-4, 1, 22, 2.5, 0, 0, 7); c.fill(); c.globalAlpha = 1; }
+      c.fillStyle = critter; c.fill(TAIL); c.fill(BODY);
+      c.strokeStyle = critter; c.lineWidth = 3; c.lineCap = 'round';
+      for (const [x, a] of [[6, sw], [-16, -sw]]) { c.save(); c.translate(x, -9); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 9); c.stroke(); c.restore(); }
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(21, -21, 1.5, 0, 7); c.fill(); c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(21.4, -21, 0.8, 0, 7); c.fill();
+      c.restore();
+    };
+    let acc_t = 0, prev = performance.now(), visible = true;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
+    const loop = (now: number) => {
+      acc_t += Math.min(0.1, (now - prev) / 1000); prev = now;
+      if (visible) { while (acc_t >= STEP) { step(STEP); acc_t -= STEP; } draw(); } else acc_t = 0;
+      requestAnimationFrame(loop);
+    };
+
+    const MIN = -150, MAX = 300, pct = (v: number) => ((v - MIN) / (MAX - MIN)) * 100;
+    const labels = () => {
+      $('[data-winv]').textContent = W ? `${W} ms` : L.off;
+      $('[data-latev]').textContent = fmt(LATE < 0 ? L.early : L.late, { v: Math.abs(LATE) });
+      $<HTMLElement>('.tlground').style.width = pct(0) + '%';
+      const tw = $<HTMLElement>('.tlwin'); tw.style.left = pct(0) + '%'; tw.style.width = pct(W) - pct(0) + '%'; tw.style.display = W ? 'block' : 'none';
+      $('.tlaxis').innerHTML = [-150, -50, 0, 100, 200, 300].map((v) => `<span style="left:${pct(v)}%">${v === 0 ? L.edge : (v > 0 ? '+' : '') + v + ' ms'}</span>`).join('');
+    };
+    $<HTMLInputElement>('[data-win]').addEventListener('input', (e) => { W = +(e.target as HTMLInputElement).value; labels(); });
+    $<HTMLInputElement>('[data-late]').addEventListener('input', (e) => { LATE = +(e.target as HTMLInputElement).value; labels(); });
+    $<HTMLInputElement>('[data-auto]').addEventListener('change', (e) => { auto = (e.target as HTMLInputElement).checked; });
+    const human = () => { if (auto) { auto = false; $<HTMLInputElement>('[data-auto]').checked = false; } press(); };
+    $('[data-jump]').addEventListener('click', human);
+    cv.addEventListener('pointerdown', human);
+    addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || /INPUT|BUTTON|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
+      const r = root.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      e.preventDefault(); human();
+    });
+    labels(); say(); mark(LATE, ''); requestAnimationFrame(loop);
+  }
+</script>

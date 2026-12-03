@@ -1,0 +1,87 @@
+---
+pos: 名词
+area: 导航
+aliases: [information scent, 信息嗅觉, 信息觅食]
+summary: 链接或标签里的线索，告诉人们==想要的东西是不是在它后面==；气味强，人第一次就能选对。
+family: 管理注意力
+symptoms:
+  - 用户找不到东西
+  - 用户到处乱点
+  - 大量使用返回按钮
+  - 导航不好用，只能靠搜索
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ScentDemo from '../../../components/visuals/ScentDemo.astro';
+
+<Figure n={1} kind="interactive" caption="先用模糊标签做任务，再换清晰标签。打开强度条可以看到“气味”。" flush>
+  <ScentDemo />
+</Figure>
+
+## 它命名了什么
+
+一位顾客想为摔碎的杯子退款。菜单上写着*服务、资源、我的、解决方案、支持*。每一项都可能有，没有一项保证有，于是只能猜、点、退回、再猜。
+
+信息气味是一个标签、链接或摘要有多强地暗示目标就在它后面。人们不会读完整个网站；他们在每一步追着最强的气味走，气味一弱就放弃。好的导航是一条气味越走越浓的小路。
+
+<Callout title="它同时取决于标签和任务。">“订单与退货”对退款来说气味很强，对改密码就毫无气味。要拿真实任务来测标签。</Callout>
+
+## 名字的来历
+
+施乐 PARC 的 Peter Pirolli 和 Stuart Card 发现，人找信息的方式很像动物觅食，并以此建立了*信息觅食理论*。气味就是告诉觅食者哪一片值得去试的线索。<Cite n={1} /><Cite n={2} />
+
+## 参数
+
+气味用任务来衡量，而不是一个常数。
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 首次点击成功率 | **高** | 第一次点对，任务通常就能完成；用树状测试来测。 |
+| 返回率 | **低** | 频繁回退说明气味误导了人。 |
+| 标签措辞 | **用户的词** | 和人们描述任务的说法一致。 |
+| 离开 | **气味变弱时** | 用户宁可换个来源，也不往深处挖。<Cite n={3} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="findability" field="可找到性 · 结果">人们到底能不能找到某样东西。气味是主要原因之一。</Card>
+  <Card term="discoverability" field="可发现性 · 另一个问题">人们没在找的时候，能不能注意到某个功能存在。</Card>
+  <Card term="SEO" field="搜索引擎优化 · 相邻">让搜索引擎找到你。搜索结果的标题和摘要同样需要气味。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **公司内部用语**：按内部团队或产品名起的标签。
+2. **耍聪明或含糊的标签**，比如“解决方案”“探索”。
+3. **几个标签气味一样**，用户只能挨个试。
+4. **到了页面气味就断了**：页面标题和点进来的链接对不上。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 给用户一个任务，看第一次点击 | <span class="ok">✓</span> 多数人点对 |
+| 对比链接文字和目标页标题 | <span class="ok">✓</span> 用词一致 |
+| 带着任务读一遍菜单 | <span class="ok">✓</span> 有一项明显跳出来 |
+| 在数据里看来回跳转的路径 | <span class="ok">✓</span> 很少 |
+| 所有东西都叫“资源” | <span class="no">✕</span> 人们只能猜 |
+
+## 怎么对 AI 说
+
+<Prompt vague="优化一下导航。">
+提升主菜单的信息气味。针对这几个主要任务：退款、查物流、改密码，列出顾客描述它们时用的词，确保每个任务都恰好有一个菜单标签明确对应。把“服务”“解决方案”这类含糊标签换成“订单与退货”这样的任务词。让每个目标页的标题重复链接文字。然后用同样的任务做一次首次点击测试。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**管理注意力**这一族：不让人读完一切，也能把人引到想要的东西那里。
+
+<Cards>
+  <Card term="wayfinding signage" field="导视系统 · 建筑">机场指示牌用旅客的话写目的地：“20–40 号登机口”，而不是“B 指廊”。<Fragment slot="breaks">不同之处：建筑只有一种布局；网站可以给不同的人不同的路径。</Fragment></Card>
+  <Card term="optimal foraging" field="最优觅食 · 生态学">当收益低于别处可得时，动物会离开这片地。<Fragment slot="breaks">不同之处：这本就是理论的出处，所以很贴切；区别在于设计师可以亲手布下气味。</Fragment></Card>
+  <Card term="headline" field="标题 · 新闻">好标题让你知道要不要往下读。<Fragment slot="breaks">不同之处：标题常常是为了吸引人，而不是为了说明。</Fragment></Card>
+</Cards>

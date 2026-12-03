@@ -1,0 +1,18 @@
+---
+import { href } from '../i18n/ui';
+const en = href('en/');
+const zh = href('zh/');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Words for AI</title>
+    <meta http-equiv="refresh" content={`0; url=${en}`} />
+    <link rel="canonical" href={en} />
+    <script is:inline define:vars={{ zh }}>
+      if ((navigator.language || '').toLowerCase().startsWith('zh')) location.replace(zh);
+    </script>
+  </head>
+  <body><a href={en}>English</a> · <a href={zh}>中文</a></body>
+</html>

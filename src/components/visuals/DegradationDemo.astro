@@ -1,0 +1,72 @@
+---
+/** Interactive: a product page. Switch parts off and compare a page built to degrade gracefully with a brittle one. The question is always: can the user still buy? */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { g: '优雅降级', b: '脆弱的写法', parts: '关掉一部分', js: 'JavaScript', img: '图片', font: '网页字体', recs: '推荐服务', name: '帆布托特包', price: '¥129', add: '加入购物车', alt: '[图片：米色帆布托特包]', recT: '你可能还喜欢', recOff: '推荐暂时不可用', blank: '（空白页：整个页面靠 JavaScript 渲染）', crash: '出错了。请稍后再试。', ok: '核心任务（加入购物车）：可以完成 ✓', no: '核心任务（加入购物车）：无法完成 ✕', foit: '文字在字体下载完之前不可见' }
+  : { g: 'Graceful', b: 'Brittle', parts: 'Switch off', js: 'JavaScript', img: 'Images', font: 'Web fonts', recs: 'Recommendations', name: 'Canvas tote bag', price: '$18', add: 'Add to cart', alt: '[image: beige canvas tote]', recT: 'You might also like', recOff: 'Recommendations unavailable', blank: '(blank page: everything is rendered by JavaScript)', crash: 'Something went wrong. Try again later.', ok: 'Core task (add to cart): still works ✓', no: 'Core task (add to cart): broken ✕', foit: 'text invisible until the font arrives' };
+---
+<div class="deg" data-l={JSON.stringify(L)}>
+  <div class="view" aria-live="polite"></div>
+  <p class="verdict" data-v></p>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="g" aria-pressed="true">{L.g}</button><button type="button" data-m="b" aria-pressed="false">{L.b}</button></div>
+    <div class="offs"><span class="lab">{L.parts}</span>
+      <label class="chk"><input type="checkbox" data-k="js" />{L.js}</label>
+      <label class="chk"><input type="checkbox" data-k="img" />{L.img}</label>
+      <label class="chk"><input type="checkbox" data-k="font" />{L.font}</label>
+      <label class="chk"><input type="checkbox" data-k="recs" />{L.recs}</label>
+    </div>
+  </div></div>
+</div>
+<style>
+  .view{padding:22px;min-height:260px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+  .view :global(.pg){width:100%;max-width:520px;display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:start}
+  .view :global(.ph){aspect-ratio:1;border-radius:var(--radius-m);background:linear-gradient(160deg,var(--sand),var(--sand-deep));position:relative;overflow:hidden}
+  .view :global(.ph::after){content:'';position:absolute;left:28%;right:28%;top:30%;bottom:18%;border:5px solid color-mix(in srgb,var(--ink) 55%,transparent);border-top-width:0;border-radius:0 0 10px 10px}
+  .view :global(.ph.alt){background:var(--soft);border:1px dashed var(--hair);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:12px;color:var(--mute)}
+  .view :global(.ph.alt::after),.view :global(.ph.gone::after){display:none}
+  .view :global(.ph.gone){background:none;aspect-ratio:auto;height:0}
+  .view :global(.nm){font:600 20px/1.2 Georgia,serif;margin:0 0 4px}
+  .view :global(.nm.fancy){font-family:var(--font-sans);letter-spacing:-.01em}
+  .view :global(.nm.hid){color:transparent;background:var(--hair);border-radius:4px}
+  .view :global(.pr){margin:0 0 14px;color:var(--mute)}
+  .view :global(.add){font:600 14px/1 var(--font-sans);min-height:40px;padding:0 16px;border-radius:8px;border:0;background:var(--acc);color:var(--on-acc)}
+  .view :global(.add.dead){opacity:.35}
+  .view :global(.rec){grid-column:1/-1;border-top:1px solid var(--hair);padding-top:12px;font-size:13px;color:var(--mute)}
+  .view :global(.rec .t){display:flex;gap:8px;margin-top:8px}
+  .view :global(.rec .t i){width:56px;height:56px;border-radius:8px;background:var(--soft);border:1px solid var(--hair)}
+  .view :global(.blank){color:var(--mute);font-size:13px}
+  .view :global(.err){border:1px solid var(--hair);border-radius:var(--radius-m);padding:22px 26px;color:var(--ink)}
+  .view :global(.note){font-size:11px;color:var(--mute);display:block;margin-top:2px;font-family:var(--font-sans);font-weight:400}
+  .verdict{margin:0;padding:12px 20px;border-top:1px solid var(--hair);font-weight:600}
+  .verdict.good{color:var(--good)}.verdict.bad{color:var(--acc)}
+  .offs{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+  .lab{color:var(--mute);margin-right:4px}
+  @media(max-width:560px){.view :global(.pg){grid-template-columns:100px 1fr}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.deg')) {
+    const L = JSON.parse(root.dataset.l!);
+    const view = root.querySelector<HTMLElement>('.view')!, v = root.querySelector<HTMLElement>('[data-v]')!;
+    let mode = 'g';
+    const off = (k: string) => root.querySelector<HTMLInputElement>(`[data-k="${k}"]`)!.checked;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    const draw = () => {
+      const g = mode === 'g', js = off('js'), img = off('img'), font = off('font'), recs = off('recs');
+      let html = '', works = true;
+      if (!g && js) { html = `<p class="blank">${esc(L.blank)}</p>`; works = false; }
+      else if (!g && recs) { html = `<div class="err">${esc(L.crash)}</div>`; works = false; }
+      else {
+        const ph = img ? (g ? `<div class="ph alt">${esc(L.alt)}</div>` : `<div class="ph gone"></div>`) : `<div class="ph"></div>`;
+        const nm = font ? (g ? `<p class="nm">${esc(L.name)}</p>` : `<p class="nm hid">${esc(L.name)}</p><span class="note">${esc(L.foit)}</span>`) : `<p class="nm fancy">${esc(L.name)}</p>`;
+        const rec = recs ? `<div class="rec">${esc(L.recOff)}</div>` : `<div class="rec">${esc(L.recT)}<div class="t"><i></i><i></i><i></i></div></div>`;
+        html = `<div class="pg">${ph}<div>${nm}<p class="pr">${esc(L.price)}</p><button class="add" type="button" tabindex="-1">${esc(L.add)}</button></div>${rec}</div>`;
+      }
+      view.innerHTML = html;
+      v.textContent = works ? L.ok : L.no; v.className = 'verdict ' + (works ? 'good' : 'bad');
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    root.querySelectorAll('[data-k]').forEach((c) => c.addEventListener('change', draw));
+    draw();
+  }
+</script>

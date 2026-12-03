@@ -1,0 +1,81 @@
+---
+/** Interactive: three processes share one lock. Safety (never two inside) always holds; liveness (every waiter eventually gets in) fails when the scheduler is unfair and P3 starves. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { fair: '公平（先来先得）', unfair: '不公平（编号小的优先）', play: '暂停', resume: '继续', reset: '重来', inCs: '持有锁', wait: '等待', idle: '空闲', safe: '安全性：从没有两个进程同时持锁', live: '活性：每个等待者最终都能进去', waited: 'P3 已等 {n} 拍', ok: '✓', no: '✕', now: '每格 = 1 拍' }
+  : { fair: 'Fair (first come, first served)', unfair: 'Unfair (lowest id first)', play: 'Pause', resume: 'Resume', reset: 'Reset', inCs: 'holds lock', wait: 'waiting', idle: 'idle', safe: 'Safety: never two holders at once', live: 'Liveness: every waiter eventually gets in', waited: 'P3 has waited {n} ticks', ok: '✓', no: '✕', now: 'each cell = 1 tick' };
+---
+<div class="lv" data-l={JSON.stringify(L)}>
+  <div class="body">
+    <div class="lanes" data-lanes>
+      {[1, 2, 3].map((p) => <div class="lane"><span class="pid">P{p}</span><div class="cells" data-p={p}></div><span class="cnt" data-c={p}>0</span></div>)}
+    </div>
+    <div class="legend"><span><i class="k-c"></i>{L.inCs}</span><span><i class="k-w"></i>{L.wait}</span><span><i class="k-i"></i>{L.idle}</span><span class="note">{L.now}</span></div>
+    <ul class="props">
+      <li data-safe><b>{L.ok}</b> {L.safe}</li>
+      <li data-live><b>{L.ok}</b> <span>{L.live}</span> <em data-w></em></li>
+    </ul>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="fair" aria-pressed="true">{L.fair}</button><button type="button" data-m="unfair" aria-pressed="false">{L.unfair}</button></div>
+    <button type="button" class="btn ghost" data-pause>{L.play}</button>
+  </div></div>
+</div>
+<style>
+  .body{padding:20px 22px 14px;background:var(--bg)}
+  .lane{display:grid;grid-template-columns:32px 1fr 36px;align-items:center;gap:10px;margin-bottom:6px}
+  .pid{font:600 14px/1 var(--font-mono)}
+  .cnt{font:500 13px/1 var(--font-mono);color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+  .cells{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px;height:22px}
+  .cells :global(i){border-radius:3px;background:var(--soft)}
+  .cells :global(i.c),.k-c{background:var(--acc)!important}
+  .cells :global(i.w),.k-w{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mute) 45%,transparent) 0 3px,transparent 3px 6px)!important;outline:1px solid color-mix(in srgb,var(--mute) 40%,transparent);outline-offset:-1px}
+  .k-i{background:var(--soft);outline:1px solid var(--hair)}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:13px;margin:10px 0 12px 42px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .legend .note{margin-left:auto}
+  .props{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:6px;font-size:14px}
+  .props b{display:inline-block;width:18px;color:var(--good)}
+  .props li.bad b,.props li.bad em{color:var(--acc)}
+  .props em{font-style:normal;color:var(--mute);margin-left:6px;font-variant-numeric:tabular-nums}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.lv')) {
+    const L = JSON.parse(root.dataset.l!);
+    const N = 32, HOLD = 2;
+    const rows = [1, 2, 3].map((p) => root.querySelector<HTMLElement>(`[data-p="${p}"]`)!);
+    rows.forEach((r) => { for (let i = 0; i < N; i++) r.append(document.createElement('i')); });
+    const live = root.querySelector<HTMLElement>('[data-live]')!, wEl = root.querySelector<HTMLElement>('[data-w]')!, pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    type P = { st: 'i' | 'w' | 'c'; t: number; since: number; n: number };
+    let mode = 'fair', tick = 0, ps: P[] = [], hist: string[][] = [], running = true, timer = 0, seen = false;
+    const reset = () => { tick = 0; hist = [[], [], []]; ps = [0, 1, 2].map((i) => ({ st: 'i', t: i === 2 ? 1 : 0, since: 0, n: 0 })); };
+    const think = (i: number) => (i === 2 ? 1 : Math.random() < 0.5 ? 0 : 1);
+    const step = () => {
+      tick++;
+      ps.forEach((p, i) => {
+        if (p.st === 'c' && --p.t <= 0) { p.st = 'i'; p.t = think(i); }
+        else if (p.st === 'i' && p.t-- <= 0) { p.st = 'w'; p.since = tick; }
+      });
+      if (!ps.some((p) => p.st === 'c')) {
+        const ws = ps.map((p, i) => ({ p, i })).filter((x) => x.p.st === 'w');
+        if (ws.length) {
+          ws.sort((a, b) => (mode === 'fair' ? a.p.since - b.p.since || a.i - b.i : a.i - b.i));
+          const g = ws[0].p; g.st = 'c'; g.t = HOLD; g.n++;
+        }
+      }
+      ps.forEach((p, i) => { hist[i].push(p.st); if (hist[i].length > N) hist[i].shift(); });
+      draw();
+    };
+    const draw = () => {
+      rows.forEach((r, i) => { const cs = r.children; for (let k = 0; k < N; k++) (cs[k] as HTMLElement).className = hist[i][k] ?? ''; root.querySelector(`[data-c="${i + 1}"]`)!.textContent = '×' + ps[i].n; });
+      const w = ps[2].st === 'w' ? tick - ps[2].since : 0, bad = w > 10;
+      live.classList.toggle('bad', bad); live.querySelector('b')!.textContent = bad ? L.no : L.ok;
+      wEl.textContent = w > 3 ? L.waited.replace('{n}', w) : '';
+    };
+    const loop = () => { clearInterval(timer); if (running && seen) timer = window.setInterval(step, matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 350); };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); reset(); draw(); };
+    pause.onclick = () => { running = !running; pause.textContent = running ? L.play : L.resume; loop(); };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; loop(); }).observe(root);
+    reset(); for (let k = 0; k < 20; k++) step();
+  }
+</script>

@@ -1,0 +1,96 @@
+---
+pos: 名词
+area: 平台跳跃
+aliases: [coyote jump, jump grace]
+summary: 角色刚走出平台边缘后，仍然可以起跳的一小段宽限时间，==通常约 100 毫秒==。
+family: 宽容窗口
+symptoms:
+  - 我明明按了跳却掉下去了
+  - 平台边缘的跳跃判定不公平
+  - 跑出平台时操作发硬
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import CoyotePlayground from '../../../components/visuals/CoyotePlayground.astro';
+import CoyoteWindows from '../../../components/visuals/CoyoteWindows.astro';
+import CoyoteOrigin from '../../../components/visuals/CoyoteOrigin.astro';
+
+<Figure n={1} kind="interactive" caption="把窗口拖到 0，同样的按键就会失败。" flush>
+  <CoyotePlayground />
+</Figure>
+
+## 它命名了什么
+
+“我明明按了跳，却掉下去了。”玩家看到了边缘，按人的标准也按得及时，游戏却判定失败，因为角色的脚在两帧之前已经离开地面。没有人能感知 33 毫秒，所以这次失败让人觉得不公平，而不是自己没玩好。
+
+土狼时间把“物理上你在哪”和“玩家以为你在哪”分开，并在几帧之内站在玩家这一边。知道这个词以后，你会到处看见它：很多系统都在悄悄原谅人类不精确的时机。
+
+<Callout title="它的孪生词。">跳跃缓冲（jump buffering）原谅相反的错误：在落地*之前*就按了跳。图 2 把两者画在同一次跳跃上。</Callout>
+
+<Figure n={2} kind="static" caption="同一次跳跃上的两个宽容窗口。">
+  <CoyoteWindows />
+</Figure>
+
+## 名字的来历
+
+动画片里的郊狼常常冲出悬崖，在半空中继续跑，低头一看才掉下去。设计师借用了这个笑点：离开地面后的一瞬间，角色可以“装作还没发现”。<Cite n={4} />
+
+<Figure n={3} kind="animated" caption="没发现，就还能在空中跑。" flush>
+  <CoyoteOrigin />
+</Figure>
+
+## 参数
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 窗口长度 | **80–150 ms** | 常见起点，靠试玩调整。<Cite n={3} /> |
+| 《Celeste》 | **0.1 s** | 公开角色代码里的 `JumpGraceTime`。<Cite n={1} /> |
+| 60fps 下 | **≈ 6 帧** | 按秒计时，不按帧。 |
+| 每次离地 | **1 次** | 用它起跳后即清零。<Cite n={1} /> |
+
+<Callout title="为什么按秒。">6 帧在 60fps 下是 100 毫秒，在 144fps 下只有 42 毫秒。按帧计时的窗口会在高刷屏上悄悄变短。</Callout>
+
+## 容易混淆
+
+<Cards>
+  <Card term="jump buffering" field="跳跃缓冲 · 镜像">原谅按得太*早*（还没落地）；土狼时间原谅按得太*晚*（已经离地）。好的平台跳跃游戏两个都做。</Card>
+  <Card term="ledge grab" field="抓边 · 另一种补救">接住跳得不够远的一跳。它原谅的是距离，不是时机。</Card>
+  <Card term="input latency" field="输入延迟 · 病因而非解药">从按下到响应的延迟。延迟会让人更需要土狼时间，但土狼时间不能代替修延迟。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **起跳后不清零。**玩家会白得一次空中二段跳。
+2. **按帧计时。**窗口长度会随帧率变化。
+3. **窗口太长。**超过大约 200 毫秒，玩家能看出自己在空中跑，跳跃会发飘。
+4. **被击飞也给宽限**，而设计本意是被打下平台就该付出代价。
+
+## 怎么验收
+
+| 操作 | 预期 |
+|---|---|
+| 离开边缘 90 毫秒后按跳 | <span class="ok">✓</span> 起跳 |
+| 离开边缘 160 毫秒后按跳 | <span class="no">✕</span> 掉落 |
+| 在窗口内连按两次 | <span class="ok">✓</span> 只跳一次 |
+| 在 30、60、144fps 下重复 | <span class="ok">✓</span> 结果相同 |
+| 在代码里找窗口长度 | <span class="ok">✓</span> 一个具名常量 |
+
+## 怎么对 AI 说
+
+<Prompt vague="跳跃手感好一点。">
+加入 100 毫秒的 coyote time：玩家走出平台边缘后 100 毫秒内仍可起跳。按秒计时，不要按帧。起跳时清空计时器，防止变成二段跳；被击飞时不给宽限。做成具名常量 `COYOTE_TIME`。在 60fps 和 144fps 下验收：离开边缘 90 毫秒按跳能跳起，160 毫秒按跳会掉落。
+</Prompt>
+
+## 其他领域的亲戚
+
+它们同属**宽容窗口**一族：系统先等一拍，再把人不完美的时机当成定论。
+
+<Cards>
+  <Card term="undo toast" field="撤销提示 · 交互设计">删除后显示 5 秒“已删除 · 撤销”，代替确认弹窗。它原谅的是已经做出的决定。<Fragment slot="breaks">类比失效处：撤销要求操作可逆，跳跃不可逆。</Fragment></Card>
+  <Card term="hysteresis" field="迟滞 · 控制系统">恒温器不会正好在 20.0 度反复开关，阈值附近留一条带子防止抖动。<Fragment slot="breaks">类比失效处：迟滞是双向的，土狼时间只原谅一个方向。</Fragment></Card>
+  <Card term="grace period" field="宽限期 · 计费">扣款失败后，订阅还能继续用几天。<Fragment slot="breaks">类比失效处：按天计算，而且欠款事后要补。</Fragment></Card>
+</Cards>

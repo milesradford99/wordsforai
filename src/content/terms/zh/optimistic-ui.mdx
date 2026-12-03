@@ -1,0 +1,86 @@
+---
+pos: 名词
+area: 响应速度
+aliases: [optimistic update, 乐观 UI]
+summary: 操作后==不等服务器确认，立刻显示结果==；如果失败，就回滚并清楚地告诉用户。
+typical: 成功率接近 99% 以上
+family: 先行动，后确认
+symptoms:
+  - 点赞按钮反应慢
+  - 每次点击都要等服务器
+  - 手机上界面很钝
+  - 删掉的东西又冒出来了
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import OptimisticDemo from '../../../components/visuals/OptimisticDemo.astro';
+
+<Figure n={1} kind="interactive" caption="把失败率调高，看回滚；再切到“等服务器”，感受差别。" flush>
+  <OptimisticDemo />
+</Figure>
+
+## 它命名了什么
+
+你点一下红心，一秒钟什么都没发生，然后它才变红。每一次交互都要去服务器走一趟，于是在手机上整个应用都像在“思考”。
+
+乐观更新赌请求会成功，因为它几乎总是成功。你一操作界面就立刻更新，请求在后台发出；只有在少见的失败时，界面才撤销改动并说明原因。
+
+<Callout title="这个赌必须安全。">乐观更新适合几乎总会成功、撤销成本低的操作：点赞、开关、排序、发聊天消息。不适合支付或任何不可逆的操作。</Callout>
+
+## 名字的来历
+
+它借自数据库里的*乐观并发控制*：先假设不会冲突，最后再检查。前端库里通常叫 *optimistic update*。<Cite n={2} />
+
+## 参数
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 界面更新 | **≤ 100 ms** | 在“感觉即时”的范围内。<Cite n={3} /> |
+| 成功率 | **很高** | 经验法则：失败一常见，回滚就像 bug。 |
+| 回滚 | **必须有** | 恢复改动前的快照。<Cite n={2} /> |
+| 请求结束后 | **重新拉取** | 无论成败都和服务器重新同步。<Cite n={2} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="pessimistic UI" field="悲观更新 · 反面">等确认之后才显示改动。更稳，更慢。</Card>
+  <Card term="loading state" field="加载状态 · 另一种解法">告诉用户“正在处理”。它改善等待；乐观更新直接去掉等待。</Card>
+  <Card term="offline-first" field="离线优先 · 更大的思路">先存本地，之后再同步。乐观更新常常是其中一部分。</Card>
+</Cards>
+
+## 常见的坑
+
+1. **静默回滚**：改动就这么消失了，用户以为自己看错了。
+2. **没有快照**，请求失败后界面停在服务器从未有过的状态。
+3. **请求竞争**：较早的慢响应覆盖了更新的乐观值。要取消或忽略过时的响应。
+4. **在不可逆操作上乐观**，比如支付：过早显示“完成”就是在撒谎。
+
+## 怎么验收
+
+| 这样做 | 预期 |
+|---|---|
+| 在 2 秒延迟的网络上点赞 | <span class="ok">✓</span> 红心立即填满 |
+| 让请求强制失败 | <span class="ok">✓</span> 红心恢复，并有提示说明 |
+| 快速点赞、取消、再点赞 | <span class="ok">✓</span> 最终状态和服务器一致 |
+| 成功后刷新页面 | <span class="ok">✓</span> 状态保留 |
+| 用在结账上 | <span class="no">✕</span> 不适用 |
+
+## 怎么对 AI 说
+
+<Prompt vague="让点赞按钮快一点。">
+把点赞按钮改成乐观更新。点击时先保存当前状态的快照，立即切换红心和计数，然后发请求。如果失败，恢复快照并弹出提示“没赞上，已撤回。”，带“重试”按钮。被更新的点击取代的旧请求，其响应要忽略。请求结束后重新拉取计数。不要把这个模式用在支付或删除操作上。
+</Prompt>
+
+## 其他领域的亲戚
+
+它属于**先行动，后确认**这一族：按最可能的结果先往前走，同时留好退路。
+
+<Cards>
+  <Card term="optimistic concurrency control" field="乐观并发控制 · 数据库">事务不加锁直接执行，提交时再检查冲突。<Fragment slot="breaks">不同之处：冲突时数据库悄悄重试；界面必须告诉用户。</Fragment></Card>
+  <Card term="speculative execution" field="推测执行 · CPU 设计">处理器猜一个分支先跑，猜错就丢弃结果。<Fragment slot="breaks">不同之处：用户永远看不到 CPU 猜错。</Fragment></Card>
+  <Card term="pencilled-in booking" field="先占位 · 日常生活">场地还没确认就先把日期占上。<Fragment slot="breaks">不同之处：大家都知道那是暂定的；乐观更新看起来像已成定局。</Fragment></Card>
+</Cards>
