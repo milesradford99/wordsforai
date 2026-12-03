@@ -28,7 +28,7 @@ const pos = data.pos ?? (lang === 'zh' ? '名词' : 'noun');
       <div class="entry">
         <a class="crumb" href={href(`${lang}/#${d.id}`)}>{d[lang]}{data.area && ` · ${data.area}`}</a>
         <h1>{data.term}</h1>
-        <p class="pron"><i>{pos}</i> · {data.zh}{data.aliases?.length ? <> · {s.also} {data.aliases.map((a, i) => <>{i > 0 && (lang === 'zh' ? '、' : ', ')}<i>{a}</i></>)}</> : null}</p>
+        <p class="pron"><span class="pos">{pos}</span> · {data.zh}{data.aliases?.length ? <> · {s.also} {data.aliases.map((a, i) => <>{i > 0 && (lang === 'zh' ? '、' : ', ')}<span class="alias">{a}</span></>)}</> : null}</p>
         <p class="lede" set:html={highlight(data.summary)} />
         <dl class="meta">
           <div><dt>{s.lever}</dt><dd>{(data.lever ?? []).map((l) => s.levers[l]).join(lang === 'zh' ? '、' : ', ')}</dd></div>

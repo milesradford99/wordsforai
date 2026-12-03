@@ -2,14 +2,14 @@
 
 **English** · [中文](README.zh-CN.md)
 
-A small, visual dictionary of *high-leverage terms*: precise words from game design, animation, interface design, the web, distributed systems and logic that turn a vague wish (“make it feel better”) into something you can build and check (“add 100 ms of coyote time”).
+A small, visual dictionary of **high-leverage terms**: precise words from game design, animation, interface design, the web, distributed systems and logic that turn a vague wish (“make it feel better”) into something you can build and check (“add 100 ms of coyote time”).
 
 It has two purposes:
 
 - **Talk to AI more precisely.** A named concept carries its parameters, its failure modes and its acceptance tests. Each entry ends with a ready-to-copy prompt.
 - **Think with more words.** “The limits of my language mean the limits of my world.” Every entry links the term to its relatives in other fields.
 
-Every term has an interactive, animated or static figure, because most of these ideas are easier to *see* than to read.
+Every term has an interactive, animated or static figure, because most of these ideas are easier to **see** than to read.
 
 ## The first twelve
 

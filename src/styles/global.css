@@ -27,12 +27,18 @@ footer.foot{margin-top:72px;padding:24px 0 48px;border-top:1px solid var(--hair)
 .crumb:hover{text-decoration:none}
 h1{font:700 clamp(40px,6vw,52px)/1.1 var(--font-display);letter-spacing:-.03em;margin:0}
 .pron{margin:8px 0 0;color:var(--mute)}
+.pron .pos{font-size:13px;font-weight:500;color:var(--acc);background:var(--tint);padding:2px 8px;border-radius:999px}
+.pron .alias{color:var(--ink);font-weight:500}
 .lede{font-size:20px;line-height:1.6;margin:20px 0 0;text-wrap:pretty}
 .lede em,.sum em{font-style:normal;font-weight:600;color:var(--acc)}
 .meta{margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px;padding:0}
 .meta>div{display:flex;gap:6px;font-size:14px;background:var(--soft);border:1px solid var(--hair);border-radius:8px;padding:6px 10px}
 .meta dt{color:var(--mute)}.meta dd{margin:0;font-weight:500}
 [hidden]{display:none!important}
+/* House rule: no italics anywhere. Emphasis uses weight, the accent colour,
+   underline or a tinted background instead. See CONTRIBUTING.md. */
+*,*::before,*::after{font-style:normal!important;font-synthesis-style:none}
+.prose em:not(.card *){font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--acc) 55%,transparent);text-decoration-thickness:2px;text-underline-offset:3px}
 .prose h2{font:650 24px/1.3 var(--font-display);letter-spacing:-.02em;margin:56px 0 12px}
 .prose h3{font-size:18px;margin:32px 0 8px}
 .prose p{margin:0 0 16px}
