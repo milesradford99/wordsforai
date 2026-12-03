@@ -1,0 +1,197 @@
+---
+/** Interactive: compare all-hard edges (cutout), all-soft edges (blurry), and controlled hard/soft/lost edges on the same still-life form. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      hard: '全硬边（贴纸感）',
+      soft: '全软边（发糊）',
+      mixed: '硬 + 软 + 失边',
+      labels: '显示边缘标注',
+      tHard: '硬边 · 抓焦点',
+      tSoft: '软边 · 转折过渡',
+      tLost: '失边 · 暗部融进背景',
+      descHard: '所有轮廓一样锋利，物体像剪纸贴在背景上，视觉找不到重点。',
+      descSoft: '到处都虚化，虽然柔和，但画面发软、没有落脚的焦点。',
+      descMixed: '亮面焦点用硬边抓眼睛，弧面转折用软边，暗部融进背景形成失边——立体感和呼吸感立刻出来。',
+      aria: '交互画布：在全硬边、全软边和硬软失边结合三种处理之间切换，观察同一静物的立体感与焦点变化。',
+    }
+  : {
+      hard: 'All hard (cutout)',
+      soft: 'All soft (blurry)',
+      mixed: 'Hard + soft + lost',
+      labels: 'Show edge callouts',
+      tHard: 'Hard edge · focal point',
+      tSoft: 'Soft edge · turning form',
+      tLost: 'Lost edge · merges into shadow',
+      descHard: 'Every contour is equally sharp, so the object looks pasted on and the eye has nowhere to rest.',
+      descSoft: 'Everything is blurred—gentle, but mushy and lacking a clear focal anchor.',
+      descMixed: 'A crisp hard edge anchors the lit focal area, soft edges roll around the curve, and the shadow side melts into the background.',
+      aria: 'Interactive canvas comparing all-hard, all-soft, and varied hard, soft, and lost edges on the same lit form.',
+    };
+---
+<div class="edge" data-l={JSON.stringify(L)}>
+  <div class="stage" style="aspect-ratio:16/8"><canvas aria-label={L.aria}></canvas></div>
+  <div class="panel">
+    <p class="status" data-st></p>
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="hard">{L.hard}</button>
+        <button type="button" data-m="soft">{L.soft}</button>
+        <button type="button" data-m="mixed" aria-pressed="true">{L.mixed}</button>
+      </div>
+      <label class="chk"><input type="checkbox" data-lb checked />{L.labels}</label>
+    </div>
+  </div>
+</div>
+<style>
+  .status{margin:0 0 12px;font-size:13px;color:var(--mute)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.edge')) {
+    const L = JSON.parse(root.dataset.l!);
+    const cv = root.querySelector('canvas')!, cx = cv.getContext('2d')!;
+    const st = root.querySelector('[data-st]')!;
+    const lbIn = root.querySelector<HTMLInputElement>('[data-lb]')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-m]')];
+    let mode = 'mixed';
+
+    const W = 640, H = 320;
+    const fit = () => {
+      const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+      cv.width = r.width * d; cv.height = r.height * d;
+      cx.setTransform((d * r.width) / W, 0, 0, (d * r.width) / W, 0, 0);
+      draw();
+    };
+    new ResizeObserver(fit).observe(cv);
+
+    const draw = () => {
+      st.textContent = mode === 'hard' ? L.descHard : mode === 'soft' ? L.descSoft : L.descMixed;
+      // Dark gallery backdrop
+      const bg = cx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#2a2422');
+      bg.addColorStop(1, '#141212');
+      cx.fillStyle = bg;
+      cx.fillRect(0, 0, W, H);
+
+      // Table surface
+      cx.fillStyle = '#1b1716';
+      cx.fillRect(0, 240, W, H - 240);
+
+      const sx = 300, sy = 166, R = 82;
+
+      if (mode === 'hard') {
+        // Sharp cutout silhouette with flat hard-edged lighting bands
+        cx.fillStyle = '#0c0a0a';
+        cx.beginPath();
+        cx.ellipse(sx + 54, 248, 86, 20, 0, 0, Math.PI * 2);
+        cx.fill();
+
+        cx.save();
+        cx.beginPath();
+        cx.arc(sx, sy, R, 0, Math.PI * 2);
+        cx.clip();
+        cx.fillStyle = '#4b3732';
+        cx.fillRect(sx - R, sy - R, R * 2, R * 2);
+        cx.fillStyle = '#c46c52';
+        cx.beginPath();
+        cx.arc(sx - 28, sy - 22, 84, 0, Math.PI * 2);
+        cx.fill();
+        cx.fillStyle = '#f2c7a5';
+        cx.beginPath();
+        cx.arc(sx - 38, sy - 34, 34, 0, Math.PI * 2);
+        cx.fill();
+        cx.restore();
+
+        // Crisp outline emphasizing cutout feel
+        cx.strokeStyle = 'rgba(255,232,214,0.35)';
+        cx.lineWidth = 1.5;
+        cx.beginPath();
+        cx.arc(sx, sy, R, 0, Math.PI * 2);
+        cx.stroke();
+      } else if (mode === 'soft') {
+        // Everything blurred uniformly
+        cx.save();
+        cx.filter = 'blur(11px)';
+        cx.fillStyle = 'rgba(8,6,6,0.75)';
+        cx.beginPath();
+        cx.ellipse(sx + 54, 248, 86, 20, 0, 0, Math.PI * 2);
+        cx.fill();
+        const g = cx.createRadialGradient(sx - 34, sy - 32, 10, sx, sy, R * 1.15);
+        g.addColorStop(0, '#f0c8a8');
+        g.addColorStop(0.45, '#b8624b');
+        g.addColorStop(1, '#2a1c1a');
+        cx.fillStyle = g;
+        cx.beginPath();
+        cx.arc(sx, sy, R, 0, Math.PI * 2);
+        cx.fill();
+        cx.restore();
+      } else {
+        // Controlled: soft shadow, lost edge on dark right side merging into #141212, crisp lit focal edge on upper-left
+        cx.save();
+        cx.filter = 'blur(9px)';
+        cx.fillStyle = 'rgba(10,8,8,0.85)';
+        cx.beginPath();
+        cx.ellipse(sx + 56, 248, 92, 22, 0, 0, Math.PI * 2);
+        cx.fill();
+        cx.restore();
+
+        // Soft ambient under-layer so lower/back edges feel gentle
+        cx.save();
+        cx.filter = 'blur(4px)';
+        const softG = cx.createRadialGradient(sx - 32, sy - 32, 8, sx + 8, sy + 8, R * 1.12);
+        softG.addColorStop(0, '#f5d2b3');
+        softG.addColorStop(0.42, '#c5674e');
+        softG.addColorStop(0.76, '#2a1d1b');
+        softG.addColorStop(1, '#181414'); // matches background -> lost edge!
+        cx.fillStyle = softG;
+        cx.beginPath();
+        cx.arc(sx, sy, R, 0, Math.PI * 2);
+        cx.fill();
+        cx.restore();
+
+        // Crisp clipped focal arc on lit upper-left edge
+        cx.save();
+        cx.beginPath();
+        cx.arc(sx, sy, R, Math.PI * 0.85, Math.PI * 1.65);
+        cx.lineTo(sx, sy);
+        cx.closePath();
+        cx.clip();
+        const crispG = cx.createRadialGradient(sx - 34, sy - 34, 6, sx - 10, sy - 10, R * 1.1);
+        crispG.addColorStop(0, '#fae0c8');
+        crispG.addColorStop(0.55, '#c86a50');
+        crispG.addColorStop(1, '#4c2b25');
+        cx.fillStyle = crispG;
+        cx.beginPath();
+        cx.arc(sx, sy, R, 0, Math.PI * 2);
+        cx.fill();
+        cx.restore();
+      }
+
+      // Optional callout annotations in mixed mode
+      if (mode === 'mixed' && lbIn.checked) {
+        const tag = (x1: number, y1: number, x2: number, y2: number, text: string, align: CanvasTextAlign) => {
+          cx.strokeStyle = 'rgba(246, 222, 200, 0.72)';
+          cx.lineWidth = 1.25;
+          cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+          cx.fillStyle = '#f6dec8';
+          cx.beginPath(); cx.arc(x1, y1, 3.5, 0, Math.PI * 2); cx.fill();
+          cx.font = '600 13px Geist, "Noto Sans SC", sans-serif';
+          cx.textAlign = align;
+          cx.fillText(text, align === 'right' ? x2 - 8 : x2 + 8, y2 + 4);
+        };
+        tag(sx - 60, sy - 56, 170, 74, L.tHard, 'right');
+        tag(sx - 6, sy + 20, 444, 96, L.tSoft, 'left');
+        tag(sx + 74, sy + 30, 444, 212, L.tLost, 'left');
+        cx.textAlign = 'left';
+      }
+    };
+
+    btns.forEach((b) => b.addEventListener('click', () => {
+      mode = b.dataset.m!;
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    }));
+    lbIn.addEventListener('change', draw);
+    draw();
+  }
+</script>

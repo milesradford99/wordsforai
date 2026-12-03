@@ -1,0 +1,158 @@
+---
+/** Interactive: collapse a landscape into 2-value or 3-value Notan shapes, and compare a strong dark/light design against a scattered one. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      full: '完整画面',
+      two: '2 阶浓淡（纯黑白）',
+      three: '3 阶浓淡',
+      strong: '大块面构图',
+      scattered: '碎散构图',
+      descStrong: '压成纯黑白后，大黑块与大白块连成整体，主次和视觉路径依然一目了然。',
+      descScattered: '黑白零碎均匀地撒满画面，压成 2 阶浓淡立刻变成“椒盐噪点”，没有大结构。',
+      aria: '交互画布：将画面压缩为 2 阶或 3 阶黑白浓淡，对比大块面构图与碎散构图的结构差异。',
+    }
+  : {
+      full: 'Full image',
+      two: '2-value Notan',
+      three: '3-value Notan',
+      strong: 'Grouped masses',
+      scattered: 'Scattered values',
+      descStrong: 'Reduced to pure black and white, linked dark and light masses still carry a clear focal path.',
+      descScattered: 'Dark and light spots are sprinkled evenly everywhere; in 2-value Notan the composition breaks into salt-and-pepper noise.',
+      aria: 'Interactive canvas comparing a grouped Notan composition against a scattered one across full colour, 2-value, and 3-value views.',
+    };
+---
+<div class="notan" data-l={JSON.stringify(L)}>
+  <div class="stage" style="aspect-ratio:16/8"><canvas aria-label={L.aria}></canvas></div>
+  <div class="panel">
+    <p class="status" data-st></p>
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-v="full">{L.full}</button>
+        <button type="button" data-v="two" aria-pressed="true">{L.two}</button>
+        <button type="button" data-v="three">{L.three}</button>
+      </div>
+      <div class="seg" role="group">
+        <button type="button" data-c="strong" aria-pressed="true">{L.strong}</button>
+        <button type="button" data-c="scattered">{L.scattered}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  .status{margin:0 0 12px;font-size:13px;color:var(--mute)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.notan')) {
+    const L = JSON.parse(root.dataset.l!);
+    const cv = root.querySelector('canvas')!, cx = cv.getContext('2d')!;
+    const st = root.querySelector('[data-st]')!;
+    const vBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-v]')];
+    const cBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-c]')];
+    let view = 'two', comp = 'strong';
+
+    const W = 640, H = 320;
+    const fit = () => {
+      const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+      cv.width = r.width * d; cv.height = r.height * d;
+      cx.setTransform((d * r.width) / W, 0, 0, (d * r.width) / W, 0, 0);
+      draw();
+    };
+    new ResizeObserver(fit).observe(cv);
+
+    // Colour picker mapped by view mode: light / mid / dark
+    const col = (tone: 'light' | 'mid' | 'dark', fullHex: string) => {
+      if (view === 'full') return fullHex;
+      if (view === 'two') return tone === 'light' ? '#f5f2eb' : '#151515';
+      return tone === 'light' ? '#f5f2eb' : tone === 'mid' ? '#8c8a85' : '#151515';
+    };
+
+    const draw = () => {
+      st.textContent = comp === 'strong' ? L.descStrong : L.descScattered;
+      if (comp === 'strong') {
+        // Grouped: bright sky + curved river path carving through linked dark hills & pine mass
+        cx.fillStyle = col('light', '#e7e2d3');
+        cx.fillRect(0, 0, W, H);
+
+        // Soft distant mountain (midtone)
+        cx.fillStyle = col('mid', '#7a8a94');
+        cx.beginPath();
+        cx.moveTo(0, 178);
+        cx.quadraticCurveTo(160, 108, 340, 166);
+        cx.quadraticCurveTo(470, 126, W, 160);
+        cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath();
+        cx.fill();
+
+        // Linked dark landmass framing left & bottom
+        cx.fillStyle = col('dark', '#25312c');
+        cx.beginPath();
+        cx.moveTo(0, 134);
+        cx.quadraticCurveTo(120, 146, 224, 210);
+        cx.quadraticCurveTo(380, 194, W, 226);
+        cx.lineTo(W, H); cx.lineTo(0, H); cx.closePath();
+        cx.fill();
+
+        // Bright winding river leading the eye from bottom-right to focal gap
+        cx.fillStyle = col('light', '#efe9da');
+        cx.beginPath();
+        cx.moveTo(286, 206);
+        cx.quadraticCurveTo(352, 234, 412, 250);
+        cx.quadraticCurveTo(506, 276, 566, H);
+        cx.lineTo(408, H);
+        cx.quadraticCurveTo(372, 274, 304, 248);
+        cx.quadraticCurveTo(256, 230, 266, 206);
+        cx.closePath();
+        cx.fill();
+
+        // Strong silhouette tree cluster on left anchoring the dark shape
+        cx.fillStyle = col('dark', '#1b2420');
+        cx.beginPath();
+        cx.arc(106, 136, 56, 0, Math.PI * 2);
+        cx.arc(154, 152, 42, 0, Math.PI * 2);
+        cx.arc(62, 162, 46, 0, Math.PI * 2);
+        cx.fill();
+
+        // Small bright moon/lantern accent in dark sky area? Keep single crisp focal boat on river
+        cx.fillStyle = col('dark', '#1a1e1c');
+        cx.beginPath();
+        cx.moveTo(318, 228); cx.lineTo(352, 228); cx.lineTo(344, 236); cx.lineTo(324, 236); cx.closePath();
+        cx.fill();
+      } else {
+        // Scattered: alternating small light/dark patches evenly across the whole canvas
+        cx.fillStyle = col('mid', '#9fa69e');
+        cx.fillRect(0, 0, W, H);
+
+        // Evenly spaced clouds, hills, bushes, rocks breaking up any unifying mass
+        const blobs = [
+          [70, 56, 36, 'light', '#ece7da'], [190, 48, 32, 'dark', '#2f3a35'], [310, 62, 34, 'light', '#ece7da'],
+          [430, 50, 30, 'dark', '#2f3a35'], [550, 58, 36, 'light', '#ece7da'],
+          [110, 142, 34, 'dark', '#2f3a35'], [235, 136, 36, 'light', '#e6e0cf'], [355, 146, 32, 'dark', '#2f3a35'],
+          [480, 138, 34, 'light', '#e6e0cf'], [585, 152, 28, 'dark', '#2f3a35'],
+          [68, 236, 38, 'light', '#e6e0cf'], [185, 246, 34, 'dark', '#25312c'], [310, 232, 38, 'light', '#e6e0cf'],
+          [435, 244, 34, 'dark', '#25312c'], [550, 238, 36, 'light', '#e6e0cf'],
+          [130, 294, 28, 'light', '#ece7da'], [255, 292, 30, 'dark', '#25312c'], [380, 296, 28, 'light', '#ece7da'],
+          [500, 292, 30, 'dark', '#25312c'],
+        ] as const;
+        for (const [x, y, r, tone, hex] of blobs) {
+          cx.fillStyle = col(tone, hex);
+          cx.beginPath();
+          cx.ellipse(x, y, r * 1.25, r * 0.72, 0, 0, Math.PI * 2);
+          cx.fill();
+        }
+      }
+    };
+
+    vBtns.forEach((b) => b.addEventListener('click', () => {
+      view = b.dataset.v!;
+      vBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    }));
+    cBtns.forEach((b) => b.addEventListener('click', () => {
+      comp = b.dataset.c!;
+      cBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    }));
+    draw();
+  }
+</script>

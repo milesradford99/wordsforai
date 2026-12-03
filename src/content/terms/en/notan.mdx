@@ -1,0 +1,83 @@
+---
+term: notan
+zh: 浓淡构图
+domain: art
+area: Composition
+aliases: [dark-light design, two-value study]
+summary: Reducing an image to ==linked masses of pure black and pure white (or 2–3 flat tones)== to test whether the underlying composition actually holds together.
+lever: [pattern]
+typical: 2 or 3 flat values
+family: structural composition
+visuals: [interactive]
+symptoms:
+  - the image is full of detail but feels cluttered from afar
+  - the composition falls apart as a thumbnail
+  - darks and lights are scattered evenly like confetti
+related: [value-over-hue, chiaroscuro, edge-control]
+sources:
+  - title: Wikipedia, Notan
+    url: https://en.wikipedia.org/wiki/Notan
+    note: Japanese concept of light-dark balance (濃淡); introduced to Western art education by Arthur Wesley Dow
+  - title: Arthur Wesley Dow, “Composition” (1899)
+    url: https://archive.org/details/compositionserie00dowarich
+    note: Notan as one of the three core elements of visual composition alongside line and colour
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import NotanDemo from '../../../components/visuals/NotanDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Collapse the scene to 2-value Notan, then compare grouped masses against scattered patches." flush>
+  <NotanDemo />
+</Figure>
+
+## What it is
+
+You spend hours rendering textures, leaves, and highlights—then step back three paces and the whole picture looks busy and aimless. No amount of detail can save a scattered underlying design.
+
+**Notan** (Japanese 濃淡, literally *dark-light*) strips away colour, texture, and subtle shading so only two or three flat tones remain.<Cite n={1} /> Introduced widely to Western art schools by Arthur Wesley Dow in *Composition* (1899), a Notan study forces you to group darks into connected shapes and lights into connected shapes.<Cite n={2} /> If the 2-value pattern looks balanced and leads the eye on its own, the finished painting almost always works.
+
+<Callout title="Avoid a 50/50 split">An equal checkerboard of light and dark creates visual static. Let either light or dark clearly dominate (often around 70/30 or 80/20) and link smaller shapes into larger masses.</Callout>
+
+## What to design for
+
+- **Linked dark masses**: merge neighbouring shadows into one sweeping shape instead of outlining every dark object separately.
+- **Unequal proportion**: decide upfront whether the piece is predominantly light with dark accents or predominantly dark with light openings.
+- **Thumbnail readability**: a good Notan still reads cleanly at postage-stamp size.
+
+## Easily confused
+
+<Cards>
+  <Card term="chiaroscuro" field="lighting">Describes *how light models three-dimensional form* in space. Notan treats the canvas as a flat 2D pattern of dark and light shapes.</Card>
+  <Card term="silhouette" field="character design">Checks the clarity of a single subject’s outline; Notan checks the dark-light balance of the entire frame.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Salt-and-pepper distribution** — sprinkling small dark and light spots evenly across the whole canvas so there is no dominant resting area.
+2. **Treating every object as an isolated island** — refusing to let shadows connect across separate objects breaks the big shape rhythm.
+3. **Jumping straight into rendering** — polishing textures before verifying the 2-value layout.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Threshold the image into 2 flat tones (pure black and white) | <span class="ok">✓</span> large connected shapes still form a clear, readable design |
+| Check the dark-to-light balance | <span class="ok">✓</span> one tone clearly dominates instead of a 50/50 checkerboard |
+| Shrink the 2-value view to thumbnail size | <span class="ok">✓</span> focal area remains obvious immediately |
+
+## Say it to an AI
+
+<Prompt vague="Make the composition cleaner and less busy.">
+Organise this landscape around a strong 2-value Notan structure: group the foreground hills, trees, and shadows into one linked dark mass covering roughly two-thirds of the lower-left frame, carved by a bright winding river and open pale sky that pull the eye toward the focal boat. Avoid scattering small dark and light patches evenly across the canvas—keep the big dark and light shapes clean enough to read as a pure black-and-white woodblock print.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="ukiyo-e woodblock prints" field="printmaking">Traditional Japanese prints rely on bold flat masses of ink and paper rather than rendered shading, which is where Notan thinking grew.</Card>
+</Cards>

@@ -1,0 +1,61 @@
+---
+pos: 名词
+area: 造型与焦点
+aliases: [edge control, 虚实对比, 硬边软边失边]
+summary: 有意识地控制画面里哪些轮廓==锐利（硬边）、过渡柔和（软边）或融进暗部（失边）==，把视线自然引向焦点。
+family: 引导注意力
+symptoms:
+  - 画出来的物体像剪纸贴在背景上
+  - 整张图都软绵绵发糊，没有落脚点
+  - 数码绘画显得死板、没有油画呼吸感
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import EdgeControlDemo from '../../../components/visuals/EdgeControlDemo.astro';
+
+<Figure n={1} kind="interactive" caption="在全硬边、全软边和硬软失边结合之间切换，感受立体感与焦点的差别。" flush>
+  <EdgeControlDemo />
+</Figure>
+
+## 这是什么
+
+两个初学者画同一颗水果。一个把每条外轮廓都抠得像刀切一样齐，结果物体像贴纸一样浮在背景上；另一个全程拿软笔刷抹来抹去，画面虽然柔和，却发糊发软、找不到焦点。
+
+委拉斯开兹、萨金特这类油画大师对**边缘（edges）**的掌控和色彩一样讲究。<Cite n={1} /><Cite n={2} /> 画面里的轮廓绝不是千篇一律的，而是三种边缘的配合：
+
+- **硬边（hard edge）**：明暗交界利落、轮廓清晰，放在你最想抓人眼球的地方（比如眼睛、受光高光、投影根部）。
+- **软边（soft edge）**：沿着球体或衣褶缓缓转过去的过渡边，以及远离视觉中心的次要区域。
+- **失边（lost edge）**：物体暗部和深色背景明度接近时，干脆让轮廓消失融在一起，留给大脑自己脑补。
+
+<Callout title="锐利本身就是聚光灯">人眼天生会被清晰、高反差的硬边吸过去。把最硬的边留给核心焦点，其余地方放软或融进暗部，画面立刻就有了主次。</Callout>
+
+## 常见踩坑
+
+1. **绕着主体画一圈均匀的硬轮廓**——最容易产生“抠图贴纸感”，体积和空间感全被锁死。
+2. **到处用喷枪式软笔刷**——全图没有几处果断的硬边撑骨架，看着像没对上焦的雾气。
+3. **舍不得让暗部轮廓消失**——在暗侧硬描一条亮边或死黑线来“强调形状”，反而立刻露假。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 顺着主体外轮廓绕一整圈检查 | <span class="ok">✓</span> 轮廓在硬边、软边、失边之间有节奏地交替，不是一条死线 |
+| 找出整张画面里最锋利的几处边缘 | <span class="ok">✓</span> 集中在核心视觉焦点附近 |
+| 看暗侧轮廓与深色背景的交界 | <span class="ok">✓</span> 局部自然融进阴影里形成失边 |
+
+## 怎么对 AI 说
+
+<Prompt vague="让这幅画少一点数码贴图感，更有油画质感。">
+给这幅肖像加入明确的边缘控制（edge control / 虚实对比）：只在受光的核心焦点处（眼睛、鼻梁、受光衣领边缘）保留利落的硬边；脸颊转折和衣褶过渡用柔和的软边；背光一侧的肩膀和发丝边缘让它自然融进深色背景形成失边（lost edge）。不要绕着人物一圈都画清晰轮廓，也不要全图喷枪式糊掉。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="sfumato" field="渐隐法 · 文艺复兴油画">达·芬奇标志性的“如烟雾般过渡”技法，刻意消掉眼角和嘴角的硬轮廓线，让表情显得微妙耐看。</Card>
+  <Card term="浅景深" field="摄影">大光圈镜头天然替你做了边缘控制：焦平面上锐利清晰，前后景轮廓自动柔和化开。</Card>
+</Cards>
