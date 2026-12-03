@@ -47,7 +47,8 @@ npm run build    # static site in dist/
 src/content/terms/en/<slug>.mdx   full entry, English (the source of truth)
 src/content/terms/zh/<slug>.mdx   Chinese: translated fields and body
 src/components/visuals/           one or more figures per term
-src/data/domains.ts               the taxonomy (domains and their order)
+src/data/taxonomy.ts              the taxonomy: field → discipline → topic
+src/data/industries.ts            industry tags (who uses a term)
 src/styles/themes/default.css     the theme: every colour, font and radius
 src/i18n/ui.ts                    interface strings in both languages
 ```

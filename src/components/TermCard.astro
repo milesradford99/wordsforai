@@ -1,0 +1,15 @@
+---
+/** A term as a card in any list. Carries a search string for the home page filter. */
+import { t, href, highlight } from '../i18n/ui';
+import type { Placed } from '../lib';
+interface Props { x: Placed; search?: string; showPlace?: boolean }
+const { x, search, showPlace = false } = Astro.props;
+const lang = x.lang;
+const s = t(lang);
+---
+<a class="tcard" href={href(`${lang}/terms/${x.slug}/`)} data-search={search} style={showPlace ? `--acc:var(--field-${x.where.field.id});--tint:var(--field-${x.where.field.id}-tint)` : undefined}>
+  {showPlace && <span class="where">{x.where.discipline[lang]}</span>}
+  <div class="h"><b>{x.data.term}</b><span>{x.data.zh}</span></div>
+  <p class="sum" set:html={highlight(x.data.summary)} />
+  <div class="tags">{(x.data.lever ?? []).map((l) => <span>{s.levers[l]}</span>)}{(x.data.visuals ?? []).includes('interactive') && <span>{s.visuals.interactive}</span>}</div>
+</a>

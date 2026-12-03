@@ -24,8 +24,8 @@ The whole look of the site lives in one file of CSS custom properties: `src/styl
 | `--good`, `--on-acc` | success state; text on an accent background |
 | `--sky`, `--sand`, `--sand-deep`, `--critter` | scenery in the drawings |
 | `--radius-s`, `--radius-m`, `--radius-l`, `--shadow` | shapes |
-| `--domain-<id>`, `--domain-<id>-tint` | the accent and its pale background for each domain |
-| `--acc`, `--tint` | set per page from the term’s domain; components use these |
+| `--field-<id>`, `--field-<id>-tint` | the accent and its pale background for each field (top level of the taxonomy) |
+| `--acc`, `--tint` | set per page from the term’s field; components use these |
 
 Colours use `light-dark(light, dark)`, so each token carries both modes. Canvas-based figures can’t read `light-dark()` directly; they read the computed colour of hidden `.probe` elements, so they follow the theme automatically.
 
@@ -33,6 +33,6 @@ Colours use `light-dark(light, dark)`, so each token carries both modes. Canvas-
 
 `global.css` forces every element upright (`font-style: normal`) and draws `<em>` as semibold with an accent underline. A theme may restyle emphasis with weight, colour, underline or background, but must not bring italics back; `scripts/check-no-italics.mjs` runs before every build.
 
-## Adding a domain
+## Adding a field
 
-Add it to `src/data/domains.ts`, then add `--domain-<id>` and `--domain-<id>-tint` to every theme file.
+Fields are fixed, so this is rare. Add it to `src/data/taxonomy.ts`, then add `--field-<id>` and `--field-<id>-tint` to every theme file. Disciplines and topics need no colour.

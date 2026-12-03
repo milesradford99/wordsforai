@@ -17,6 +17,7 @@ const ui = {
     fig: 'Fig.', prompt: 'Prompt', copy: 'Copy prompt', copied: 'Copied',
     related: 'Related terms', footer: 'Numbers are starting points, not standards. Content CC BY 4.0, code MIT.',
     terms: 'terms', allTerms: 'All terms', switchTo: '中文', home: 'Home',
+    usedIn: 'Used in', byField: 'Browse by field', byIndustry: 'Browse by industry', industries: 'Industries', comingSoon: 'Not yet covered', termCount: (n: number) => `${n} term${n === 1 ? '' : 's'}`, industryIntro: 'Terms that people in this industry run into. Each term still lives in the discipline it comes from.',
   },
   zh: {
     siteName: 'Words for AI',
@@ -33,6 +34,7 @@ const ui = {
     fig: '图', prompt: '提示词', copy: '复制提示词', copied: '已复制',
     related: '相关词条', footer: '数值是起点，不是标准。内容采用 CC BY 4.0，代码采用 MIT。',
     terms: '个词', allTerms: '全部词条', switchTo: 'English', home: '首页',
+    usedIn: '常见行业', byField: '按门类浏览', byIndustry: '按行业浏览', industries: '行业', comingSoon: '尚未收录', termCount: (n: number) => `${n} 个词`, industryIntro: '这个行业的人常会碰到的词。每个词仍然归在它出身的学科下。',
   },
 } as const;
 
