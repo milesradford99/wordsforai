@@ -87,7 +87,7 @@ Using a single constant for every move flattens combat. Scaling the freeze with 
 ## Say it to an AI
 
 <Prompt vague="Make the hits feel more powerful.">
-Add hitstop to melee hits: when an attack connects, freeze both the attacker’s and target’s animations and movement for `floor(damage * 0.65 + 6)` frames at 60 fps, capped at 20 frames (and scaled down on rapid multi-hit combos). Shake only the target by a few pixels with quick decay during the freeze. Keep UI, audio, and the input buffer running normally so presses during hitstop aren’t dropped.
+Add hitstop to melee hits: when an attack connects, freeze both the attacker’s and target’s animations and movement for `floor(damage * 0.65 + 6)` frames at 60 fps, capped at 30 frames (and scaled down on rapid multi-hit combos). Shake only the target by a few pixels with quick decay during the freeze. Keep UI, audio, and the input buffer running normally so presses during hitstop aren’t dropped.
 </Prompt>
 
 ## In other fields

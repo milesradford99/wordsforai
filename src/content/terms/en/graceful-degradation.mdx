@@ -2,10 +2,10 @@
 term: graceful degradation
 zh: 优雅降级
 discipline: web
-topic: resilience
 aliases: [fault tolerance (UI), fail soft]
-summary: When a part of the system fails, the rest keeps working with reduced features, so ==the core task can still be done==.
+summary: Name the one task a page must never lose, then make sure ==that task still completes when any single non-core dependency fails==, whether a script, an API, a font or a widget.
 lever: [principle]
+typical: core task survives any one non-core failure
 family: failing safe
 visuals: [interactive]
 symptoms:
@@ -44,6 +44,8 @@ The recommendations API times out and the entire product page turns into “Some
 
 Originally an engineering phrase for systems that keep running at reduced capacity after losing a part, **graceful degradation** on the web means deciding upfront what the *core task* is and giving every secondary feature a safe fallback.<Cite n={1} /><Cite n={2} /> Missing images fall back to `alt` text, slow web fonts fall back to system fonts, broken widgets step out of the way, and the Buy button keeps working.
 
+AI-generated front ends rarely do this unasked. They fetch everything in one `Promise.all`, put a single error boundary at the root, and render nothing until every request has returned, so the slowest or flakiest dependency decides whether the whole page works.
+
 <Callout title="Write down the core task first">If you don’t explicitly state what must survive (“on this page, the user must be able to add to cart”), every component gets treated as equally critical and one failure takes down everything.</Callout>
 
 ## What to design for
@@ -62,18 +64,20 @@ Originally an engineering phrase for systems that keep running at reduced capaci
 
 ## Common mistakes
 
-1. **One top-level error boundary for the whole page** — a crash in a sidebar widget wipes out the main content.
-2. **Client-only rendering with no fallback** — a script error leaves users staring at a blank screen.
-3. **Never testing degraded modes** — everything returns 200 in development, so nobody discovers the timeout path is broken until production.
+1. **`Promise.all` over core and non-core data** — one rejected request discards all the results, including the ones the core task needed.
+2. **One top-level error boundary for the whole page** — a crash in a sidebar widget wipes out the main content.
+3. **Client-only rendering with no fallback** — a script error leaves users staring at a blank screen.
+4. **Never testing degraded modes** — everything returns 200 in development, so nobody discovers the timeout path is broken until production.
 
 ## How to check it
 
 | Scenario | Expected behaviour |
 |---|---|
+| List every external request the page makes; block them one at a time | <span class="ok">✓</span> with each one blocked, the core task still completes |
 | Disable JavaScript and attempt the core task | <span class="ok">✓</span> plainer UI, but the core submission still succeeds |
 | Block the recommendations API in DevTools | <span class="ok">✓</span> only that section degrades or hides; main page works |
 | Block images and web fonts | <span class="ok">✓</span> fallback fonts show immediately; image slots keep dimensions and `alt` text |
-| Throw an error inside one non-core widget | <span class="no">✕</span> must not trigger a full-page error screen |
+| Throw an error inside one non-core widget | <span class="ok">✓</span> only that widget shows a fallback; no full-page error screen |
 
 ## Say it to an AI
 

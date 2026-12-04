@@ -1,0 +1,79 @@
+---
+pos: 名词
+aliases: [read-your-writes, 读你所写, 写后读一致性, 保存后读到旧值]
+summary: 一次写入成功之后，==同一个用户之后的读取必须看得到它==，不管是哪个缓存、从库或页面在提供数据。
+typical: 返回 200 后的下一次读就是新值
+family: 一致性模型
+symptoms:
+  - 保存成功了，页面上还是旧的
+  - 新加的条目要刷新才出现
+  - 我改的内容消失了，过几秒又回来
+  - 加完东西列表没更新
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ReadYourWritesDemo from '../../../components/visuals/ReadYourWritesDemo.astro';
+import LinearizabilityDemo from '../../../components/visuals/LinearizabilityDemo.astro';
+
+<Figure n={1} kind="interactive" caption="在三种模式下各保存一次新名字，只有“读己之写”每次都显示你刚存的值。" flush>
+  <ReadYourWritesDemo />
+</Figure>
+
+## 这是什么
+
+你把项目改了个名，提示“已保存”，侧边栏却还是旧名字，刷新之后才变。数据没丢，写入是成功的，只是下一次读取被一个还不知道这件事的地方接住了：没人去失效的前端缓存、CDN、搜索索引，或者落后主库一秒的从库。
+
+**读己之写（read-your-writes）**就是排除这种情况的承诺：你写进去的值，你之后的每一次读都要看到它，或者比它更新的值。<Cite n={2} /> 它是 Terry 等人 1994 年为复制数据提出的四个“面向客户端”的保证之一。<Cite n={1} /> 它不管别的用户，他们可能还会短暂看到旧值，也正因为这样，它便宜到可以要求处处做到。
+
+AI 搭的应用经常违反它，因为写数据的代码和读数据的代码往往是分开生成的：修改接口返回 200，列表查询却没失效；或者读请求打到了从库；或者服务端用的是写入时没碰过的缓存。
+
+## 落地要点
+
+- **写在哪里，就在同一处把所有读这份数据的地方失效或更新**。用 TanStack Query 就是在 mutation 的 `onSuccess` 里让相关查询失效。<Cite n={3} />
+- **写接口直接返回新状态**，界面用它渲染，不要再去一个可能落后的地方重读。
+- **写完之后的一小段时间，把这个用户的读固定到主库**，或固定到已经追上这次写入的从库。
+- **每一层都要算上**：前端缓存、服务端缓存、CDN、搜索索引、从库，有一层是旧的就不合格。
+
+<Callout title="和乐观更新不是一回事">乐观更新是在服务器确认之前先显示结果；读己之写管的是确认之后，下一次读必须一致。乐观更新之后被一次重新拉取用旧数据覆盖掉，两条都没做到。</Callout>
+
+## 更强的一档：线性一致性
+
+读己之写只管你自己的改动。**线性一致性（linearizability）**把承诺扩展到所有人：每个操作都像是在它开始和返回之间的某个瞬间生效，所以任何写入一旦确认，之后开始的任何人的读都能看到。<Cite n={4} /><Cite n={5} /> 锁服务、账本、用户名查重需要的是这一档。它在网络分区时要牺牲可用性，所以只在两个人基于旧数据行动会造成真实损失的地方才要求它。<Cite n={5} />
+
+<Figure n={2} kind="interactive" caption="每根横条是一次操作从发出到返回的时间段。点击任意读操作改它的返回值，看线性一致性检查的结果。" flush>
+  <LinearizabilityDemo />
+</Figure>
+
+## 容易混淆
+
+<Cards>
+  <Card term="eventual consistency" field="最终一致性 · 更弱">写入停下来之后各副本终会一致，但对任何一次读都不做保证，包括你自己的读。</Card>
+  <Card term="monotonic reads" field="单调读 · 兄弟保证">一旦看到过某个值，就不会再看到更旧的。没有它，新名字出现之后旧名字还可能闪回来。</Card>
+  <Card term="linearizability" field="线性一致性 · 更强">不只是写的人，所有客户端从确认那一刻起都能看到这次写入。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **改了数据却没失效缓存**——接口成功了，但列表、页头、详情页各自还拿着旧副本。
+2. **写主库、读从库**——紧跟在写之后的那次读，落到了落后几百毫秒的从库上。
+3. **表单提交后跳转到一个被缓存的页面**——服务端或 CDN 缓存给的是修改前的版本。
+4. **只在零延迟环境里测**——本机上从库和缓存永远是新的，问题只在线上出现。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 改一条记录，不刷新，逐个查看它出现的地方（列表、详情、页头、搜索） | <span class="ok">✓</span> 全部是新值 |
+| 在测试环境加 1 秒从库延迟或很长的缓存时间，保存后立刻读 | <span class="ok">✓</span> 写的人仍然看到新值 |
+| 检查每个修改接口的处理代码 | <span class="ok">✓</span> 读同一份数据的查询都被失效或更新 |
+| 保存后 1 秒内强制刷新 | <span class="ok">✓</span> 是新值，绝不是旧值 |
+
+## 怎么对 AI 说
+
+<Prompt vague="保存之后有时候还显示旧数据。">
+给项目设置保证读己之写：保存返回 200 之后，同一个用户看到的这个项目的所有地方（侧边栏、页头、列表、详情页）都要不刷新就显示新值。PUT 接口返回更新后的项目并直接写进缓存，同时在 mutation 的 onSuccess 里让 `['projects']` 和 `['project', id]` 失效。写入后的 5 秒内，这个用户的读请求走主库，不走从库。加一个端到端测试：模拟 1 秒从库延迟，改项目名后断言侧边栏在 500 毫秒内显示新名字。
+</Prompt>

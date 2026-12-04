@@ -1,0 +1,99 @@
+---
+term: read-your-writes
+zh: 读己之写
+discipline: distributed-systems
+aliases: [read your writes, read-after-write consistency, stale read after save]
+summary: After a write succeeds, ==the same user’s later reads must show it==, no matter which cache, replica or page serves them.
+lever: [property]
+typical: next read after a 200 OK shows the new value
+family: consistency models
+visuals: [interactive]
+symptoms:
+  - I saved it, got a success message, and the page still shows the old value
+  - the new item only appears after I refresh
+  - my edit disappears and comes back a few seconds later
+  - the list doesn’t update after I add something
+related: [optimistic-ui, liveness]
+sources:
+  - title: Terry et al., “Session Guarantees for Weakly Consistent Replicated Data” (1994), via Wikipedia, Consistency model
+    url: https://en.wikipedia.org/wiki/Consistency_model
+    note: the 1994 paper that proposed read-your-writes and three other client-centric guarantees
+  - title: Jepsen, Read Your Writes
+    url: https://jepsen.io/consistency/models/read-your-writes
+    note: a later read by the same process must observe the write; sticky available
+  - title: TanStack Query, Invalidations from Mutations
+    url: https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations
+    note: after a mutation succeeds, related queries need invalidating and refetching
+  - title: Herlihy & Wing, “Linearizability, a Correctness Condition for Concurrent Objects” (TOPLAS 1990)
+    url: https://www.cs.columbia.edu/~wing/publications/HerlihyWing90.pdf
+  - title: Jepsen, Linearizability
+    url: https://jepsen.io/consistency/models/linearizable
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ReadYourWritesDemo from '../../../components/visuals/ReadYourWritesDemo.astro';
+import LinearizabilityDemo from '../../../components/visuals/LinearizabilityDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Save a new name in each mode. Only read-your-writes always shows what you just saved." flush>
+  <ReadYourWritesDemo />
+</Figure>
+
+## What it is
+
+You rename a project, the toast says “Saved”, and the sidebar still shows the old name until you reload. Nothing was lost. The write went through; your next read was served by something that had not heard about it yet: a client cache nobody invalidated, a CDN, a search index, or a database replica a second behind the leader.
+
+**Read-your-writes** is the promise that rules this out for the person who made the change: if you write a value, every read you make afterwards sees that write or something newer.<Cite n={2} /> It was one of four client-centric guarantees proposed by Terry and colleagues in 1994 for replicated data.<Cite n={1} /> It says nothing about other users; they may still see the old value for a moment. That is exactly why it is cheap enough to require everywhere.
+
+AI-built apps break it constantly, because the code that writes and the code that reads are usually generated separately. A mutation handler returns 200, but the list query is never invalidated, or the read goes to a replica, or the server renders from a cache that the write didn’t touch.
+
+## Practical rules
+
+- **Invalidate or update every read that shows the data**, in the same handler that performs the write. In TanStack Query that means invalidating the related queries in the mutation’s `onSuccess`.<Cite n={3} />
+- **Return the new state from the write** and render from it, instead of re-reading from a source that may lag.
+- **Pin a user’s reads after their write**: read from the leader, or from a replica that has caught up to the write’s position, for that user for a short window.
+- **Count every layer**: client cache, server cache, CDN, search index, replica. One stale layer is enough to fail.
+
+<Callout title="Not the same as optimistic UI">Optimistic UI shows the change before the server confirms. Read-your-writes is about what happens after it confirms: the next read must agree. An optimistic update that a refetch then overwrites with stale data fails both.</Callout>
+
+## The stronger guarantee: linearizability
+
+Read-your-writes covers one user’s own changes. **Linearizability** extends the promise to everyone: each operation appears to take effect at a single instant between its call and its return, so once any write is acknowledged, every read by anyone that starts afterwards sees it.<Cite n={4} /><Cite n={5} /> That is what a lock service, a ledger or a unique-username check needs. It costs availability during network partitions, so ask for it only where two users acting on stale data would cause real harm.<Cite n={5} />
+
+<Figure n={2} kind="interactive" caption="Each bar spans an operation from call to return. Click a read to change its value and watch the linearizability checker." flush>
+  <LinearizabilityDemo />
+</Figure>
+
+## Easily confused
+
+<Cards>
+  <Card term="eventual consistency" field="weaker">Replicas converge once writes stop, with no promise about what any single read sees, including your own.</Card>
+  <Card term="monotonic reads" field="sibling guarantee">Once you have seen a value you never see an older one. Without it, the old name can flicker back after the new one appeared.</Card>
+  <Card term="linearizability" field="stronger">Every client, not just the writer, sees an acknowledged write from then on.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Mutation without invalidation** — the API call succeeds but the list, the header and the detail page each keep their own cached copy.
+2. **Writing to the leader, reading from a replica** — the read that immediately follows the write lands on a replica that is a few hundred milliseconds behind.
+3. **Redirecting to a cached page after a form post** — the server-side or CDN cache serves the version from before the change.
+4. **Testing with zero latency** — on a laptop the replica and cache are always fresh, so the bug only appears in production.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Edit a record, then without reloading look at every place it appears (list, detail, header, search) | <span class="ok">✓</span> all show the new value |
+| Add 1 s of replica lag or a long cache TTL in a test environment, then save and immediately read | <span class="ok">✓</span> the writer still sees the new value |
+| Grep each mutation handler | <span class="ok">✓</span> it invalidates or updates every query that reads the same data |
+| Save, then hard-refresh within 1 s | <span class="ok">✓</span> the new value, never the old one |
+
+## Say it to an AI
+
+<Prompt vague="Sometimes the old data shows up after saving.">
+Guarantee read-your-writes for the project settings: after a save returns 200, every view of that project for the same user (sidebar, header, list, detail page) must show the new value without a reload. Have the PUT return the updated project and write it into the cache, and invalidate the `['projects']` and `['project', id]` queries in the mutation’s onSuccess. For the next 5 s after a write, route that user’s reads to the primary database, not a replica. Add an end-to-end test with 1 s of simulated replica lag that renames a project and asserts the sidebar shows the new name within 500 ms.
+</Prompt>

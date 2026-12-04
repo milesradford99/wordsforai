@@ -4,8 +4,9 @@ zh: 活性
 discipline: distributed-systems
 topic: correctness
 aliases: [liveness property, progress]
-summary: The guarantee that ==something good eventually happens==, such as every request getting an answer, as opposed to safety, which only promises nothing bad happens.
+summary: The guarantee that ==something good eventually happens==, such as every request getting an answer; in practice you make it checkable with a deadline, so every call ends in success, failure or timeout.
 lever: [property]
+typical: every remote call has a timeout
 family: safety and liveness
 visuals: [interactive]
 symptoms:
@@ -13,7 +14,9 @@ symptoms:
   - one user never gets their turn
   - the system is correct but stuck
   - jobs wait in the queue indefinitely
-related: [deadlock-freedom, linearizability, vacuously-true]
+  - the spinner never stops
+  - the request never times out
+related: [deadlock-freedom, read-your-writes, vacuously-true]
 sources:
   - title: Wikipedia, Safety and liveness properties
     url: https://en.wikipedia.org/wiki/Liveness
@@ -23,6 +26,12 @@ sources:
   - title: Nir Shavit, “Data Structures in the Multicore Age” (CACM 2011)
     url: https://cs.helsinki.fi/group/nodes/kurssit/rio/papers/shavit_2011.pdf
     note: deadlock-free vs. starvation-free
+  - title: Amazon Builders’ Library, “Timeouts, retries, and backoff with jitter”
+    url: https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+    note: set a timeout on any remote call; limit retries; retry at one layer; backoff with jitter
+  - title: MDN, AbortSignal.timeout()
+    url: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static
+    note: a signal that aborts fetch with a TimeoutError after a set time
 updated: 2026-12
 ---
 import Figure from '../../../components/Figure.astro';
@@ -39,19 +48,23 @@ import LivenessDemo from '../../../components/visuals/LivenessDemo.astro';
 
 ## What it is
 
-Every unit test is green: no two writers corrupt the file, and no balance ever goes negative. Yet one customer’s request has been sitting in the queue for an hour. Nothing *wrong* happened—something *right* just never did.
+Every unit test is green: no two writers corrupt the file, and no balance ever goes negative. Yet the Save button has been spinning for ten minutes, because the code awaits a request that will never answer. Nothing *wrong* happened; something *right* just never did.
 
 Leslie Lamport split correctness into two halves in 1977: **safety** promises that bad things never happen, while **liveness** promises that good things eventually happen. Bowen Alpern and Fred Schneider later formalised the split and proved that any system property can be expressed as a safety part plus a liveness part.<Cite n={2} /> A system that does nothing at all satisfies every safety property, which is why liveness matters just as much.
+
+This is the half AI-written code most often forgets. Generated code tends to `await` a network call with no timeout, retry in a loop with no limit, or wrap a callback in a Promise that only resolves on success. Each one passes every test that checks outputs, because a test that never returns never fails an assertion.
 
 <Callout title="A quick way to tell them apart">If you can point to a timestamp in a log and say “it broke right here”, that’s a safety violation. If all you can ever say is “still waiting”, that’s liveness.<Cite n={1} /></Callout>
 
 ## Key distinctions
 
-Pure liveness deliberately omits a clock—“eventually” has no fixed bound. Once you attach a deadline, the category changes:
+Pure liveness deliberately omits a clock: “eventually” has no fixed bound, so you can never catch it failing. Engineering turns it into something you can check by adding a deadline:
 
-- **Pure liveness (eventually)**: has no cutoff, so it can only be violated over an infinite execution.
-- **Bounded liveness (e.g. within 2 seconds)**: formally a safety property, because missing the deadline is a concrete bad moment.
+- **Pure liveness (eventually)**: violated only by an infinite execution, so no test can ever fail it.
+- **Bounded liveness (within 5 seconds)**: formally a safety property, because missing the deadline is a concrete bad moment. This is the version to ask for.
 - **Deadlock-free vs. starvation-free**: a deadlock-free lock guarantees *some* waiting thread eventually gets in; a starvation-free lock guarantees *every* waiting thread does.<Cite n={3} />
+
+The practical rules follow: set a timeout on every remote call, cap the number of retries, retry at one layer only, and space retries with backoff and jitter so clients don’t retry in lockstep.<Cite n={4} /> In browsers, `fetch` takes a signal such as `AbortSignal.timeout(5000)` that aborts with a `TimeoutError`.<Cite n={5} />
 
 ## Easily confused
 
@@ -63,22 +76,25 @@ Pure liveness deliberately omits a clock—“eventually” has no fixed bound. 
 
 ## Common mistakes
 
-1. **Testing only outputs** — assertions on return values never catch a request that hangs forever.
-2. **Watching average latency instead of per-client max wait** — healthy throughput hides a low-priority client that is starving.
-3. **Writing “eventually” in a spec when the product needs “within 3 seconds”** — conflating pure liveness with a real timeout requirement.
+1. **No timeout on a remote call** — `await fetch(url)` or an HTTP client with default settings waits as long as the other side lets it; one stuck dependency freezes the page or the worker.
+2. **Retries with no ceiling** — `while (!ok) retry()` turns an outage into an endless loop and multiplies load on the service that is already failing.<Cite n={4} />
+3. **A Promise that settles on only one path** — wrapping an event or callback and calling `resolve` on success but never `reject` on error or close, so the caller waits forever.
+4. **Watching averages instead of the worst wait** — healthy mean latency hides one client that is starving.
 
 ## How to check it
 
 | Scenario | Expected behaviour |
 |---|---|
-| Run a long multi-producer soak test | <span class="ok">✓</span> every enqueued job completes; nothing hangs indefinitely |
-| Track max wait per job (not just the mean) | <span class="ok">✓</span> wait times stay bounded instead of climbing over time |
-| Model-check with fairness assumptions (e.g. TLA+) | <span class="ok">✓</span> liveness property holds |
+| Point a dependency at a server that accepts the connection and never answers | <span class="ok">✓</span> the caller returns an error within its timeout; the UI leaves the loading state |
+| Make the dependency fail every time | <span class="ok">✓</span> retries stop after the configured count; total time stays under a known bound |
+| Grep for remote calls (`fetch(`, HTTP clients, DB queries) | <span class="ok">✓</span> each one has an explicit timeout or abort signal |
+| For every hand-made Promise, trigger the error and close paths | <span class="ok">✓</span> it rejects instead of staying pending |
+| Soak test with many producers, tracking max wait per job | <span class="ok">✓</span> the maximum stays bounded instead of climbing |
 
 ## Say it to an AI
 
-<Prompt vague="Make sure the queue doesn’t get stuck.">
-Add a liveness guarantee to the job queue: every enqueued job must eventually run, no matter how many high-priority jobs arrive behind it. Use FIFO or an aging priority queue so lower-priority jobs can’t be overtaken forever. Add a soak test with 50 concurrent producers that tracks max wait per job and fails if any job waits longer than 30 s, while preserving the existing safety rule that no job runs twice.
+<Prompt vague="Sometimes the page just hangs.">
+Make every request in this app finish: each outbound call (fetch, the payment SDK, DB queries) gets an explicit timeout, 5 s for user-facing calls and 30 s for background jobs, and the UI shows an error with Retry when it fires. Retries: at most 3 attempts, exponential backoff with jitter, and only in the API client, not again in the callers. Any Promise we build by hand must reject on error and on close, not only resolve on success. Add a test that points the API at a server that never responds and asserts the Save button leaves its loading state within 6 s.
 </Prompt>
 
 ## In other fields
