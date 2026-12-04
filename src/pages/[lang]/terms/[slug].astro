@@ -3,7 +3,6 @@ import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import { loadTerms, type Entry, type TermData, type Placed } from '../../../lib';
 import { t, href, highlight, plain, other } from '../../../i18n/ui';
-import { industryOf } from '../../../data/industries';
 
 export async function getStaticPaths() {
   const all = await loadTerms();
@@ -39,7 +38,6 @@ const pos = data.pos ?? (lang === 'zh' ? '名词' : 'noun');
           <div><dt>{s.lever}</dt><dd>{(data.lever ?? []).map((l) => s.levers[l]).join(lang === 'zh' ? '、' : ', ')}</dd></div>
           {data.typical && <div><dt>{s.typical}</dt><dd>{data.typical}</dd></div>}
           {data.family && <div><dt>{s.family}</dt><dd>{data.family}</dd></div>}
-          {data.industries?.length && <div><dt>{s.usedIn}</dt><dd>{data.industries.map((i, k) => <>{k > 0 && sep}<a href={href(`${lang}/industries/${i}/`)}>{industryOf(i)[lang]}</a></>)}</dd></div>}
           {data.visuals && <div><dt>{s.figures}</dt><dd>{data.visuals.map((v) => s.visuals[v]).join(lang === 'zh' ? '、' : ', ')}</dd></div>}
         </dl>
       </div>

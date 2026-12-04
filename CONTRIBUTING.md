@@ -5,7 +5,7 @@ A term belongs here if knowing its name changes what you can ask for. The test: 
 ## Rules
 
 1. **One place, by ancestry.** A term lives in exactly one spot in a three-level tree, field → discipline → topic (`src/data/taxonomy.ts`). Choose the discipline where the word was coined and is standard vocabulary, not the industry that uses it most: linearizability belongs to distributed systems even though banks rely on it. Set `discipline` and `topic` in the English front matter; leave `topic` out to use the discipline’s “General”.
-   - **Tags, not folders,** for everything that cuts across: `industries` (who uses the word, from `src/data/industries.ts`, which mirrors the project’s “大类 → 行业” table), `lever` (what kind of handle it is) and `family` (the cross-field idea it shares with relatives).
+   - **One classification only.** The tree is the only way terms are grouped and browsed. There are no industry tags or other parallel categories. `lever` and `family` are descriptive fields shown on the term page, not navigation.
    - **Growing the tree:** the nine fields are fixed. Add a discipline or topic to `taxonomy.ts` when you can name a few terms that will share it; until then use “General”. Pages only show disciplines and topics that hold terms.
    - **Moving a term** only changes its front matter. Term URLs (`/terms/<slug>/`) never include the taxonomy, so no link breaks.
 2. **Numbers or checks are required.** If the term has a typical value, give it with a source. If it’s a principle or property, describe the concrete constraints and checks—don’t force a fake “Numbers” table.

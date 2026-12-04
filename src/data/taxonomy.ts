@@ -2,8 +2,8 @@
 //
 // A term is filed in exactly one place: the discipline where the word was coined
 // and is used as standard vocabulary (its "ancestry"), then a topic inside it.
-// Who else uses the word (industries), what kind of lever it is, and which
-// cross-field family it belongs to are tags, never folders.
+// This tree is the site's only classification: no industry tags or other
+// parallel categories. `lever` and `family` describe a term; they are not folders.
 //
 // Rules (see CONTRIBUTING.md):
 // - Fields are a fixed list. Adding one is a project decision.

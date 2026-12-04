@@ -48,7 +48,6 @@ src/content/terms/en/<slug>.mdx   英文完整词条（事实来源）
 src/content/terms/zh/<slug>.mdx   中文：翻译的字段和正文
 src/components/visuals/           每个词的图示组件
 src/data/taxonomy.ts              分类：门类 → 学科 → 专题
-src/data/industries.ts            行业标签（谁会用到这个词）
 src/styles/themes/default.css     主题：所有颜色、字体、圆角
 src/i18n/ui.ts                    中英文界面文字
 ```

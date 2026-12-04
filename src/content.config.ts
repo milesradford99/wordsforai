@@ -2,7 +2,6 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { DISCIPLINE_IDS } from './data/taxonomy';
-import { INDUSTRY_IDS } from './data/industries';
 
 // One file per term per language: src/content/terms/<lang>/<slug>.mdx
 // The English file holds the full record; the Chinese file only needs the
@@ -19,7 +18,6 @@ const terms = defineCollection({
     pos: z.string().optional(),             // part of speech
     discipline: z.enum(DISCIPLINE_IDS).optional(), // where the word was born (src/data/taxonomy.ts); the field follows from it
     topic: z.string().optional(),           // a topic id under that discipline; defaults to "general"
-    industries: z.array(z.enum(INDUSTRY_IDS)).optional(), // tags: who uses the word (src/data/industries.ts)
     aliases: z.array(z.string()).optional(),
     summary: z.string(),                    // one sentence; wrap the key value in ==double equals==
     lever: z.array(z.enum(levers)).optional(),
