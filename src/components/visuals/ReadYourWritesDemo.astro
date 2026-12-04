@@ -1,0 +1,77 @@
+---
+/** Interactive: save a new display name, then the profile page reads it back. With a stale cache or a lagging replica the read returns the old name; with read-your-writes the read always sees the write. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { cache: '缓存没失效', replica: '读从库', ryw: '读己之写', lag: '从库延迟', name: '显示名', save: '保存', page: '个人主页', log: '事件', w: '写入主库：{v}', ack: '服务器：200 OK', rc: '从缓存读：{v}', rr: '从库读：{v}', rl: '读主库 / 缓存已失效：{v}', good: '✓ 读到了自己刚写的值', bad: '✕ 刚保存成功，却读到旧值', hint: '点“保存”，再看个人主页显示的是哪个名字。' }
+  : { cache: 'Cache not invalidated', replica: 'Read from replica', ryw: 'Read-your-writes', lag: 'Replica lag', name: 'Display name', save: 'Save', page: 'Profile page', log: 'Events', w: 'write to leader: {v}', ack: 'server: 200 OK', rc: 'read from cache: {v}', rr: 'read from replica: {v}', rl: 'read from leader / fresh cache: {v}', good: '✓ The read saw your own write', bad: '✕ Saved, then read the old value', hint: 'Press Save, then see which name the profile page shows.' };
+---
+<div class="ryw" data-l={JSON.stringify(L)}>
+  <div class="row">
+    <div class="app">
+      <label class="f"><span>{L.name}</span><span class="inp" data-in>Grace</span></label>
+      <button type="button" class="btn" data-save>{L.save}</button>
+      <div class="pg"><p class="h">{L.page}</p><p class="nm" data-shown>Ada</p></div>
+      <p class="res" data-res role="status"></p>
+    </div>
+    <div class="log"><p class="h">{L.log}</p><ol data-log></ol><p class="hint">{L.hint}</p></div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="cache" aria-pressed="false">{L.cache}</button><button type="button" data-m="replica" aria-pressed="true">{L.replica}</button><button type="button" data-m="ryw" aria-pressed="false">{L.ryw}</button></div>
+    <div class="rng"><label>{L.lag}<output data-lv></output></label><input data-lag type="range" min="0" max="2000" step="100" value="800" aria-label={L.lag} /></div>
+  </div></div>
+</div>
+<style>
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--hair)}
+  .app{padding:24px;display:flex;flex-direction:column;gap:14px;min-height:230px}
+  .f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+  .inp{font:500 15px/1 var(--font-sans);color:var(--ink);border:1px solid var(--hair);border-radius:var(--radius-m);padding:10px 12px;background:var(--bg)}
+  .btn{align-self:flex-start;font:600 14px/1 var(--font-sans);border:1px solid var(--acc);background:var(--acc);color:var(--bg);border-radius:999px;padding:9px 18px;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:default}
+  .pg{border:1px solid var(--hair);border-radius:var(--radius-m);padding:12px 14px;background:var(--bg)}
+  .h{margin:0 0 6px;color:var(--mute);font-size:13px;font-weight:600}
+  .nm{margin:0;font:600 20px/1.2 var(--font-sans)}
+  .res{margin:0;min-height:1.4em;font-size:14px;font-weight:600}
+  .res.g{color:var(--good)}.res.e{color:var(--acc)}
+  .log{padding:20px 20px 16px;border-left:1px solid var(--hair);font-size:13px;display:flex;flex-direction:column}
+  .log ol{list-style:none;margin:0;padding:0;font-family:var(--font-mono);display:flex;flex-direction:column;gap:4px;flex:1}
+  .log :global(li){display:flex;gap:10px}
+  .log :global(li b){font-weight:500;color:var(--mute);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+  .log :global(li.e){color:var(--acc)}.log :global(li.g){color:var(--good)}
+  .hint{margin:8px 0 0;color:var(--mute)}
+  @media(max-width:620px){.row{grid-template-columns:1fr}.log{border-left:0;border-top:1px solid var(--hair);min-height:160px}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ryw')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const save = q<HTMLButtonElement>('[data-save]'), inp = q('[data-in]'), shown = q('[data-shown]'), res = q('[data-res]'), log = q('[data-log]');
+    const lag = q<HTMLInputElement>('[data-lag]');
+    const names = ['Ada', 'Grace', 'Linus', 'Barbara'];
+    let mode = 'replica', stored = 'Ada', i = 1, t0 = 0;
+    const upd = () => { q('[data-lv]').textContent = lag.value + ' ms'; };
+    lag.oninput = upd; upd();
+    const fmt = (k: string, v: string) => L[k].replace('{v}', v);
+    const add = (txt: string, cls = '') => { const li = document.createElement('li'); li.className = cls; li.innerHTML = `<b>${Math.round(performance.now() - t0)} ms</b><span></span>`; li.lastChild!.textContent = txt; log.append(li); };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+    save.onclick = () => {
+      const old = stored, next = names[i % names.length];
+      save.disabled = true; t0 = performance.now(); log.textContent = ''; res.textContent = ''; res.className = 'res';
+      add(fmt('w', next));
+      setTimeout(() => {
+        stored = next; add(L.ack, 'g');
+        // The profile page reads 200 ms after the write is acknowledged.
+        setTimeout(() => {
+          let v: string, k: string;
+          if (mode === 'cache') { v = old; k = 'rc'; }
+          else if (mode === 'replica') { v = +lag.value > 200 ? old : next; k = 'rr'; }
+          else { v = next; k = 'rl'; }
+          shown.textContent = v;
+          const ok = v === next;
+          add(fmt(k, v), ok ? 'g' : 'e');
+          res.textContent = ok ? L.good : L.bad; res.classList.add(ok ? 'g' : 'e');
+          i += 1; inp.textContent = names[i % names.length]; save.disabled = false;
+        }, 200);
+      }, 300);
+    };
+  }
+</script>

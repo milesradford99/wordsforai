@@ -20,7 +20,7 @@
 | 绘画与视觉艺术 | notan 浓淡构图 |
 | 交互设计 | perceived latency 感知延迟、optimistic UI 乐观更新、progressive disclosure 渐进展开、information scent 信息气味 |
 | 网页与前端 | graceful degradation 优雅降级 |
-| 并发与分布式系统 | liveness 活性、deadlock freedom 无死锁、linearizability 线性一致性 |
+| 并发与分布式系统 | liveness 活性、deadlock freedom 无死锁、read-your-writes 读己之写 |
 | 逻辑与测试 | vacuously true 空真 |
 
 ## 一个词条包含什么

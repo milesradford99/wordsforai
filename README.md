@@ -20,7 +20,7 @@ Every term has an interactive, animated or static figure, because most of these 
 | Painting & visual art | notan |
 | Interaction design | perceived latency, optimistic UI, progressive disclosure, information scent |
 | Web & front end | graceful degradation |
-| Concurrency & distributed systems | liveness, deadlock freedom, linearizability |
+| Concurrency & distributed systems | liveness, deadlock freedom, read-your-writes |
 | Logic & testing | vacuously true |
 
 ## What an entry contains

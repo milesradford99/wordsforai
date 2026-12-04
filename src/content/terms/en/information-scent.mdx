@@ -3,8 +3,9 @@ term: information scent
 zh: 信息气味
 discipline: information-architecture
 aliases: [scent, information foraging]
-summary: The cues in a link or label that tell people ==whether the thing they want is behind it==; strong scent means they choose right the first time.
+summary: The cues in a link or label that tell people ==whether the thing they want is behind it==; strong scent means each top task maps to one label written in the user’s words.
 lever: [property]
+typical: each top task → exactly one matching label
 family: managing attention
 visuals: [interactive]
 symptoms:
@@ -12,6 +13,7 @@ symptoms:
   - people click around randomly
   - lots of back-button use
   - search is used because navigation fails
+  - every card ends in “Learn more”
 related: [progressive-disclosure]
 sources:
   - title: Wikipedia, Information foraging
@@ -21,6 +23,9 @@ sources:
     url: https://research.cs.vt.edu/ns/cs5724papers/5.usageenvir.adaptation.card.infoscent.pdf
   - title: "NN/g, Information Foraging: Why Google Makes People Leave Your Site Faster"
     url: https://www.nngroup.com/articles/information-foraging-leave-site/
+  - title: W3C, Understanding SC 2.4.4 Link Purpose (In Context)
+    url: https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html
+    note: whenever possible, link text should identify its purpose without needing more context
 updated: 2026-12
 ---
 import Figure from '../../../components/Figure.astro';
@@ -43,6 +48,8 @@ A customer wants a refund for a broken mug. The top nav reads *Services, Resourc
 
 The metaphor comes from *information foraging theory*, developed by Peter Pirolli and Stuart Card at Xerox PARC, who noticed people searching for information behave much like animals deciding which patch of food is worth exploring.<Cite n={1} /><Cite n={2} />
 
+AI-written sites lose scent by default. Asked for a landing page, a model reaches for the safe, generic words of a thousand templates: Solutions, Resources, Explore, and a “Learn more” under every card. Each one is grammatical and none of them tells anyone where it leads.
+
 <Callout title="Scent depends on the task">“Orders & returns” has strong scent for a refund and zero scent for resetting a password. Always evaluate navigation labels against real user tasks.</Callout>
 
 ## What to look for
@@ -63,20 +70,22 @@ The metaphor comes from *information foraging theory*, developed by Peter Piroll
 
 1. **Catch-all buckets** like “Resources”, “Solutions”, or “Explore” that hide everything and describe nothing.
 2. **Competing labels** — putting “Help”, “Support”, and “FAQ” side by side forces a coin flip.
-3. **Mismatched destination headings** — accurate link text that drops into a generic page title breaks confidence right on arrival.
+3. **Generic link text** — “Learn more”, “Click here” or “Read more” repeated down a page; the link should say where it goes.<Cite n={4} />
+4. **Mismatched destination headings** — accurate link text that drops into a generic page title breaks confidence right on arrival.
 
 ## How to check it
 
 | Scenario | Expected behaviour |
 |---|---|
-| Run a first-click test with 3–5 top tasks | <span class="ok">✓</span> most participants pick the right entry first |
-| Compare each nav link with its destination `<h1>` | <span class="ok">✓</span> key words match cleanly |
-| Inspect analytics for rapid back-and-forth paths | <span class="ok">✓</span> minimal pogo-sticking across top-level nav |
+| Write the 3–5 top tasks in the user’s own words; for each, find the nav label you would click | <span class="ok">✓</span> exactly one label fits, and it shares a key word with the task |
+| List every link text on the page | <span class="ok">✓</span> none is “Learn more”, “Click here”, “Read more”, or a lone Solutions / Resources / Explore |
+| Compare each nav link with its destination `<h1>` | <span class="ok">✓</span> they share the key word |
+| Run a first-click test with real users (follow-up) | <span class="ok">✓</span> most pick the right entry first |
 
 ## Say it to an AI
 
 <Prompt vague="Improve the navigation.">
-Strengthen the information scent of the main navigation for our top three tasks: requesting a refund, tracking an order, and changing a password. Flag any vague labels like “Services” or “Solutions”, replace them with plain task words customers actually use, and make sure each task maps cleanly to one menu item without overlap. Also align each destination page’s main heading with the link text that leads to it.
+Strengthen the information scent of this site for our top three tasks: requesting a refund, tracking an order, and changing a password. Each task must map to exactly one top-level label that contains a word from the task (“Returns & refunds”, “Track order”, “Account & password”). Remove catch-all labels like “Services”, “Solutions” and “Resources”. Replace every “Learn more” or “Click here” with link text that names the destination. Make each destination page’s h1 repeat the key word of the link that leads to it, and list any link where it doesn’t.
 </Prompt>
 
 ## In other fields
