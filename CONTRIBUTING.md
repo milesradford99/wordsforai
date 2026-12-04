@@ -15,6 +15,7 @@ Before writing an entry, run the admission test in [AGENTS.md](AGENTS.md): AI mu
 4. **Symptoms in plain words.** List how people describe the problem **before** they know the word (“I pressed jump but fell”). They feed the search box.
 5. **A figure that explains.** Interactive if the idea is about a value you can tune, animated if it’s about timing, static if a diagram is enough. Respect `prefers-reduced-motion` and keep flashing below three times a second.
 6. **No italics, anywhere.** Not in content, components, figures or themes. To emphasise, use bold, the accent colour, an underline or a tinted background. Writing `*word*` in content is fine: the site renders it upright, semibold and underlined. `npm run build` fails if any source asks for italic text.
+   - **Bold and emphasis in Chinese.** Write `**优雅降级（graceful degradation）**本来` with no spaces, as Chinese should read. Plain CommonMark refuses to close bold after full-width punctuation followed by a character, which used to leave raw `**` on the page; the site's Markdown setup (`remark-cjk-friendly` in `astro.config.mjs`) fixes that. `npm run build` fails if any built page still shows literal `**` or `*…*`, so check the build output before pushing.
 7. **English first, then idiomatic Chinese.** The English file holds the full record. The Chinese file only needs the fields it translates and a natural Chinese body—rewrite for Chinese rhythm rather than translating sentence by sentence.
 
 ## Writing style (avoiding template / AI-sounding prose)
