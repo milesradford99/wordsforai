@@ -29,6 +29,3 @@ export async function loadTerms() {
 }
 
 export type Placed = Awaited<ReturnType<typeof loadTerms>>[number];
-
-/** Where a page sits in the tree, so the navigation can open and mark that path. */
-export interface Current { field?: string; discipline?: string; topic?: string; slug?: string; industry?: string }

@@ -2,11 +2,9 @@
 import '../styles/theme.css';
 import '../styles/global.css';
 import { t, other, href } from '../i18n/ui';
-import TreeNav from '../components/TreeNav.astro';
-import type { Current } from '../lib';
 
-interface Props { lang: string; title: string; description?: string; alt: string; field?: string; current?: Current }
-const { lang, title, description, alt, field = 'media-arts', current } = Astro.props;
+interface Props { lang: string; title: string; description?: string; alt: string; field?: string }
+const { lang, title, description, alt, field = 'media-arts' } = Astro.props;
 const s = t(lang);
 const accent = `--acc:var(--field-${field});--tint:var(--field-${field}-tint)`;
 ---
@@ -32,10 +30,7 @@ const accent = `--acc:var(--field-${field});--tint:var(--field-${field}-tint)`;
           {lang === 'zh' ? <span>中文</span> : <a href={alt} hreflang="zh-CN">中文</a>}
         </nav>
       </header>
-      <div class="shell">
-        <TreeNav lang={lang === 'zh' ? 'zh' : 'en'} current={current} />
-        <main class="main"><slot /></main>
-      </div>
+      <slot />
       <footer class="foot">{s.siteName} · {s.footer}</footer>
     </div>
   </body>

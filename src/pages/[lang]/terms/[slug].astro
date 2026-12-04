@@ -23,7 +23,7 @@ const toc = [...headings.filter((h) => h.depth === 2), { slug: 'sources', text: 
 const related = (data.related ?? []).map((r) => others.find((o) => o.slug === r)).filter(Boolean) as TermData[];
 const pos = data.pos ?? (lang === 'zh' ? '名词' : 'noun');
 ---
-<Base lang={lang} title={`${data.term} · ${data.zh} · ${s.siteName}`} description={plain(data.summary)} alt={href(`${other(lang)}/terms/${data.slug}/`)} field={field.id} current={{ field: field.id, discipline: discipline.id, topic: topic.id, slug: data.slug }}>
+<Base lang={lang} title={`${data.term} · ${data.zh} · ${s.siteName}`} description={plain(data.summary)} alt={href(`${other(lang)}/terms/${data.slug}/`)} field={field.id}>
   <div class="layout">
     <article>
       <div class="entry">
