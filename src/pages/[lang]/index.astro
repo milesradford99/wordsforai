@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import { loadTerms } from '../../lib';
 import { t, href, plain, highlight, LANGS, other } from '../../i18n/ui';
 import { FIELDS } from '../../data/taxonomy';
-import { INDUSTRIES, industryOf } from '../../data/industries';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -30,13 +29,12 @@ const tree = FIELDS.map((f) => ({
     .filter((g) => g.n),
 })).filter((g) => g.n);
 const empty = FIELDS.filter((f) => !tree.some((g) => g.f.id === f.id));
-const industries = INDUSTRIES.map((i) => ({ i, n: mine.filter((x) => x.data.industries?.includes(i.id)).length })).filter((x) => x.n);
 
 const searchText = (x: X) => {
   const a = x.data, b = theirs.find((y) => y.slug === x.slug)?.data;
   const w = x.where;
   return [a.term, a.zh, ...(a.aliases ?? []), plain(a.summary), ...a.symptoms, b && plain(b.summary), ...(b?.symptoms ?? []),
-    w.field.en, w.field.zh, w.discipline.en, w.discipline.zh, w.topic.en, w.topic.zh, ...(a.industries ?? []).flatMap((i) => [industryOf(i).en, industryOf(i).zh])]
+    w.field.en, w.field.zh, w.discipline.en, w.discipline.zh, w.topic.en, w.topic.zh]
     .filter(Boolean).join(' ').toLowerCase();
 };
 ---
@@ -95,14 +93,6 @@ const searchText = (x: X) => {
           </details>
         </li>
       ))}
-      <li class="h-field h-ind">
-        <details data-key="industries">
-          <summary><span class="sq"></span><span class="nm">{s.byIndustry}</span><span class="n">{industries.length}</span></summary>
-          <ul class="h-chips">
-            {industries.map(({ i, n }) => <li><a class="chip" href={href(`${lang}/industries/${i.id}/`)}>{i[lang]}<span>{n}</span></a></li>)}
-          </ul>
-        </details>
-      </li>
     </ul>
     {empty.length > 0 && (
       <p class="soon"><b>{s.comingSoon}</b>{empty.map((f) => <span>{f[lang]}</span>)}</p>
@@ -116,7 +106,7 @@ const searchText = (x: X) => {
     const nav = document.querySelector<HTMLElement>('.htree')!;
     const all = nav.querySelector<HTMLButtonElement>('[data-all]')!;
     const boxes = [...nav.querySelectorAll<HTMLDetailsElement>('details[data-key]')];
-    const branches = boxes.filter((d) => d.dataset.key !== 'industries');
+    const branches = boxes;
     const leaves = [...nav.querySelectorAll<HTMLElement>('.h-term')];
     const searching = () => q.value.trim() !== '';
 
@@ -154,8 +144,7 @@ const searchText = (x: X) => {
         li.hidden = !hit;
         if (hit) shown++;
       }
-      for (const el of nav.querySelectorAll<HTMLElement>('.h-topic, .h-disc, .h-field:not(.h-ind)')) el.hidden = !el.querySelector('.h-term:not([hidden])');
-      nav.querySelector<HTMLElement>('.h-ind')!.hidden = words.length > 0;
+      for (const el of nav.querySelectorAll<HTMLElement>('.h-topic, .h-disc, .h-field')) el.hidden = !el.querySelector('.h-term:not([hidden])');
       if (words.length) for (const d of branches) d.open = !!d.querySelector('.h-term:not([hidden])');
       else if (before) { boxes.forEach((d, i) => (d.open = before![i])); before = null; }
       document.getElementById('empty')!.hidden = shown > 0;
