@@ -15,7 +15,7 @@ const mine = (await loadTerms()).filter((x) => x.lang === lang && x.where.field.
 const groups = f.disciplines.map((d) => ({ d, items: mine.filter((x) => x.where.discipline.id === d.id) }));
 const empty = groups.filter((g) => !g.items.length);
 ---
-<Base lang={lang} title={`${f[lang]} · ${s.siteName}`} description={f.blurb[lang]} alt={href(`${other(lang)}/fields/${f.id}/`)} field={f.id}>
+<Base lang={lang} title={`${f[lang]} · ${s.siteName}`} description={f.blurb[lang]} alt={href(`${other(lang)}/fields/${f.id}/`)} field={f.id} current={{ field: f.id }}>
   <section class="hero small">
     <nav class="trail"><a href={href(`${lang}/`)}>{s.home}</a></nav>
     <h1>{f[lang]}</h1>

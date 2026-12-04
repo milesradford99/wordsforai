@@ -4,7 +4,7 @@ import TermCard from '../../components/TermCard.astro';
 import { loadTerms } from '../../lib';
 import { t, href, plain, LANGS, other } from '../../i18n/ui';
 import { FIELDS } from '../../data/taxonomy';
-import { INDUSTRIES, industryOf } from '../../data/industries';
+import { industryOf } from '../../data/industries';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -18,7 +18,6 @@ const fields = FIELDS.map((f) => ({
   f,
   groups: f.disciplines.map((d) => ({ d, items: mine.filter((x) => x.where.discipline.id === d.id) })).filter((g) => g.items.length),
 })).filter((x) => x.groups.length);
-const usedIndustries = INDUSTRIES.map((i) => ({ i, n: mine.filter((x) => x.data.industries?.includes(i.id)).length })).filter((x) => x.n);
 const searchText = (slug: string) => {
   const x = mine.find((y) => y.slug === slug)!;
   const a = x.data, b = theirs.find((y) => y.slug === slug)?.data;
@@ -50,15 +49,6 @@ const searchText = (slug: string) => {
     </section>
   ))}
   <p class="empty" id="empty" hidden>{s.noResults}</p>
-  <section class="browse">
-    <h2>{s.byField}</h2>
-    <div class="chips">{FIELDS.map((f) => {
-      const n = mine.filter((x) => x.where.field.id === f.id).length;
-      return <a class={`chip${n ? '' : ' none'}`} href={href(`${lang}/fields/${f.id}/`)} style={`--acc:var(--field-${f.id});--tint:var(--field-${f.id}-tint)`}>{f[lang]}<span>{n}</span></a>;
-    })}</div>
-    <h2>{s.byIndustry}</h2>
-    <div class="chips">{usedIndustries.map(({ i, n }) => <a class="chip" href={href(`${lang}/industries/${i.id}/`)}>{i[lang]}<span>{n}</span></a>)}</div>
-  </section>
   <script>
     const q = document.getElementById('q') as HTMLInputElement;
     const cards = [...document.querySelectorAll<HTMLElement>('.tcard')];

@@ -1,0 +1,108 @@
+---
+/**
+ * The site's tree navigation: field › discipline › topic › term.
+ * Only nodes that hold terms are shown. The current page's path is open and marked;
+ * everything else starts collapsed below field level. Industries sit in their own branch.
+ */
+import { loadTerms, type Current } from '../lib';
+import { t, href } from '../i18n/ui';
+import { FIELDS } from '../data/taxonomy';
+import { INDUSTRIES } from '../data/industries';
+
+interface Props { lang: 'en' | 'zh'; current?: Current }
+const { lang, current = {} } = Astro.props;
+const s = t(lang);
+const mine = (await loadTerms()).filter((x) => x.lang === lang);
+const byName = (a: (typeof mine)[number], b: (typeof mine)[number]) => a.data.term!.localeCompare(b.data.term!);
+const tree = FIELDS.map((f) => ({
+  f,
+  n: mine.filter((x) => x.where.field.id === f.id).length,
+  ds: f.disciplines
+    .map((d) => {
+      const items = mine.filter((x) => x.where.discipline.id === d.id);
+      const topics = d.topics.map((tp) => ({ tp, items: items.filter((x) => x.where.topic.id === tp.id).sort(byName) })).filter((g) => g.items.length);
+      // show the topic level only when it actually splits the discipline
+      const flat = topics.length === 1 && topics[0].tp.id === 'general';
+      return { d, n: items.length, topics, flat };
+    })
+    .filter((g) => g.n),
+})).filter((g) => g.n);
+const industries = INDUSTRIES.map((i) => ({ i, n: mine.filter((x) => x.data.industries?.includes(i.id)).length })).filter((x) => x.n);
+const onField = (id: string) => current.field === id;
+const onDisc = (id: string) => current.discipline === id;
+const here = (cond: boolean) => (cond ? { 'aria-current': 'page' as const } : {});
+---
+<nav class="tree" aria-label={s.browse}>
+  <details class="tree-wrap" open data-tree>
+    <summary class="tree-toggle">{s.browse}</summary>
+    <div class="tree-head"><span>{s.browse}</span><button type="button" data-all>{s.expandAll}</button></div>
+    <ul class="tree-root">
+      {tree.map(({ f, n, ds }) => (
+        <li style={`--acc:var(--field-${f.id});--tint:var(--field-${f.id}-tint)`}>
+          <details open data-key={f.id}>
+            <summary class="t-field">
+              <a href={href(`${lang}/fields/${f.id}/`)} {...here(onField(f.id) && !current.discipline && !current.slug)}><i></i>{f[lang]}</a><span class="n">{n}</span>
+            </summary>
+            <ul>
+              {ds.map(({ d, n, topics, flat }) => (
+                <li>
+                  <details open={onDisc(d.id)} data-key={`${f.id}/${d.id}`}>
+                    <summary class="t-disc">
+                      <a href={href(`${lang}/fields/${f.id}/${d.id}/`)} {...here(onDisc(d.id) && !current.slug)}>{d[lang]}</a><span class="n">{n}</span>
+                    </summary>
+                    <ul>
+                      {flat
+                        ? topics[0].items.map((x) => <li><a class="t-term" href={href(`${lang}/terms/${x.slug}/`)} {...here(current.slug === x.slug)}>{x.data.term}</a></li>)
+                        : topics.map(({ tp, items }) => (
+                            <li class="t-topic">
+                              <span>{tp[lang]}</span>
+                              <ul>
+                                {items.map((x) => <li><a class="t-term" href={href(`${lang}/terms/${x.slug}/`)} {...here(current.slug === x.slug)}>{x.data.term}</a></li>)}
+                              </ul>
+                            </li>
+                          ))}
+                    </ul>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      ))}
+      <li class="t-ind">
+        <details open={!!current.industry} data-key="industries">
+          <summary class="t-field"><span class="lbl">{s.byIndustry}</span><span class="n">{industries.length}</span></summary>
+          <ul>
+            {industries.map(({ i, n }) => <li><a class="t-term" href={href(`${lang}/industries/${i.id}/`)} {...here(current.industry === i.id)}>{i[lang]}<span class="n">{n}</span></a></li>)}
+          </ul>
+        </details>
+      </li>
+    </ul>
+  </details>
+</nav>
+<script>
+  const KEY = 'wfa-tree-open';
+  const nodes = [...document.querySelectorAll<HTMLDetailsElement>('.tree details[data-key]')];
+  // Branches the reader opened stay open from page to page (this tab only).
+  let saved: Record<string, boolean> = {};
+  try { saved = JSON.parse(sessionStorage.getItem(KEY) ?? '{}'); } catch {}
+  for (const d of nodes) {
+    const k = d.dataset.key!;
+    if (k in saved && !d.querySelector('[aria-current="page"]')) d.open = saved[k];
+    d.addEventListener('toggle', () => { saved[k] = d.open; try { sessionStorage.setItem(KEY, JSON.stringify(saved)); } catch {} label(); });
+  }
+  const btn = document.querySelector<HTMLButtonElement>('.tree [data-all]');
+  const label = () => { if (btn) btn.textContent = nodes.every((d) => d.open) ? btn.dataset.collapse! : btn.dataset.expand!; };
+  if (btn) {
+    btn.dataset.expand = btn.textContent!; btn.dataset.collapse = document.documentElement.lang.startsWith('zh') ? '全部收起' : 'Collapse all';
+    btn.addEventListener('click', () => { const open = !nodes.every((d) => d.open); nodes.forEach((d) => (d.open = open)); });
+    label();
+  }
+  // On wide screens the tree is always shown; on phones it starts folded behind a "Browse" button.
+  const mq = matchMedia('(max-width: 900px)');
+  const sync = () => document.querySelectorAll<HTMLDetailsElement>('[data-tree]').forEach((d) => (d.open = !mq.matches));
+  sync();
+  mq.addEventListener('change', sync);
+  // keep the current item in view inside the scrolling sidebar
+  if (!mq.matches) document.querySelector('.tree [aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+</script>
