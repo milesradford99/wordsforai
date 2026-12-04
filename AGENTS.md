@@ -55,3 +55,4 @@ The `<Prompt>` must contain the number or rule from the check, so pasting it to 
 - Every number has a source you opened; no citations from memory.
 - English file first, idiomatic Chinese second.
 - No italics anywhere; `npm run build` enforces it.
+- No raw `**` on any page; `npm run build` checks the built HTML for leaked Markdown asterisks.
