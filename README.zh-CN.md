@@ -17,7 +17,7 @@
 |---|---|
 | 游戏手感 | coyote time 土狼时间、hitstop 打击停顿 |
 | 动画与动效 | impact frame 冲击帧 |
-| 艺术与审美 | chiaroscuro 明暗对照法、atmospheric perspective 空气透视、edge control 边缘控制、value over hue 明度优先、notan 浓淡构图 |
+| 绘画与视觉艺术 | notan 浓淡构图 |
 | 交互设计 | perceived latency 感知延迟、optimistic UI 乐观更新、progressive disclosure 渐进展开、information scent 信息气味 |
 | 网页与前端 | graceful degradation 优雅降级 |
 | 并发与分布式系统 | liveness 活性、deadlock freedom 无死锁、linearizability 线性一致性 |
@@ -52,7 +52,7 @@ src/styles/themes/default.css     主题：所有颜色、字体、圆角
 src/i18n/ui.ts                    中英文界面文字
 ```
 
-- 新增词条见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 新增词条前先看 [AGENTS.md](AGENTS.md) 里的收录标准，再按 [CONTRIBUTING.md](CONTRIBUTING.md) 操作。
 - 更换外观见 [docs/THEMING.md](docs/THEMING.md)。
 
 ## 部署

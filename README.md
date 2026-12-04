@@ -17,7 +17,7 @@ Every term has an interactive, animated or static figure, because most of these 
 |---|---|
 | Game feel | coyote time, hitstop |
 | Animation & motion | impact frame |
-| Visual art & aesthetics | chiaroscuro, atmospheric perspective, edge control, value over hue, notan |
+| Painting & visual art | notan |
 | Interaction design | perceived latency, optimistic UI, progressive disclosure, information scent |
 | Web & front end | graceful degradation |
 | Concurrency & distributed systems | liveness, deadlock freedom, linearizability |
@@ -52,7 +52,7 @@ src/styles/themes/default.css     the theme: every colour, font and radius
 src/i18n/ui.ts                    interface strings in both languages
 ```
 
-- To add a term, see [CONTRIBUTING.md](CONTRIBUTING.md).
+- To add a term, read the admission test in [AGENTS.md](AGENTS.md), then follow [CONTRIBUTING.md](CONTRIBUTING.md).
 - To change the look, see [docs/THEMING.md](docs/THEMING.md).
 
 ## Deploy

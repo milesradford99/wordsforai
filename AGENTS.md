@@ -1,0 +1,57 @@
+# AGENTS.md
+
+Instructions for AI agents (and people) adding or editing terms in this repository. Read this before writing an entry. [CONTRIBUTING.md](CONTRIBUTING.md) covers the mechanics (files, front matter, figures, build); this file covers what deserves to be an entry at all.
+
+## What the site is for
+
+"The limits of my language mean the limits of my world." Each entry names something a person could not ask for before they had the word. Every term must work in two directions:
+
+- as an **acceptance criterion** for something an AI delivered (code, a UI, an image, a text): you can look at the output and say pass or fail;
+- as a **revision prompt**: naming the term, with its number or rule, gets a better second attempt.
+
+The shape every entry should support is **term → measurable parameter or rule → acceptance check**.
+
+## The admission test
+
+A term is added only if it passes the first three questions. The fourth decides between two candidates.
+
+1. **AI really gets it wrong.** Without being told the word, does AI output regularly miss this or get it wrong? If AI already does it by default, the word has no leverage. Name the concrete failure in the entry ("AI-written platformers have no coyote time", "`[].every()` returns true, so an empty order ships").
+2. **It can be checked.** You can write at least one check that gives pass or fail, preferably with a number (ms, frames, ratio, count) or a test that runs against the output. "Squint and see if it feels right" does not count.
+3. **It is quality, not taste.** Lacking it is a defect, not just a different style. A style word (chiaroscuro, film noir, minimalism) can be a good prompt word, but it is not an evaluation criterion, so it does not belong here.
+4. **It widens thinking.** It names something specific the reader could not say before, not a synonym for "make it better" ("robust", "clean", "consistent").
+
+### Reject or rework when
+
+- **Too broad.** If the honest check is a list of unrelated things, pick the narrower term the failures actually share. Example: most "stale data" bugs in AI-built apps are read-your-writes failures, not linearizability.
+- **Wrong audience.** The term is real, but the failure only happens in systems people rarely ask AI to build. Prefer the everyday form of the same idea.
+- **AI does it by default.** Example: image models already add atmospheric haze to distant mountains.
+- **A maxim, not a term.** "Value over hue" is a saying; the standard term is value structure. Use the name practitioners use.
+- **A near duplicate.** If two entries share the same check, merge them and keep the better-known name as the slug, the other as an alias.
+
+## Checks that AI can run
+
+The "How to check it" table should lead with checks an AI can run on its own output:
+
+- automated tests with concrete inputs (90 ms jumps, 160 ms falls; empty, partial and full order);
+- measurements against a threshold (INP ≤ 200 ms, contrast ≥ 4.5:1, CLS ≤ 0.1);
+- fault injection (block this request, throw in that widget, disable JavaScript) with the expected result;
+- image operations (threshold to two values, convert to greyscale) with what must still be visible.
+
+User research, analytics and expert judgement can follow, but an entry whose only checks are those fails rule 2.
+
+The `<Prompt>` must contain the number or rule from the check, so pasting it to an AI produces something the check can verify.
+
+## Classification
+
+- One tree only: field → discipline → topic (`src/data/taxonomy.ts`). No tags or parallel categories.
+- File by ancestry: the discipline where the word was coined and is standard vocabulary.
+- **Topics:** open one only when at least two terms already share it and you can name a third. A topic left with one term is folded back into the discipline's "General".
+- **Visual design vs painting:** words coined for screens and print (layout, type, UI colour, contrast) go under Design › Visual design. Words coined by painters go under Media & arts › Painting & visual art, even when the check also applies to UI.
+- `lever` describes what the term is: use `anti-pattern` only for a named mistake, not for a fact that people misuse (vacuous truth is a `property`).
+
+## Before you open a pull request
+
+- Run the admission test on every new term and say in the PR description, for each one, what AI gets wrong and which check proves it.
+- Every number has a source you opened; no citations from memory.
+- English file first, idiomatic Chinese second.
+- No italics anywhere; `npm run build` enforces it.

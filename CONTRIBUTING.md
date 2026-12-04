@@ -2,11 +2,13 @@
 
 A term belongs here if knowing its name changes what you can ask for. The test: can you write a vague request and a precise one side by side, where the precise one names this term, gives a number or a clear check, and an AI (or a colleague) could build it?
 
+Before writing an entry, run the admission test in [AGENTS.md](AGENTS.md): AI must really get it wrong, it must be checkable, it must be quality rather than taste, and it should widen what you can say.
+
 ## Rules
 
 1. **One place, by ancestry.** A term lives in exactly one spot in a three-level tree, field → discipline → topic (`src/data/taxonomy.ts`). Choose the discipline where the word was coined and is standard vocabulary, not the industry that uses it most: linearizability belongs to distributed systems even though banks rely on it. Set `discipline` and `topic` in the English front matter; leave `topic` out to use the discipline’s “General”.
    - **One classification only.** The tree is the only way terms are grouped and browsed. There are no industry tags or other parallel categories. `lever` and `family` are descriptive fields shown on the term page, not navigation.
-   - **Growing the tree:** the nine fields are fixed. Add a discipline or topic to `taxonomy.ts` when you can name a few terms that will share it; until then use “General”. Pages only show disciplines and topics that hold terms.
+   - **Growing the tree:** the nine fields are fixed. Add a discipline when a term needs it. Open a topic only when at least two terms already share it and you can name a third; a topic left with one term goes back to “General”. Pages only show disciplines and topics that hold terms.
    - **Moving a term** only changes its front matter. Term URLs (`/terms/<slug>/`) never include the taxonomy, so no link breaks.
 2. **Numbers or checks are required.** If the term has a typical value, give it with a source. If it’s a principle or property, describe the concrete constraints and checks—don’t force a fake “Numbers” table.
 3. **Every source is opened.** Don’t cite from memory. Each factual claim gets a `<Cite n={…} />` pointing at the `sources` list.

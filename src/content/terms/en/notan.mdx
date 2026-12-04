@@ -2,8 +2,7 @@
 term: notan
 zh: 浓淡构图
 discipline: visual-art
-topic: light-value
-aliases: [dark-light design, two-value study]
+aliases: [dark-light design, two-value study, value structure, value over hue]
 summary: Reducing an image to ==linked masses of pure black and pure white (or 2–3 flat tones)== to test whether the underlying composition actually holds together.
 lever: [pattern]
 typical: 2 or 3 flat values
@@ -13,7 +12,8 @@ symptoms:
   - the image is full of detail but feels cluttered from afar
   - the composition falls apart as a thumbnail
   - darks and lights are scattered evenly like confetti
-related: [value-over-hue, chiaroscuro, edge-control]
+  - the colours look nice individually but turn muddy together
+  - the red and green status colours look the same in greyscale
 sources:
   - title: Wikipedia, Notan
     url: https://en.wikipedia.org/wiki/Notan
@@ -21,6 +21,15 @@ sources:
   - title: Arthur Wesley Dow, “Composition” (1899)
     url: https://archive.org/details/compositionserie00dowarich
     note: Notan as one of the three core elements of visual composition alongside line and colour
+  - title: Wikipedia, Lightness (color)
+    url: https://en.wikipedia.org/wiki/Lightness
+    note: perceived lightness / value as the structural axis of visual perception
+  - title: Draw Paint Academy, “Value in Art”
+    url: https://drawpaintacademy.com/value/
+    note: why value structure determines readability more than hue choice
+  - title: W3C, Understanding SC 1.4.3 Contrast (Minimum)
+    url: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+    note: 4.5:1 for body text, 3:1 for large text; computed from relative luminance, not hue
 updated: 2026-12
 ---
 import Figure from '../../../components/Figure.astro';
@@ -30,6 +39,7 @@ import Cards from '../../../components/Cards.astro';
 import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import NotanDemo from '../../../components/visuals/NotanDemo.astro';
+import ValueOverHueDemo from '../../../components/visuals/ValueOverHueDemo.astro';
 
 <Figure n={1} kind="interactive" caption="Collapse the scene to 2-value Notan, then compare grouped masses against scattered patches." flush>
   <NotanDemo />
@@ -49,10 +59,20 @@ You spend hours rendering textures, leaves, and highlights—then step back thre
 - **Unequal proportion**: decide upfront whether the piece is predominantly light with dark accents or predominantly dark with light openings.
 - **Thumbnail readability**: a good Notan still reads cleanly at postage-stamp size.
 
+## Value before hue
+
+Notan is the extreme case of a wider rule painters sum up as **value does the work, colour gets the credit**. *Value* is how light or dark a patch is, and the eye reads shape, depth and focus mainly from value steps; hue mostly sets mood.<Cite n={3} /><Cite n={4} /> So settle the 2–4 value steps first, then choose colours inside them. Hues carry their own value: pure yellow sits near white and pure blue sits dark, so two saturated colours can be far apart in value or, worse, identical.
+
+<Figure n={2} kind="interactive" caption="Try the wild hue palette, then the flat-value palette, and switch on greyscale to see which one holds up." flush>
+  <ValueOverHueDemo />
+</Figure>
+
+Interfaces run on the same law. Text contrast is measured from relative luminance, not hue: at least 4.5:1 for body text and 3:1 for large text.<Cite n={5} /> A red error and a green success badge of equal lightness look different to you and identical in greyscale, and to many colour-blind readers.
+
 ## Easily confused
 
 <Cards>
-  <Card term="chiaroscuro" field="lighting">Describes *how light models three-dimensional form* in space. Notan treats the canvas as a flat 2D pattern of dark and light shapes.</Card>
+  <Card term="chiaroscuro" field="lighting">A lighting style: one strong light carving form out of deep shadow. Notan is not a style but a test any image, bright or dark, should pass.</Card>
   <Card term="silhouette" field="character design">Checks the clarity of a single subject’s outline; Notan checks the dark-light balance of the entire frame.</Card>
 </Cards>
 
@@ -61,6 +81,7 @@ You spend hours rendering textures, leaves, and highlights—then step back thre
 1. **Salt-and-pepper distribution** — sprinkling small dark and light spots evenly across the whole canvas so there is no dominant resting area.
 2. **Treating every object as an isolated island** — refusing to let shadows connect across separate objects breaks the big shape rhythm.
 3. **Jumping straight into rendering** — polishing textures before verifying the 2-value layout.
+4. **Separating things by hue alone** — every colour parked in the 40–60% mid-grey band, so subject and background, or two status colours, merge once colour is removed.
 
 ## How to check it
 
@@ -69,11 +90,17 @@ You spend hours rendering textures, leaves, and highlights—then step back thre
 | Threshold the image into 2 flat tones (pure black and white) | <span class="ok">✓</span> large connected shapes still form a clear, readable design |
 | Check the dark-to-light balance | <span class="ok">✓</span> one tone clearly dominates instead of a 50/50 checkerboard |
 | Shrink the 2-value view to thumbnail size | <span class="ok">✓</span> focal area remains obvious immediately |
+| Convert to greyscale | <span class="ok">✓</span> subject and background, and every pair of status colours, are still told apart |
+| Measure text contrast (any contrast checker) | <span class="ok">✓</span> ≥ 4.5:1 for body text, ≥ 3:1 for large text |
 
 ## Say it to an AI
 
 <Prompt vague="Make the composition cleaner and less busy.">
 Organise this landscape around a strong 2-value Notan structure: group the foreground hills, trees, and shadows into one linked dark mass covering roughly two-thirds of the lower-left frame, carved by a bright winding river and open pale sky that pull the eye toward the focal boat. Avoid scattering small dark and light patches evenly across the canvas—keep the big dark and light shapes clean enough to read as a pure black-and-white woodblock print.
+</Prompt>
+
+<Prompt vague="The dashboard looks busy and the statuses are hard to tell apart.">
+Fix the value structure of this dashboard before touching hues: page background lightest, cards one clear step darker or lighter, primary numbers darkest. Status badges must differ in lightness as well as colour (check them in greyscale) and pair the colour with an icon or word. All text must meet 4.5:1 contrast (3:1 for large text); list any pair that fails.
 </Prompt>
 
 ## In other fields

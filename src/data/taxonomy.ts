@@ -9,8 +9,9 @@
 // - Fields are a fixed list. Adding one is a project decision.
 // - A discipline or topic must be listed here before a term uses it. Pages only
 //   show the ones that have terms, so listing ahead of time is free.
-// - Open a topic when you can name a few terms that will share it; until then
-//   use the discipline's "general" topic.
+// - Open a topic only when at least two terms already share it and you can name
+//   a third; until then use the discipline's "general" topic. A topic holding a
+//   single term is folded back into "general".
 // - Term URLs never contain the taxonomy, so reclassifying breaks no link.
 // - Each field has a colour token, --field-<id>, in every theme file.
 
@@ -31,9 +32,8 @@ export const FIELDS: Field[] = [
       d('software-engineering', 'Software engineering', '软件工程'),
       d('distributed-systems', 'Concurrency & distributed systems', '并发与分布式系统', [
         t('correctness', 'Correctness properties', '正确性性质'),
-        t('consistency', 'Consistency models', '一致性模型'),
       ]),
-      d('web', 'Web & front end', '网页与前端', [t('resilience', 'Resilience', '健壮性')]),
+      d('web', 'Web & front end', '网页与前端'),
       d('data-ai', 'Data & AI', '数据与 AI'),
       d('security', 'Security', '安全'),
     ],
@@ -44,9 +44,10 @@ export const FIELDS: Field[] = [
     disciplines: [
       d('interaction-design', 'Interaction design', '交互设计', [
         t('responsiveness', 'Responsiveness & feedback', '响应与反馈'),
-        t('presentation', 'Presenting information', '信息呈现'),
       ]),
-      d('information-architecture', 'Information architecture', '信息架构', [t('navigation', 'Navigation & wayfinding', '导航与寻路')]),
+      d('information-architecture', 'Information architecture', '信息架构'),
+      // Visual design: words coined for screens and print (layout, type, UI colour and contrast).
+      // Words coined by painters go under Media & arts › Painting, even when the check also applies to UI.
       d('visual-design', 'Visual design', '视觉设计'),
       d('accessibility', 'Accessibility', '无障碍'),
     ],
@@ -56,11 +57,8 @@ export const FIELDS: Field[] = [
     blurb: { en: 'Games, animation, painting, film, sound and writing: the craft of making people feel something.', zh: '游戏、动画、绘画、影视、声音和写作：让人产生感受的手艺。' },
     disciplines: [
       d('game-design', 'Game design', '游戏设计', [t('game-feel', 'Game feel', '手感')]),
-      d('animation', 'Animation', '动画', [t('timing', 'Timing & emphasis', '节奏与强调')]),
-      d('visual-art', 'Painting & visual art', '绘画与视觉艺术', [
-        t('light-value', 'Light & value', '光影与明度'),
-        t('space-focus', 'Space & focus', '空间与焦点'),
-      ]),
+      d('animation', 'Animation', '动画'),
+      d('visual-art', 'Painting & visual art', '绘画与视觉艺术'),
       d('film', 'Film & video', '影视'),
       d('sound', 'Sound & music', '声音与音乐'),
       d('writing', 'Writing', '写作'),
@@ -70,7 +68,7 @@ export const FIELDS: Field[] = [
     id: 'science-math', en: 'Science & mathematics', zh: '科学与数学',
     blurb: { en: 'Logic, probability and the natural sciences.', zh: '逻辑、概率和自然科学。' },
     disciplines: [
-      d('logic', 'Logic', '逻辑', [t('quantifiers', 'Quantifiers', '量词')]),
+      d('logic', 'Logic', '逻辑'),
       d('statistics', 'Probability & statistics', '概率统计'),
       d('physics', 'Physics', '物理'),
     ],
