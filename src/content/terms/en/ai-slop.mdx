@@ -1,0 +1,83 @@
+---
+term: AI slop (UI)
+zh: AI 味
+discipline: visual-design
+aliases: [AI slop aesthetic, vibe-coded look, template look, distributional convergence, unchosen defaults]
+summary: "The look an interface gets when every visual decision is left at the model's most probable default: Inter, an indigo-to-violet gradient, a centred hero, three icon cards; ==six or more of these tells and it reads as a template==."
+lever: [anti-pattern]
+typical: ≤ 2 unchosen defaults; ≥ 6 = template
+family: unchosen defaults
+visuals: [interactive]
+symptoms:
+  - it looks like every other AI-made site
+  - why is everything purple
+  - the page looks generic
+  - looks like a template
+  - you can tell AI made it
+  - it has no personality
+related: [nested-cards, semantic-color, primary-action, flush-left, contrast-ratio, empty-state]
+sources:
+  - title: Anthropic, “Improving frontend design through Skills” (2025)
+    url: https://claude.com/blog/improving-frontend-design-through-skills
+    note: distributional convergence; without direction models sample the high-probability centre, e.g. Inter, purple gradients on white, minimal animation
+  - title: avoid-ai-design (GitHub README)
+    url: https://github.com/funboy322/avoid-ai-design
+    note: catalogue of tells by category (type, colour, layout, components, motion, copy); six or more distinct tells in a file is marked a template; a finding shows an unchosen default, not that a model wrote it
+  - title: Paul Bakaus, impeccable (GitHub README)
+    url: https://github.com/pbakaus/impeccable
+    note: named anti-patterns including Inter everywhere, purple-to-blue gradients, cards nested in cards, grey text on coloured backgrounds, an icon tile above every heading
+  - title: prg.sh, “Why Your AI Keeps Building the Same Purple Gradient Website” (2025)
+    url: https://prg.sh/ramblings/Why-Your-AI-Keeps-Building-the-Same-Purple-Gradient-Website
+    note: Tailwind UI's bg-indigo-500 default and Adam Wathan's August 2025 apology for it
+  - title: Jason Zhou, “Why AI Design Looks Generic”, Superdesign (2026)
+    url: https://superdesign.dev/blog/why-ai-design-looks-generic
+    note: "the “AI slop starter pack”: Inter/Roboto, indigo accent, centred hero with one CTA, three icon boxes, light grey background, rounded corners and subtle shadows everywhere"
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SlopDemo from '../../../components/visuals/SlopDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch the defaults off one at a time. Notice how much of the template feeling comes from the copy and the layout, not the colour." flush>
+  <SlopDemo />
+</Figure>
+
+## What it is
+
+Ask any model for "a landing page for my app" without further direction and you will get some version of the same page: a pale indigo-to-violet gradient, a pill badge saying "✨ Now with AI", a centred headline that says nothing specific, a gradient button, and three equal cards with an emoji, a two-word title and a one-line claim. Each choice is fine. Together they make a page nobody can tell apart from a thousand others.
+
+Anthropic calls the cause distributional convergence: when sampling, a model drifts to the high-probability centre of its training data, where safe, common design choices dominate.<Cite n={1} /> Some defaults have a traceable origin: Tailwind UI used `bg-indigo-500` for every button, a choice its author later apologised for.<Cite n={4} /> Designers now call the result AI slop. The useful part of the word is that it can be counted. Tools that audit generated front ends list the tells by category, and one marks a file with six or more as a template.<Cite n={2} />
+
+<Callout title="The defect is the unchosen default, not the colour purple">An indigo brand chosen on purpose is fine. What fails is a page where nobody decided anything: the font, palette, layout and copy are all whatever came out first. The check asks whether each of these was a decision.<Cite n={2} /></Callout>
+
+## The common tells
+
+| Area | Tell |
+|---|---|
+| Type | Inter (or Roboto) for everything, no display face<Cite n={3} /><Cite n={5} /> |
+| Colour | Indigo/violet accent, purple-to-blue gradients, gradient headline text, grey text on coloured backgrounds<Cite n={1} /><Cite n={2} /><Cite n={3} /> |
+| Layout | Centred hero with one button, three equal feature cards, cards inside cards<Cite n={2} /><Cite n={3} /><Cite n={5} /> |
+| Components | The same large radius and soft shadow on every element; an icon in a rounded square above every heading<Cite n={2} /><Cite n={3} /> |
+| Motion | The same fade-up on every section, bounce easing<Cite n={2} /> |
+| Copy | "Elevate", "Seamless", "Powerful"; "Trusted by 10,000+ teams" with no source<Cite n={2} /> |
+
+Several of these have their own entry with a stricter check: [nested cards](../nested-cards/), [semantic colour](../semantic-color/), [one primary action](../primary-action/), [flush left](../flush-left/), [contrast ratio](../contrast-ratio/).
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Count the tells in the table above on the page (or run a tell scanner) | <span class="ok">✓</span> at most 2, each one a stated decision; <span class="no">✕</span> 6 or more is a template |
+| Swap test: replace the product name in the hero with a competitor's | <span class="no">✕</span> if the headline is still true, it says nothing |
+| Grep the CSS for `indigo`, `violet`, `purple`, `#6366f1`, `#8b5cf6`, `background-clip: text` | <span class="ok">✓</span> none, unless the brand colour really is one of them |
+| List font families actually loaded | <span class="ok">✓</span> a display face chosen for this product, not only Inter / system UI |
+
+## Say it to an AI
+
+<Prompt vague="Make it look less generic.">
+Treat this as an AI slop audit. Before changing anything, list every default you see: font family, accent colour and gradients, hero layout and alignment, card pattern, radius and shadow, icon style, motion, and copy. Then replace each with a decision that fits this product (a weekly report tool for engineering teams): one display face plus a body face, one accent colour used only for actions, a left-aligned hero that says what the product does in concrete terms, and no emoji icons, gradient text, pill badges or three identical feature cards. Report how many tells remain; the target is 2 or fewer, each one justified.
+</Prompt>

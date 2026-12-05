@@ -1,0 +1,67 @@
+---
+term: primary action
+zh: 单一主操作
+discipline: interaction-design
+aliases: [one primary button, button hierarchy, call-to-action hierarchy, visual restraint]
+summary: "The one thing a screen most wants you to do, and the only one drawn as a filled accent button; ==one primary button per page or section==, everything else outlined or as text."
+lever: [principle]
+typical: 1 filled primary button per view
+family: visual hierarchy
+visuals: [interactive]
+symptoms:
+  - every button looks equally important
+  - I don't know where to click first
+  - the page is shouting
+  - everything is highlighted so nothing is
+  - the delete button is as loud as save
+related: [signifier, ai-slop, type-scale]
+sources:
+  - title: Australian Government Design System (Agriculture), Button
+    url: https://design-system.agriculture.gov.au/components/button
+    note: "“use only one Primary button on a page”; more than one Secondary or Tertiary is fine"
+  - title: Živilė Ma, “Why All Vibe-Coded Designs Look the Same” (2025)
+    url: https://aimadethis.substack.com/p/why-all-vibecoded-designs-look-the
+    note: models don't learn “that only one part of the layout should attract attention”; background and cards compete for focus
+  - title: "Kosta Canatselis, “Spot the Slop: A UI Designer's Guide to Fixing AI Defaults” (2026)"
+    url: https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c
+    note: "“uniform everything” flattens hierarchy; make the primary element larger and heavier and let the rest recede"
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import PrimaryActionDemo from '../../../components/visuals/PrimaryActionDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Turn on the blur. With four primary buttons you see four blobs; with one, you know where to click before you can read anything." flush>
+  <PrimaryActionDemo />
+</Figure>
+
+## What it is
+
+AI-built toolbars and forms have a habit of styling every action the same: Publish, Share, Export and Delete all as solid accent buttons in a row. Each one is a button, so each gets the button style. The result is a screen with no answer to "what am I supposed to do here?", and a destructive action that looks exactly as inviting as the main one.
+
+Designers fix this with a button hierarchy built around a single primary action: the one most people should take next is the only filled accent button, a second likely action is outlined, and the rest are text buttons. Design systems state it as a rule: one primary button on a page; several secondary or tertiary are fine.<Cite n={1} /> Critics of generated UI describe the same gap from the other side: models learn the parts of a page but not that only one of them should pull attention.<Cite n={2} /><Cite n={3} />
+
+## Key rules
+
+- **One filled accent button per page or per independent section** (a dialog, a card with its own task). Some pages have none.<Cite n={1} />
+- **Second most likely action: outlined.** Everything else: text button or overflow menu.
+- **Destructive actions are never primary** unless the whole screen is a confirmation of that action.
+- **Squint test.** Blur the screen; the primary action should be the one blob that stands out.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Count elements with the primary button style in each page, dialog and independent card | <span class="ok">✓</span> ≤ 1 per scope |
+| Blur a screenshot by 6–8 px and list the accent-coloured blobs | <span class="ok">✓</span> one, and it is the intended action |
+| Delete, Remove, Cancel subscription | <span class="no">✕</span> never the filled accent button next to a neutral action |
+
+## Say it to an AI
+
+<Prompt vague="Make the buttons look better.">
+Set up a button hierarchy on this screen with a single primary action: Publish is the only filled accent button; Share is outlined; Export is a text button; Delete moves into the overflow menu in muted text and gets a confirmation. Apply the same rule to every dialog: at most one filled primary per page or dialog. Check by counting elements with the primary button class per scope (must be ≤ 1) and by blurring a screenshot 8 px: only one accent blob should remain.
+</Prompt>

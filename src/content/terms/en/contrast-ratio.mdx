@@ -14,7 +14,7 @@ symptoms:
   - I can't see where the input box is
   - the placeholder is so faint
   - dark mode text is muddy
-related: [notan, signifier]
+related: [notan, signifier, ai-slop, semantic-color]
 sources:
   - title: W3C, Understanding SC 1.4.3 Contrast (Minimum), WCAG 2.2
     url: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
@@ -22,6 +22,9 @@ sources:
   - title: W3C, Understanding SC 1.4.11 Non-text Contrast, WCAG 2.2
     url: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
     note: 3:1 for the visual information that identifies controls and their states, such as an input's only border
+  - title: Paul Bakaus, impeccable (GitHub README)
+    url: https://github.com/pbakaus/impeccable
+    note: lists grey text on coloured backgrounds among recurring AI-generated UI problems
 updated: 2026-12
 ---
 import Figure from '../../../components/Figure.astro';
@@ -38,7 +41,7 @@ import ContrastDemo from '../../../components/visuals/ContrastDemo.astro';
 
 ## What it is
 
-Ask an AI for a "clean, modern" sign-in page and you tend to get the same palette: a near-black heading, then everything else in soft grey. The subtitle is `#9CA3AF` on white, the placeholder lighter still, and the input is a 1 px border at `#E5E7EB` that disappears on a cheap laptop screen. It looks calm in a screenshot and is hard to use anywhere with glare.
+Ask an AI for a "clean, modern" sign-in page and you tend to get the same palette: a near-black heading, then everything else in soft grey. The subtitle is `#9CA3AF` on white, the placeholder lighter still, and the input is a 1 px border at `#E5E7EB` that disappears on a cheap laptop screen. It looks calm in a screenshot and is hard to use anywhere with glare. Anti-slop rule sets list grey text on coloured backgrounds among the recurring problems of generated UI.<Cite n={3} />
 
 Contrast ratio turns "is this readable?" into a number. Take the relative luminance of the two colours, add 0.05 to each, and divide the lighter by the darker. Two identical colours give 1:1; black on white gives 21:1. Because it is computed from luminance, a saturated red and a saturated green can score almost the same, which is why hue alone never carries meaning.
 

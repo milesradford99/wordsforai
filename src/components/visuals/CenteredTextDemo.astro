@@ -1,0 +1,49 @@
+---
+/** Interactive: a feature section set centred or flush left. The counter finds text blocks of three or more rendered lines that are centred, the check from the entry. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { c: '全部居中', l: '标题居中，正文左对齐', count: '居中的多行文字块（≥ 3 行）', h: '离线也能记账', p: '没有网络时，记录会先存在手机里。恢复连接后自动同步，冲突的条目会单独列出来让你确认，不会悄悄覆盖。即使在地铁里连续记一周，也不会丢一条。',
+      li: ['离线时照常新增、修改、删除', '联网后 30 秒内完成同步', '同一条被两台设备改过时，让你挑一个版本'] }
+  : { c: 'Everything centred', l: 'Title centred, text flush left', count: 'Centred text blocks of 3+ lines', h: 'Works offline', p: 'With no connection, entries are saved on your phone first. When you are back online they sync automatically, and anything that conflicts is listed separately for you to confirm instead of being silently overwritten. A week of entries on the underground loses nothing.',
+      li: ['Add, edit and delete as usual while offline', 'Sync finishes within 30 seconds of reconnecting', 'If two devices changed the same entry, you pick which one wins'] };
+---
+<div class="ct cen" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <section class="sec">
+      <p class="h">{L.h}</p>
+      <p class="p blk">{L.p}</p>
+      <ul class="blk">{L.li.map((x) => <li>{x}</li>)}</ul>
+    </section>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="cen" aria-pressed="true">{L.c}</button><button type="button" data-m="left" aria-pressed="false">{L.l}</button></div>
+    <p class="cnt" aria-live="polite">{L.count} <b data-n></b></p>
+  </div></div>
+</div>
+<style>
+  .stage{padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;justify-content:center}
+  .sec{width:100%;max-width:460px;background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:22px 24px}
+  .h{margin:0 0 10px;font-size:22px;font-weight:700;text-align:center}
+  .p{margin:0 0 12px;line-height:1.6}
+  ul{margin:0;padding-left:20px;line-height:1.6}
+  .ct.cen .blk{text-align:center}
+  .ct.cen ul{list-style-position:inside;padding-left:0}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px}
+  .cnt b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ct')) {
+    const n = root.querySelector('[data-n]')!;
+    const count = () => {
+      let c = 0;
+      for (const el of root.querySelectorAll<HTMLElement>('.sec p, .sec li')) {
+        const s = getComputedStyle(el), lines = Math.round(el.getBoundingClientRect().height / parseFloat(s.lineHeight));
+        if (s.textAlign === 'center' && lines >= 3) c++;
+      }
+      // the list counts as one block if any of its items is a centred multi-line run
+      n.textContent = String(c);
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { root.classList.toggle('cen', b.dataset.m === 'cen'); root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); count(); };
+    count(); new ResizeObserver(count).observe(root);
+  }
+</script>

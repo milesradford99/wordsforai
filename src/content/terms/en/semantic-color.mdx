@@ -1,0 +1,67 @@
+---
+term: semantic colour
+zh: 语义色
+discipline: visual-design
+aliases: [semantic color, colour roles, color roles, semantic tokens, functional colour]
+summary: "Every colour on screen has a job (act here, success, warning, danger, neutral) and is applied through a token named for that job; ==one accent hue, used only where you can act==, and no colour that is there only to look nice."
+lever: [principle]
+typical: 1 accent hue + status colours; 0 hard-coded colours
+family: colour system
+visuals: [interactive]
+symptoms:
+  - too many colours
+  - the page looks like a rainbow
+  - I can't tell what the colours mean
+  - the link is green and the success message is green too
+  - everything is purple
+related: [ai-slop, primary-action, contrast-ratio, notan]
+sources:
+  - title: "Kosta Canatselis, “Spot the Slop: A UI Designer's Guide to Fixing AI Defaults” (2026)"
+    url: https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c
+    note: purple-to-blue gradients stand in for a colour system; “Use colour semantically, not decoratively”; name colours by function
+  - title: "925 Studios, “AI Slop Web Design: Complete Guide” (2026)"
+    url: https://www.925studios.co/blog/ai-slop-web-design-guide
+    note: replace decorative gradients with a semantic colour system built on named CSS custom properties
+  - title: Anthropic, “Improving frontend design through Skills” (2025)
+    url: https://claude.com/blog/improving-frontend-design-through-skills
+    note: "“Dominant colors with sharp accents outperform timid, evenly-distributed palettes”; use CSS variables for a cohesive palette"
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SemanticColorDemo from '../../../components/visuals/SemanticColorDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Nine hues that mean nothing, or three that each mean one thing." flush>
+  <SemanticColorDemo />
+</Figure>
+
+## What it is
+
+Generated UI tends to colour by element: a violet title, a pink status pill, a teal "overdue" line, an amber-to-pink progress bar, a green link and a gradient button. Each colour was picked to look pleasant. None of them tells you anything, and when a real warning appears it has to compete with all of them.
+
+Semantic colour reverses the order: decide the roles first, then give each role one colour. Typical roles are the accent (where you can act), success, warning, danger, and a ramp of neutrals for everything else. Designers critiquing AI output put it as "use colour semantically, not decoratively", with colours named by function in CSS variables rather than chosen per element.<Cite n={1} /><Cite n={2} /> Anthropic's own guidance points the same way: one dominant colour with sharp accents beats a timid, evenly spread palette.<Cite n={3} />
+
+## Key rules
+
+- **Name tokens by role**, not by hue: `--color-action`, `--color-danger`, `--color-text-muted`, never `--purple-500` in a component.
+- **One accent hue**, reserved for interactive things and the current selection. Status colours (green, amber, red) only for status.
+- **The same meaning, the same colour**, everywhere: if red means danger, nothing decorative is red.
+- **No decorative gradients** on buttons, text or progress bars unless the brand calls for one.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Grep components for raw colour literals (`#`, `rgb(`, `hsl(`, Tailwind palette classes like `text-purple-600`) | <span class="ok">✓</span> 0 outside the token file |
+| List distinct hues in the rendered page (ignoring neutrals) and give each one a role | <span class="ok">✓</span> every hue has exactly one role; one accent |
+| Find an element with the accent colour that you can't click or select | <span class="no">✕</span> none |
+
+## Say it to an AI
+
+<Prompt vague="The colours feel random.">
+Rebuild the colours as a semantic system. Define tokens by role only: --color-action (our one accent), --color-success, --color-warning, --color-danger, and a neutral ramp for text, borders and surfaces. Replace every hard-coded colour and Tailwind palette class in components with a token. The accent goes only on things you can click or the current selection; status colours only on status. Remove decorative gradients. Then grep the components: 0 raw colour values outside the token file, and list each hue on the page with its single role.
+</Prompt>

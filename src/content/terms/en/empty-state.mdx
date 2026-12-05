@@ -14,11 +14,14 @@ symptoms:
   - I didn't know if it was still loading
   - it shows undefined
   - new users see an empty dashboard and leave
-related: [vacuously-true, perceived-latency, graceful-degradation]
+related: [vacuously-true, perceived-latency, graceful-degradation, ai-slop]
 sources:
   - title: "Kate Kaplan, “Designing Empty States in Complex Applications: 3 Guidelines”, Nielsen Norman Group (2021)"
     url: https://www.nngroup.com/articles/empty-state-interface-design/
     note: communicate system status, help learnability, provide direct pathways; blank log panel and premature “No records” failures
+  - title: "Kosta Canatselis, “Spot the Slop: A UI Designer's Guide to Fixing AI Defaults” (2026)"
+    url: https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c
+    note: "“Missing states”: only the happy path with data is designed; design empty, loading and error states deliberately"
 updated: 2026-12
 ---
 import Figure from '../../../components/Figure.astro';
@@ -35,7 +38,7 @@ import EmptyStateDemo from '../../../components/visuals/EmptyStateDemo.astro';
 
 ## What it is
 
-AI writes the list view for the case it was shown: rows of data. Everything else falls through. With zero rows the table renders a header and nothing below it; a failed fetch leaves `undefined` on screen; and the "No data" message is rendered from the initial empty array, so it flashes up before the real rows arrive.
+AI writes the list view for the case it was shown: rows of data. Everything else falls through. With zero rows the table renders a header and nothing below it; a failed fetch leaves `undefined` on screen; and the "No data" message is rendered from the initial empty array, so it flashes up before the real rows arrive. Designers reviewing AI output name this directly: only the happy path gets designed.<Cite n={2} />
 
 An empty state is the screen for those cases, and it is several screens, not one, because "nothing here" has different causes that need different answers. NN/g's guidelines boil down to three jobs: say what the system is doing, teach what belongs here, and give a direct path to fill it.<Cite n={1} /> A totally blank container is the worst option: in their studies people couldn't tell whether there were no results, an error or a slow load, and kept refreshing.<Cite n={1} />
 

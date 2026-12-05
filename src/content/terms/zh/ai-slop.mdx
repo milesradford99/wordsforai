@@ -1,0 +1,60 @@
+---
+pos: 名词
+aliases: [AI slop, AI 垃圾审美, 模板感, vibe coding 味, 分布收敛]
+summary: "界面里每个视觉决定都停在模型最可能的默认值上：Inter 字体、靛蓝到紫的渐变、居中的首屏、三张图标卡片……==命中 6 个以上，一看就是模板==。"
+typical: 未经选择的默认 ≤ 2 个；≥ 6 即模板
+family: 未经选择的默认值
+symptoms:
+  - 看起来和别的 AI 做的网站一模一样
+  - 为什么什么都是紫色的
+  - 页面很普通、没特点
+  - 像套模板
+  - 一眼就看得出是 AI 做的
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SlopDemo from '../../../components/visuals/SlopDemo.astro';
+
+<Figure n={1} kind="interactive" caption="一项一项关掉这些默认值。你会发现模板感更多来自文案和布局，而不是颜色。" flush>
+  <SlopDemo />
+</Figure>
+
+## 这是什么
+
+不给任何方向，直接让模型“给我的应用做个落地页”，得到的几乎总是同一张页面：淡淡的靛蓝到紫色渐变，一个写着“✨ 全新 AI 驱动”的胶囊徽章，居中的大标题说了等于没说，一个渐变按钮，下面三张一样大的卡片，每张一个 emoji、两个字的标题、一句口号。单看每个选择都没错，放在一起，就和成千上万个页面分不出来。
+
+Anthropic 把原因叫做分布收敛（distributional convergence）：采样时模型会滑向训练数据里概率最高的中心，而那里全是安全、常见的设计选择。<Cite n={1} /> 有些默认值的来源还能追溯：Tailwind UI 当年所有按钮都用 `bg-indigo-500`，作者后来专门为此道过歉。<Cite n={4} /> 设计圈现在管这种结果叫 AI slop，中文常说“AI 味”。这个词好用的地方在于它能数：审查生成前端的工具按类别列出了这些特征，其中一个工具把命中 6 个以上的文件直接标为模板。<Cite n={2} />
+
+<Callout title="毛病在于“没人选过”，不在于紫色本身">品牌色本来就是靛蓝，那完全没问题。不及格的是一张没人做过任何决定的页面：字体、配色、布局、文案，全是第一次生成出来的样子。验收要问的是，每一项是不是一个决定<Cite n={2} /></Callout>
+
+## 常见特征
+
+| 方面 | 特征 |
+|---|---|
+| 字体 | 全站只用 Inter（或 Roboto），没有标题字体<Cite n={3} /><Cite n={5} /> |
+| 颜色 | 靛蓝/紫色强调色、紫到蓝的渐变、渐变色标题字、彩色背景上的灰字<Cite n={1} /><Cite n={2} /><Cite n={3} /> |
+| 布局 | 居中首屏配一个按钮、三张一样的特性卡、卡片套卡片<Cite n={2} /><Cite n={3} /><Cite n={5} /> |
+| 组件 | 所有元素同一个大圆角加柔和阴影；每个标题上面一个圆角方块图标<Cite n={2} /><Cite n={3} /> |
+| 动效 | 每个区块都是同样的上浮淡入，弹跳缓动<Cite n={2} /> |
+| 文案 | “赋能”“无缝”“强大”；没有出处的“10,000+ 团队的信赖”<Cite n={2} /> |
+
+其中几项有自己的词条，检查更严格：[卡片套卡片](../nested-cards/)、[语义色](../semantic-color/)、[单一主操作](../primary-action/)、[左对齐](../flush-left/)、[对比度](../contrast-ratio/)。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 对照上表数页面上的特征（或跑一个特征扫描器） | <span class="ok">✓</span> 最多 2 个，且每个都是说得出理由的决定；<span class="no">✕</span> 6 个以上就是模板 |
+| 替换测试：把首屏里的产品名换成竞品的名字 | <span class="no">✕</span> 标题依然成立，说明它什么都没说 |
+| 在 CSS 里搜 `indigo`、`violet`、`purple`、`#6366f1`、`#8b5cf6`、`background-clip: text` | <span class="ok">✓</span> 一个都没有，除非品牌色确实如此 |
+| 列出实际加载的字体 | <span class="ok">✓</span> 有为这个产品选的标题字体，而不是只有 Inter 或系统字体 |
+
+## 怎么对 AI 说
+
+<Prompt vague="做得不要那么普通。">
+按“AI 味”审查这个页面。先别改，列出你看到的每一个默认值：字体、强调色和渐变、首屏布局和对齐、卡片样式、圆角和阴影、图标风格、动效、文案。然后把每一项换成适合这个产品（给研发团队的自动周报工具）的决定：一个标题字体加一个正文字体；只有一个强调色，只用在可操作的地方；首屏左对齐，用具体的话说清产品做什么；不要 emoji 图标、渐变文字、胶囊徽章和三张一样的特性卡。最后报告还剩几个特征：目标是 2 个以内，每个都说明理由。
+</Prompt>

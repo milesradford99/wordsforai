@@ -1,0 +1,56 @@
+---
+/** Interactive: the same usage panel built as cards inside cards inside cards, or as one surface structured by space and dividers. The counter runs the check from the entry: boxed elements (border or shadow) that sit inside another boxed element. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { nest: '卡片套卡片', flat: '一层容器 + 留白', count: '嵌套的框', title: '本月用量', m: [['API 调用', '128,400', '较上月 +12%'], ['存储', '42 GB', '上限 100 GB'], ['席位', '18 / 25', '剩 7 个']] }
+  : { nest: 'Cards in cards', flat: 'One surface + space', count: 'Nested boxes', title: 'Usage this month', m: [['API calls', '128,400', '+12% on last month'], ['Storage', '42 GB', 'of 100 GB'], ['Seats', '18 / 25', '7 left']] };
+---
+<div class="nc nest" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <section class="outer box">
+      <p class="t">{L.title}</p>
+      <div class="grid">{L.m.map(([k, v, d]) => <div class="metric box"><span class="k">{k}</span><b>{v}</b><span class="chip box">{d}</span></div>)}</div>
+    </section>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="nest" aria-pressed="true">{L.nest}</button><button type="button" data-m="flat" aria-pressed="false">{L.flat}</button></div>
+    <p class="cnt" aria-live="polite">{L.count} <b data-n></b></p>
+  </div></div>
+</div>
+<style>
+  .stage{padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;justify-content:center}
+  .outer{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:18px}
+  .t{margin:0 0 12px;font-weight:650}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .metric{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .k{font-size:13px;color:var(--mute)}
+  .metric b{font-size:20px;font-variant-numeric:tabular-nums}
+  .chip{font-size:12px;color:var(--mute)}
+  .nc.nest .outer{box-shadow:var(--shadow)}
+  .nc.nest .metric{border:1px solid var(--hair);border-radius:12px;padding:12px;box-shadow:0 1px 3px #0000001a;background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
+  .nc.nest .chip{border:1px solid var(--hair);border-radius:8px;padding:6px 8px;background:var(--bg);box-shadow:0 1px 2px #0000000f}
+  .nc:not(.nest) .grid{gap:0}
+  .nc:not(.nest) .metric{padding:4px 16px}
+  .nc:not(.nest) .metric:first-child{padding-left:0}
+  .nc:not(.nest) .metric+.metric{border-left:1px solid var(--hair)}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px}
+  .cnt b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}.nc:not(.nest) .metric+.metric{border-left:0;border-top:1px solid var(--hair);padding:10px 0}.nc:not(.nest) .metric{padding:10px 0}}
+</style>
+<script>
+  // A "box" is anything with a visible border on all sides or a box-shadow.
+  const boxed = (el: Element) => { const s = getComputedStyle(el); return s.boxShadow !== 'none' || (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0 && parseFloat(s.borderBottomWidth) > 0); };
+  for (const root of document.querySelectorAll<HTMLElement>('.nc')) {
+    const n = root.querySelector('[data-n]')!, stage = root.querySelector('.stage')!;
+    const count = () => {
+      let c = 0;
+      for (const el of stage.querySelectorAll('*')) {
+        if (!boxed(el)) continue;
+        for (let p = el.parentElement; p && p !== stage; p = p.parentElement) if (boxed(p)) { c++; break; }
+      }
+      n.textContent = String(c);
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { root.classList.toggle('nest', b.dataset.m === 'nest'); root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); count(); };
+    count();
+  }
+</script>

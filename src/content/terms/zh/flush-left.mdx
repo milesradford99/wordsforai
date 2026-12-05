@@ -1,0 +1,48 @@
+---
+pos: 名词
+aliases: [flush left, ragged right, 段落居中, 文字居中]
+summary: 文字靠齐笔直的左边、右边自然参差；只有标题和短句可以居中，==三行以上的文字块绝不居中==，否则两边都参差，眼睛找不到每行的起点。
+typical: 3 行以上的居中文字块 0 个
+family: 可读性
+symptoms:
+  - 这段文字很难读
+  - 落地页的文字排得像诗
+  - 所有东西都居中了
+  - 居中的列表看着很乱
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import CenteredTextDemo from '../../../components/visuals/CenteredTextDemo.astro';
+
+<Figure n={1} kind="interactive" caption="标题居中没问题；段落和列表也居中，两边就都参差了。" flush>
+  <CenteredTextDemo />
+</Figure>
+
+## 这是什么
+
+生成的落地页什么都居中：大标题、下面四行的介绍、特性说明，连项目符号列表都居中。手机上看着对称；但只要文字一长，就更难读，因为每一行的起点都不一样，眼睛没地方回去。
+
+排版师把正文设成左齐右不齐（flush left, ragged right）：左边笔直，右边参差。居中只给短句和标题；整块文字不应该居中，因为两边都会变得参差。<Cite n={1} /> 居中的首屏又是生成界面被点名最多的特征之一，所以守住这条，页面看起来也会更像“做过决定”而不是“默认生成”。<Cite n={2} /><Cite n={3} />
+
+## 落地要点
+
+- 只有标题、一两行的副标题、按钮文字、居中图片下的图注可以居中。
+- 段落、列表、表单标签、卡片说明、表格文字：一律左对齐。
+- 项目符号列表永远不居中，否则每行的圆点都在不同位置。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 在 375px 和 1440px 下，对每个计算后 `text-align: center` 的 `p`、`li` 和文字容器，数渲染行数（高度 ÷ 行高） | <span class="ok">✓</span> 没有 3 行及以上的 |
+| 列表 | <span class="ok">✓</span> 从不居中 |
+
+## 怎么对 AI 说
+
+<Prompt vague="落地页的文字看着很累。">
+所有正文改成左对齐。首屏大标题和一两行的副标题可以保留居中；其余段落、列表、特性说明、卡片文字一律 text-align: left。项目符号列表绝不居中。改完在 375px 和 1440px 下检查：任何 text-align: center 的元素都不能渲染出 3 行或更多。
+</Prompt>
