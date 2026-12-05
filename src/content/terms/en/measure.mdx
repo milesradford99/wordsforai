@@ -1,0 +1,74 @@
+---
+term: measure
+zh: 行长
+discipline: visual-design
+topic: typography
+aliases: [line length, characters per line, CPL]
+summary: How many characters fit on one line of body text; ==45–75 characters==, about 66 ideal, and no more than 80 (40 for Chinese, Japanese or Korean).
+lever: [parameter]
+typical: 45–75 characters (CJK ≤ 40)
+family: readability
+visuals: [interactive]
+symptoms:
+  - on a big monitor the paragraphs are a mile wide
+  - I keep losing my place when reading
+  - the article feels tiring to read
+  - I read the same line twice
+related: [type-scale]
+sources:
+  - title: Robert Bringhurst, The Elements of Typographic Style, §2.1.2 (via webtypography.net)
+    url: http://webtypography.net/2.1.2
+    note: 45–75 characters satisfactory, 66 ideal, 40–50 for multi-column work
+  - title: W3C, Understanding SC 1.4.8 Visual Presentation, WCAG 2.2
+    url: https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html
+    note: width no more than 80 characters or glyphs (40 if CJK); long lines are a barrier for some readers
+  - title: "Baymard Institute, Readability: The Optimal Line Length"
+    url: https://baymard.com/blog/line-length-readability
+    note: recommends 50–75 characters; cites Emil Ruder's 50–60
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import MeasureDemo from '../../../components/visuals/MeasureDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Widen the column. The counter reads the longest line as it is actually rendered." flush>
+  <MeasureDemo />
+</Figure>
+
+## What it is
+
+AI-built blogs, docs pages and dashboards usually set the article container to `width: 100%` with some padding. On a phone it looks fine. On a 1440 px screen each line of 16 px text runs to 150 characters, and reading becomes work: at the end of every line the eye has to sweep all the way back and find the start of the next one.
+
+Typographers call the length of a line the measure. Bringhurst's rule of thumb is 45 to 75 characters for single-column text, with 66 as the ideal; WCAG's enhanced level caps it at 80, or 40 for Chinese, Japanese and Korean, whose glyphs are roughly twice as wide.<Cite n={1} /><Cite n={2} /> The fix is a property on the text, not the page: `max-width: 66ch` for English, about `36em` for Chinese.
+
+## Numbers
+
+| Text | Range | Note |
+|---|---|---|
+| Single-column body text | **45–75 characters**, 66 ideal | Counting letters and spaces.<Cite n={1} /> |
+| Multi-column text | 40–50 characters |<Cite n={1} /> |
+| Upper limit | **80** characters, **40** CJK glyphs | WCAG 1.4.8 (AAA).<Cite n={2} /> |
+
+## Common mistakes
+
+1. **Width on the wrong element.** `max-width` on the page wrapper at 1200 px, so the text column is still 140 characters.
+2. **Using px for the cap.** `max-width: 680px` drifts when the user enlarges text. `ch` (or `em` for CJK) scales with the font.
+3. **Forgetting other long-text places.** Modal bodies, empty-state descriptions and settings help text stretched across a wide panel.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Render the article at 1440 px and count characters on the longest body line | <span class="ok">✓</span> 45–75 (Latin), ≤ 40 (CJK) |
+| Zoom text to 200% | <span class="ok">✓</span> still within range, no horizontal scroll |
+| At 375 px | <span class="ok">✓</span> may drop below 45; that is fine on a phone |
+
+## Say it to an AI
+
+<Prompt vague="The article page looks too wide on desktop.">
+Limit the measure of body text to 45–75 characters per line, aiming for about 66: put max-width: 66ch on the prose container (for Chinese text use max-width: 36em, which keeps lines under 40 characters). Keep images and code blocks free to go wider if they need to. Use the extra width on large screens for margins or a table of contents, not longer lines. Check at 1440 px by counting the characters on the longest line.
+</Prompt>

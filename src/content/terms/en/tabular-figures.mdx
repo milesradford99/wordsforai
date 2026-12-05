@@ -1,0 +1,60 @@
+---
+term: tabular figures
+zh: 等宽数字
+discipline: visual-design
+topic: typography
+aliases: [tabular numbers, tabular-nums, monospaced digits, tnum]
+summary: "Digits that ==all take the same width==, so changing numbers don't make the layout twitch and columns of figures line up; turned on with font-variant-numeric: tabular-nums."
+lever: [parameter]
+typical: width change 0 px while the number updates
+family: typographic detail
+visuals: [animated]
+symptoms:
+  - the timer jiggles left and right
+  - the countdown text shakes
+  - numbers in the table don't line up
+  - the price wobbles when it updates
+related: [type-scale]
+sources:
+  - title: MDN, font-variant-numeric
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric
+    note: tabular-nums makes all figures the same size so they align like in tables (OpenType tnum); proportional-nums (pnum) does not
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import TabularDemo from '../../../components/visuals/TabularDemo.astro';
+
+<Figure n={1} kind="animated" caption="Same font, same stopwatch. Proportional digits make the box wobble; tabular digits hold still." flush>
+  <TabularDemo />
+</Figure>
+
+## What it is
+
+In most interface fonts, including the ones AI picks by default, a 1 is narrower than an 8. That is good for reading prose and bad for anything that changes or stacks: a stopwatch's width changes every tick, the unit after a live price jumps sideways, and in a right-aligned column the decimal points drift.
+
+Most modern fonts carry a second set of digits that all share one width. In CSS you switch to it with `font-variant-numeric: tabular-nums`, which turns on the OpenType `tnum` feature.<Cite n={1} /> It costs one line and AI almost never adds it unless asked.
+
+## Where to use it
+
+- Anything that updates in place: timers, countdowns, progress percentages, live prices, counters, scores.
+- Columns of figures in tables, invoices and stats, together with right alignment.
+- Not in running prose, where proportional digits read better.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Record an updating number's bounding width across 100 updates | <span class="ok">✓</span> max − min = 0 px |
+| A right-aligned column with 1,111.11 above 888.88 | <span class="ok">✓</span> decimal points align |
+| Font without a `tnum` feature | <span class="no">✕</span> the declaration silently does nothing; switch font or fall back to a monospaced font for those numbers |
+
+## Say it to an AI
+
+<Prompt vague="The timer text shakes when it counts.">
+Add font-variant-numeric: tabular-nums to every number that updates in place (the timer, the progress percentage, the live price) and to the numeric table columns, and right-align those columns. Leave numbers in body text proportional. Then verify: log the timer element's width over 100 ticks, it must not change at all.
+</Prompt>

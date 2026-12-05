@@ -1,0 +1,66 @@
+---
+term: empty state
+zh: 空状态
+discipline: interaction-design
+aliases: [zero state, blank slate, no results state, zero data]
+summary: What a list, table or panel shows when it has nothing to show; each case (first use, no results, error, still loading) needs its own screen that ==says why it's empty and offers one next action==.
+lever: [pattern]
+typical: 4 distinct states, each with a reason + 1 action
+family: system status
+visuals: [interactive]
+symptoms:
+  - the page is just blank
+  - it says no data but there should be data
+  - I didn't know if it was still loading
+  - it shows undefined
+  - new users see an empty dashboard and leave
+related: [vacuously-true, perceived-latency, graceful-degradation]
+sources:
+  - title: "Kate Kaplan, “Designing Empty States in Complex Applications: 3 Guidelines”, Nielsen Norman Group (2021)"
+    url: https://www.nngroup.com/articles/empty-state-interface-design/
+    note: communicate system status, help learnability, provide direct pathways; blank log panel and premature “No records” failures
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import EmptyStateDemo from '../../../components/visuals/EmptyStateDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Four reasons a list can be empty. Without a designed empty state, three look the same and one says something false." flush>
+  <EmptyStateDemo />
+</Figure>
+
+## What it is
+
+AI writes the list view for the case it was shown: rows of data. Everything else falls through. With zero rows the table renders a header and nothing below it; a failed fetch leaves `undefined` on screen; and the "No data" message is rendered from the initial empty array, so it flashes up before the real rows arrive.
+
+An empty state is the screen for those cases, and it is several screens, not one, because "nothing here" has different causes that need different answers. NN/g's guidelines boil down to three jobs: say what the system is doing, teach what belongs here, and give a direct path to fill it.<Cite n={1} /> A totally blank container is the worst option: in their studies people couldn't tell whether there were no results, an error or a slow load, and kept refreshing.<Cite n={1} />
+
+## The four cases
+
+| Case | Say | Offer |
+|---|---|---|
+| First use | what will appear here and how it gets here | the one action that creates the first item |
+| No results for a search or filter | what was searched, that nothing matched | clear filters, or a broader query |
+| Load failed | that it failed, and that nothing is lost | retry |
+| Still loading | nothing, or a skeleton | never "No data" before the request finishes<Cite n={1} /> |
+
+<Callout title="Empty is a state, not a missing render">Model it explicitly (`status: 'loading' | 'error' | 'ready'` plus `items.length`) so "loading" and "empty" can't be confused. Deriving "empty" from an array that starts as `[]` is how the false "No data" flash happens.</Callout>
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Mock the API to return `[]` for a new account | <span class="ok">✓</span> explanation + one primary action; no blank area, no "undefined" |
+| Search for a string that matches nothing | <span class="ok">✓</span> the query is echoed, a clear-filters action is shown |
+| Make the request fail (block it in DevTools) | <span class="ok">✓</span> error message + retry; not the empty-state text |
+| Delay the response by 3 s | <span class="ok">✓</span> loading indicator for 3 s; "No data" never appears |
+
+## Say it to an AI
+
+<Prompt vague="Handle the case where there's no data.">
+Add empty states to the invoices list, one per cause. First use (API returns []): "No invoices yet", one line on how invoices get here, and a "Create invoice" button. No search results: echo the query and offer "Clear filters". Request failed: say it failed, that nothing is lost, and offer "Try again". While loading: show a skeleton and never the empty text. Track status explicitly ('loading' | 'error' | 'ready') rather than inferring emptiness from the initial []. Test all four by mocking [], a no-match query, a blocked request and a 3 s delay.
+</Prompt>

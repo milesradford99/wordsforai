@@ -1,0 +1,56 @@
+---
+pos: 名词
+aliases: [empty state, 零状态, 空白页, 无结果页]
+summary: 列表、表格或面板没东西可显示时显示什么；每种情况（首次使用、搜不到、加载失败、还在加载）各有一屏，==说清为什么空，并给出一个下一步操作==。
+typical: 4 种状态，各有原因 + 1 个操作
+family: 系统状态
+symptoms:
+  - 页面一片空白
+  - 显示暂无数据，但明明应该有
+  - 不知道是不是还在加载
+  - 页面上显示 undefined
+  - 新用户看到空空的仪表盘就走了
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import EmptyStateDemo from '../../../components/visuals/EmptyStateDemo.astro';
+
+<Figure n={1} kind="interactive" caption="列表为空的四种原因。没有设计过的空状态时，三种看起来一样，还有一种在说假话。" flush>
+  <EmptyStateDemo />
+</Figure>
+
+## 这是什么
+
+AI 写列表页，只写它看到的那种情况：一行行数据。其他情况全都漏掉了：数据为 0 时，表格只剩表头；请求失败，屏幕上留下一个 `undefined`；“暂无数据”是按初始的空数组渲染的，所以真实数据到之前它会先闪一下。
+
+空状态就是给这些情况准备的界面，而且不止一屏，因为“这里没东西”有不同原因，需要不同的回答。NN/g 的建议归结起来是三件事：说明系统在干什么，告诉用户这里该有什么，给出直接把它填满的入口。<Cite n={1} /> 完全空白是最差的：他们的研究里，用户分不清是没结果、出错了还是加载慢，只好反复刷新。<Cite n={1} />
+
+## 四种情况
+
+| 情况 | 说什么 | 给什么 |
+|---|---|---|
+| 首次使用 | 这里会出现什么、怎么来的 | 创建第一条的那个操作 |
+| 搜索或筛选无结果 | 搜了什么，没有匹配 | 清除筛选，或放宽条件 |
+| 加载失败 | 失败了，数据没丢 | 重试 |
+| 还在加载 | 什么都不说，或显示骨架屏 | 请求结束前绝不显示“暂无数据”<Cite n={1} /> |
+
+<Callout title="空是一种状态，不是没渲染">显式建模（`status: 'loading' | 'error' | 'ready'` 加上 `items.length`），“加载中”和“空”就不会混。用初始值为 `[]` 的数组推断“空”，正是“暂无数据”先闪一下的原因</Callout>
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 模拟新账号，接口返回 `[]` | <span class="ok">✓</span> 有说明 + 一个主操作；没有空白，没有 undefined |
+| 搜一个匹配不到的词 | <span class="ok">✓</span> 回显搜索词，提供清除筛选 |
+| 让请求失败（在 DevTools 里拦截） | <span class="ok">✓</span> 错误提示 + 重试；而不是空状态文案 |
+| 把响应延迟 3 秒 | <span class="ok">✓</span> 3 秒内显示加载态；“暂无数据”一次都不出现 |
+
+## 怎么对 AI 说
+
+<Prompt vague="处理一下没有数据的情况。">
+给发票列表加空状态，按原因分别做。首次使用（接口返回 []）：“还没有发票”，一句话说明发票是怎么来的，加一个“创建发票”按钮。搜索无结果：回显搜索词，提供“清除筛选”。请求失败：说明失败了、数据没丢，提供“重试”。加载中：显示骨架屏，绝不显示空状态文案。用显式的 status（'loading' | 'error' | 'ready'）而不是从初始的 [] 推断是否为空。分别模拟 []、无匹配搜索、请求被拦截、延迟 3 秒四种情况来测试。
+</Prompt>

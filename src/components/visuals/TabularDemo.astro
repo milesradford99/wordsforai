@@ -1,0 +1,49 @@
+---
+/** Animated: a running stopwatch and a price column, in proportional or tabular figures. Measures how far the stopwatch's width wanders while it runs. Updates once a second under prefers-reduced-motion. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { prop: '比例数字', tab: '等宽数字', jitter: '计时器宽度抖动', rows: [['订阅', '1,111.11'], ['存储扩容', '88.00'], ['额外席位', '409.50'], ['合计', '1,608.61']] }
+  : { prop: 'Proportional', tab: 'Tabular', jitter: 'Stopwatch width wobble', rows: [['Subscription', '1,111.11'], ['Extra storage', '88.00'], ['Extra seats', '409.50'], ['Total', '1,608.61']] };
+---
+<div class="tf" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="clockw"><span class="clock" data-c>00:00.00</span><span class="sfx">▶</span></div>
+    <table class="tbl">{L.rows.map(([k, v]) => <tr><td>{k}</td><td class="num">{v}</td></tr>)}</table>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="prop" aria-pressed="true">{L.prop}</button><button type="button" data-m="tab" aria-pressed="false">{L.tab}</button></div>
+    <p class="cnt" aria-live="off">{L.jitter} <b data-j>0 px</b></p>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:center}
+  .clockw{display:inline-flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-l);padding:14px 18px}
+  .clock{font:600 40px/1 var(--font-sans);font-variant-numeric:proportional-nums}
+  .sfx{color:var(--acc);font-size:18px}
+  .tbl{border-collapse:collapse;background:var(--bg);border:1px solid var(--hair);border-radius:8px;font-size:15px;min-width:220px}
+  .tbl td{padding:7px 12px;border-bottom:1px solid var(--hair)}
+  .tbl tr:last-child td{border-bottom:0;font-weight:650}
+  .tbl .num{text-align:right;font-variant-numeric:proportional-nums}
+  .tf.tab .clock,.tf.tab .num{font-variant-numeric:tabular-nums}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px}
+  .cnt b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.tf')) {
+    const clock = root.querySelector<HTMLElement>('[data-c]')!, j = root.querySelector('[data-j]')!;
+    const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lo = Infinity, hi = 0;
+    const t0 = performance.now();
+    const fmt = (ms: number) => { const s = ms / 1000, m = Math.floor(s / 60) % 60; return String(m).padStart(2, '0') + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
+    const tick = () => {
+      clock.textContent = fmt(performance.now() - t0);
+      const w = clock.getBoundingClientRect().width; lo = Math.min(lo, w); hi = Math.max(hi, w);
+      j.textContent = (hi - lo).toFixed(1) + ' px';
+    };
+    setInterval(tick, slow ? 1000 : 70); tick();
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => {
+      root.classList.toggle('tab', b.dataset.m === 'tab'); lo = Infinity; hi = 0;
+      root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    };
+  }
+</script>

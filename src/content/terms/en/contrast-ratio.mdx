@@ -1,0 +1,76 @@
+---
+term: contrast ratio
+zh: 对比度
+discipline: visual-design
+aliases: [colour contrast, WCAG contrast, luminance contrast]
+summary: The ratio between the lighter and darker colour's relative luminance, from 1:1 to 21:1; text needs ==at least 4.5:1== against its background, large text and the edges of controls at least 3:1.
+lever: [metric]
+typical: 4.5:1 text · 3:1 large text and UI edges
+family: legibility
+visuals: [interactive]
+symptoms:
+  - the grey text is hard to read
+  - looks elegant on my monitor, unreadable on my phone in the sun
+  - I can't see where the input box is
+  - the placeholder is so faint
+  - dark mode text is muddy
+related: [notan, signifier]
+sources:
+  - title: W3C, Understanding SC 1.4.3 Contrast (Minimum), WCAG 2.2
+    url: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+    note: 4.5:1 text, 3:1 large text (18 pt, or 14 pt bold); no rounding; applies to placeholder text; disabled controls and logotypes exempt
+  - title: W3C, Understanding SC 1.4.11 Non-text Contrast, WCAG 2.2
+    url: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+    note: 3:1 for the visual information that identifies controls and their states, such as an input's only border
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ContrastDemo from '../../../components/visuals/ContrastDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Drag the light text and border towards the background. Each part fails at a different point." flush>
+  <ContrastDemo />
+</Figure>
+
+## What it is
+
+Ask an AI for a "clean, modern" sign-in page and you tend to get the same palette: a near-black heading, then everything else in soft grey. The subtitle is `#9CA3AF` on white, the placeholder lighter still, and the input is a 1 px border at `#E5E7EB` that disappears on a cheap laptop screen. It looks calm in a screenshot and is hard to use anywhere with glare.
+
+Contrast ratio turns "is this readable?" into a number. Take the relative luminance of the two colours, add 0.05 to each, and divide the lighter by the darker. Two identical colours give 1:1; black on white gives 21:1. Because it is computed from luminance, a saturated red and a saturated green can score almost the same, which is why hue alone never carries meaning.
+
+## Numbers
+
+| What | Minimum | Note |
+|---|---|---|
+| Body text, small text, placeholder | **4.5:1** | Placeholder is explicitly included. Not rounded: 4.499:1 fails.<Cite n={1} /> |
+| Large text (18 pt / 24 px, or 14 pt / about 18.5 px bold) | **3:1** |<Cite n={1} /> |
+| Edges and states of controls: an input's only border, a checkbox outline, a focus ring you styled | **3:1** against adjacent colours |<Cite n={2} /> |
+| Disabled controls, logos, pure decoration | no requirement |<Cite n={1} /><Cite n={2} /> |
+
+<Callout title="Grey on grey is the usual failure, not light grey on white">Secondary text on a tinted card, white text on a pale brand colour, and dark-mode grey on near-black fail more often than the main page background. Measure against the colour directly behind the text, not the page.</Callout>
+
+## Common mistakes
+
+1. **Muted text everywhere.** Captions, help text, timestamps and placeholders all set to one light grey around 2.5–3:1.
+2. **Borderless inputs.** A field identified only by a faint border or a slightly tinted fill below 3:1, so you cannot see where to type.
+3. **Text on images or gradients.** Measured against the darkest part of the image instead of the lightest part behind the letters.
+4. **Dark mode by inversion.** Colours flipped without re-measuring, so mid-greys that passed on white fail on near-black.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Run axe or Lighthouse colour-contrast on every page and state (hover, error, dark mode) | <span class="ok">✓</span> 0 violations |
+| Compute each text colour against the colour directly behind it | <span class="ok">✓</span> ≥ 4.5:1, or ≥ 3:1 for 24 px+ / 18.5 px+ bold |
+| Compute every input border, checkbox outline and custom focus ring against its neighbours | <span class="ok">✓</span> ≥ 3:1 |
+| Placeholder text | <span class="no">✕</span> must not be the one element allowed to fail |
+
+## Say it to an AI
+
+<Prompt vague="Make the text a bit more readable.">
+Check every text colour against the colour directly behind it and fix anything below WCAG contrast: 4.5:1 for normal text including placeholders and helper text, 3:1 for text 24 px and up (or 18.5 px bold). Input borders, checkbox outlines and our custom focus ring need 3:1 against what is next to them. Do this for light mode, dark mode, hover and error states. Keep the visual hierarchy by darkening the secondary greys just enough to pass, not by making everything black. Then run axe and show me 0 colour-contrast violations.
+</Prompt>

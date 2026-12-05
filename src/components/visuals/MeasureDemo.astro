@@ -1,0 +1,51 @@
+---
+/** Interactive: the same paragraph in a column you can widen. The counter reads the actual characters on the longest line, so it is honest in either language. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { w: '栏宽', per: '每行最多', unit: '字', ok: '在范围内', wide: '太宽：眼睛找不到下一行的开头', narrow: '太窄：断行太碎', lo: 0, hi: 40, min: 12, max: 70, val: 58, step: 1, u: 'em',
+      text: '读长段文字时，眼睛每读完一行都要扫回左边，找到下一行的开头。行越长，回扫的距离越远，越容易跳行或者重读同一行。栏太窄也不好，句子被切成碎片，视线来回折返得过于频繁。所以正文的宽度不该由屏幕宽度决定，而该由一行能放多少个字决定。宽屏上多出来的空间，留给边距、目录或配图，而不是把一行拉得更长。' }
+  : { w: 'Column width', per: 'Longest line', unit: 'characters', ok: 'within range', wide: 'too wide: the eye loses the start of the next line', narrow: 'too narrow: lines break too often', lo: 45, hi: 75, min: 25, max: 130, val: 110, step: 1, u: 'ch',
+      text: 'When you read a long paragraph, your eye sweeps back to the left margin at the end of every line and has to find the start of the next one. The longer the line, the longer that return sweep, and the easier it is to skip a line or read the same one twice. Lines that are too short have the opposite problem: the sentence is chopped into fragments and the eye jumps back too often. So the width of body text should be set by how many characters fit on a line, not by how wide the screen happens to be.' };
+---
+<div class="ms" data-l={JSON.stringify(L)}>
+  <div class="wrap"><p class="col" data-col>{L.text}</p></div>
+  <div class="panel"><div class="ctl">
+    <div class="rng"><label>{L.w}<output data-v></output></label><input data-w type="range" min={L.min} max={L.max} step={L.step} value={L.val} aria-label={L.w} /></div>
+    <p class="cnt" aria-live="polite"><span>{L.per}</span> <b data-n></b> <span>{L.unit}</span> <span class="st" data-s></span></p>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));overflow:hidden}
+  .col{margin:0;font-size:16px;line-height:1.6;background:var(--bg);padding:14px 16px;border-radius:8px;border:1px solid var(--hair);box-sizing:content-box;max-width:100%}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cnt b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ms')) {
+    const L = JSON.parse(root.dataset.l!);
+    const col = root.querySelector<HTMLElement>('[data-col]')!, input = root.querySelector<HTMLInputElement>('[data-w]')!;
+    const out = root.querySelector('[data-v]')!, n = root.querySelector('[data-n]')!, st = root.querySelector<HTMLElement>('[data-s]')!;
+    const longest = () => {
+      // Walk the text node and count characters per rendered line.
+      const node = col.firstChild!, text = node.textContent!, range = document.createRange();
+      let best = 0, count = 0, top = -1;
+      for (let i = 0; i < text.length; i++) {
+        range.setStart(node, i); range.setEnd(node, i + 1);
+        const r = range.getClientRects()[0]; if (!r) continue;
+        if (Math.abs(r.top - top) > 4) { best = Math.max(best, count); count = 0; top = r.top; }
+        count++;
+      }
+      return Math.max(best, count);
+    };
+    const draw = () => {
+      col.style.width = input.value + L.u; out.textContent = input.value + ' ' + L.u;
+      const c = longest(); n.textContent = String(c);
+      const ok = c >= L.lo && c <= L.hi;
+      st.textContent = ok ? '✓ ' + L.ok : '✕ ' + (c > L.hi ? L.wide : L.narrow);
+      st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    input.oninput = draw; draw();
+    new ResizeObserver(draw).observe(root.querySelector('.wrap')!);
+  }
+</script>

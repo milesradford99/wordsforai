@@ -1,0 +1,74 @@
+---
+term: type scale
+zh: 字阶
+discipline: visual-design
+topic: typography
+aliases: [modular scale, typographic scale, font size scale]
+summary: A short, fixed set of font sizes generated from one base and one ratio (for example 16 px × ==1.25==), so every level of the hierarchy is a clear step from its neighbours.
+lever: [parameter]
+typical: ratio 1.25, 7 sizes or fewer
+family: visual hierarchy
+visuals: [interactive]
+symptoms:
+  - the headings don't stand out
+  - everything looks the same size
+  - the page feels flat
+  - there are 14 different font sizes in the CSS
+  - the title and the body text are almost the same
+related: [measure, tabular-figures]
+sources:
+  - title: Tim Brown, “More Meaningful Typography”, A List Apart (2011)
+    url: https://alistapart.com/article/more-meaningful-typography/
+    note: modular scale = a base number and a ratio, multiplied and divided; quotes Bringhurst on scales as prearranged harmonious proportions
+  - title: Australian Government Design System (Agriculture), Typography tokens
+    url: https://design-system.agriculture.gov.au/foundations/tokens/typography
+    note: “a typographic scale of 1.25 was used to create a limited set of font sizes”; seven sizes from 14 to 48 px
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import TypeScaleDemo from '../../../components/visuals/TypeScaleDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Hand-picked sizes give five sizes one pixel apart. A scale gives fewer, clearly different steps." flush>
+  <TypeScaleDemo />
+</Figure>
+
+## What it is
+
+Look at the CSS of a page an AI wrote in one pass and you will often find font sizes like 13, 14, 15, 16, 17 and 18 px, each chosen locally. The card title is 18 px, the section heading 17 px, the body 15 px. Every choice was reasonable on its own, and together they produce a page where nothing stands out: neighbours are a pixel apart, which is under 7%, too small for the eye to read as a different level.
+
+A type scale fixes this by deciding the sizes before the layout. Pick a base (usually the body size) and a ratio, then multiply and divide: 16 px at 1.25 gives 12.8, 16, 20, 25, 31, 39. Every heading level is now at least one full step from the next, and there are only a handful of sizes to choose from.<Cite n={1} /> Design systems publish exactly this: one government system uses 1.25 to get seven sizes between 14 and 48 px.<Cite n={2} />
+
+<Callout title="Size is not the only lever">When two levels must be the same size, separate them by weight, colour or case. What fails is two levels that differ only by one or two pixels.</Callout>
+
+## Numbers
+
+| Parameter | Typical value | Note |
+|---|---|---|
+| Ratio | **1.25** is a common interface choice | One design system uses 1.25;<Cite n={2} /> Brown's worked example uses the golden ratio, 1.618, for an editorial page.<Cite n={1} /> Larger ratios need fewer levels to cover the same range. |
+| Distinct sizes in the whole product | about **7** or fewer | e.g. 14, 16, 20, 24, 32, 40, 48 px.<Cite n={2} /> |
+| Smallest step between two sizes in use | ≥ the ratio (≥ ×1.2) | Our pass line; the sources describe the scale, not a cap. |
+
+## Common mistakes
+
+1. **Off-scale one-offs.** A 15 px label added "just here", then 15 becomes a habit.
+2. **Heading levels that skip by a pixel.** h3 at 18 px and h4 at 17 px: two levels that look identical.
+3. **Scaling headings only by viewport.** Fluid `clamp()` sizes that, at some widths, make h2 smaller than h3.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Collect every computed `font-size` on the page (e.g. Playwright over all text nodes) | <span class="ok">✓</span> every value is in the token list; ≤ 7 distinct sizes |
+| Sort the sizes in use and divide each by the one below | <span class="ok">✓</span> every step ≥ ×1.2 |
+| Heading levels h1 > h2 > h3 at 375, 768 and 1440 px | <span class="ok">✓</span> strictly decreasing at every width |
+
+## Say it to an AI
+
+<Prompt vague="Make the headings stand out more.">
+Set up a type scale and use only its sizes: base 16 px, ratio 1.25, giving 12.8 / 16 / 20 / 25 / 31.25 / 39 px (round to whole pixels). Put them in CSS variables (--step--1 … --step-4), replace every hard-coded font-size with one of them, and delete the rest. Map body to step 0, small text to step -1, h3/h2/h1 to steps 1/2/4. Where two things share a size, separate them with weight or colour instead of a 1 px difference. Afterwards list every computed font-size on the page: no value outside the scale.
+</Prompt>

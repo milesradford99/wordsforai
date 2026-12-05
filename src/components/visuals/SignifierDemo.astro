@@ -1,0 +1,53 @@
+---
+/** Interactive: the same account panel with signifiers stripped (link styled like body text, button styled like a label, a section heading in a coloured pill that looks pressable) or restored. "Show what is clickable" outlines the real targets so you can compare with your guess. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { flat: '去掉标识', sig: '有标识', reveal: '显示真正可点的', guess: '你点了', hits: '次，真正可点的有 3 个', head: '套餐与账单', p1: '你的专业版将在 12 月 31 日续费。', link: '查看历史账单', p2: '需要发票抬头？', btn: '更换套餐', tag: '当前：专业版', nope: '这里不能点', yes: '可以点' }
+  : { flat: 'Signifiers removed', sig: 'Signifiers kept', reveal: 'Show what is clickable', guess: 'You clicked', hits: 'times; 3 things are clickable', head: 'Plan and billing', p1: 'Your Pro plan renews on 31 December.', link: 'See past invoices', p2: 'Need a company name on invoices?', btn: 'Change plan', tag: 'Current: Pro', nope: 'not clickable', yes: 'clickable' };
+---
+<div class="sg flat" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <section class="acct">
+      <div class="row"><span class="h">{L.head}</span><span class="pill" data-x>{L.tag}</span></div>
+      <p>{L.p1} <a href="#" class="lnk" data-y>{L.link}</a></p>
+      <p>{L.p2} <span class="lnk" data-y>{zh ? '添加抬头' : 'Add it'}</span></p>
+      <div class="foot"><span class="btnx" data-y>{L.btn}</span></div>
+      <p class="toast" aria-live="polite" data-t></p>
+    </section>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="flat" aria-pressed="true">{L.flat}</button><button type="button" data-m="sig" aria-pressed="false">{L.sig}</button></div>
+    <label class="chk"><input type="checkbox" data-rev />{L.reveal}</label>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;justify-content:center}
+  .acct{width:100%;max-width:400px;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-l);padding:20px;font-size:15px}
+  .acct p{margin:10px 0 0;line-height:1.5}
+  .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .h{font-weight:650;font-size:17px}
+  .pill{font-size:13px;font-weight:600;border-radius:8px;padding:7px 12px;cursor:default}
+  .lnk{color:inherit;text-decoration:none;cursor:pointer}
+  .foot{margin-top:16px}
+  .btnx{display:inline-block;font-weight:600;cursor:pointer;padding:9px 0}
+  .toast{min-height:1.4em;font-size:13px;color:var(--mute)}
+  /* flat: false signifier on the pill, nothing on the real targets */
+  .sg.flat .pill{background:var(--acc);color:var(--on-acc)}
+  /* signified */
+  .sg:not(.flat) .pill{background:none;color:var(--mute);padding:0}
+  .sg:not(.flat) .lnk{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+  .sg:not(.flat) .btnx{background:var(--acc);color:var(--on-acc);border-radius:8px;padding:10px 16px}
+  .sg.rev [data-y]{outline:2px dashed var(--good);outline-offset:3px}
+  .sg.rev [data-x]{outline:2px dashed var(--acc);outline-offset:3px}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.sg')) {
+    const L = JSON.parse(root.dataset.l!), t = root.querySelector<HTMLElement>('[data-t]')!;
+    let n = 0;
+    const note = (ok: boolean) => { n++; t.textContent = (ok ? '✓ ' + L.yes : '✕ ' + L.nope) + ' · ' + L.guess + ' ' + n + ' ' + L.hits; };
+    root.querySelectorAll<HTMLElement>('[data-y]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); note(true); }));
+    root.querySelectorAll<HTMLElement>('[data-x]').forEach((el) => el.addEventListener('click', () => note(false)));
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { root.classList.toggle('flat', b.dataset.m === 'flat'); n = 0; t.textContent = ''; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+    root.querySelector<HTMLInputElement>('[data-rev]')!.onchange = (e) => root.classList.toggle('rev', (e.target as HTMLInputElement).checked);
+  }
+</script>
