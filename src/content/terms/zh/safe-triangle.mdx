@@ -1,0 +1,78 @@
+---
+pos: 名词
+aliases: [safe triangle, menu aim, safe polygon, 亚马逊下拉菜单三角]
+summary: "指针从菜单项移向子菜单时，会落在“上一个位置”和子菜单两个近角构成的三角形里；==只要还在这个三角形里，就保持子菜单不变==，哪怕途中擦过了别的菜单项。"
+typical: 切换延迟 0ms；斜着移过去子菜单不丢
+family: 容错
+symptoms:
+  - 鼠标往子菜单移，子菜单就消失了
+  - 得先横着再竖着走，才能点到子菜单
+  - 半路菜单跳到了别的分类
+  - 大下拉菜单一碰就乱跳
+  - 悬停菜单反应很慢
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SafeTriangleDemo from '../../../components/visuals/SafeTriangleDemo.astro';
+
+<Figure n={1} kind="interactive" caption="点“播放演示”，或者自己把指针从“图书”直线移到子菜单底部的“电子书”。然后打开安全三角再试。" flush>
+  <SafeTriangleDemo />
+</Figure>
+
+## 这是什么
+
+悬停“图书”，右边弹出子菜单，你直奔最下面的“电子书”。最短路线是一条斜线，而斜线会擦过“音乐”和“游戏”。指针一碰到“音乐”，子菜单就换了，“电子书”不见了，眼前变成了耳机。想过去只能先往右、再往下，每次都绕个 L 形。
+
+常见的补救是加延迟：切换子菜单前等几百毫秒。这样是不乱跳了，可每次正常往下移都变得拖沓。2013 年 Ben Kamens 注意到，亚马逊“按类别购物”的菜单切换是瞬时的，却从不把人甩丢，于是拆解出了原理：在指针的每个位置，想象一个三角形，连到已打开子菜单的上下两个角。下一个位置如果落在三角形里，说明用户正朝子菜单走，就保持不动；落在外面，就立刻切换。<Cite n={1} /> 他把它做成了 jQuery-menu-aim；如今 Floating UI 用 `safePolygon` 提供同样的能力。<Cite n={2} /><Cite n={3} />
+
+<Callout title="它是用来取代延迟的，不是再加一个延迟">有了安全三角，沿着列表直直往下移，子菜单是零延迟切换的。判断意图靠的是移动方向，而不是等待</Callout>
+
+## 名字怎么来的
+
+Kamens 把它叫做 menu aim，意思是指针在“瞄准”子菜单。<Cite n={2} /> 前端库把这块区域叫 safe area 或 safe polygon，设计师一般说安全三角（safe triangle）。<Cite n={3} />
+
+## 参考数值
+
+| 项目 | 数值 | 说明 |
+|---|---|---|
+| 沿列表往下移时的切换延迟 | **0ms** | 由方向决定，不靠计时器。<Cite n={1} /> |
+| 如果只能用计时器 | 停留 0.3–0.5 秒再展开；指针离开超过 0.5 秒再收起 | NN/g 给悬停内容的退而求其次方案。<Cite n={4} /> |
+| 三角形外的额外容差 | 约 0.5px | Floating UI 的默认 buffer。<Cite n={3} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="hover intent delay" field="悬停延迟 · 老办法">展开或切换前先等一会儿。能防止乱跳，但每一次有意的移动都要多等。<Cite n={4} /></Card>
+  <Card term="coyote time" field="土狼时间 · 同一类容错" href="../coyote-time/">离开平台后短暂的宽限窗口。两者都是从运动里读出意图，而不是惩罚“差一点”。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **纯 CSS `:hover` 子菜单**——没有方向记忆，斜线一擦到相邻项，子菜单就关了。
+2. **一刀切加 300ms 延迟**——整个菜单都变慢了。
+3. **三角形永不过期**——指针停在三角形里的另一项上不动时，过一小会儿应该切过去。
+4. **子菜单和主菜单之间有缝**——缝会打断三角形；子菜单应贴着或压住主菜单边缘。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| Playwright：打开第 1 项，鼠标分 20 步沿直线移到它子菜单的最后一项，途中经过第 2、3 项 | <span class="ok">✓</span> 每一步子菜单都还是第 1 项的 |
+| 沿列表直直往下，每项一步，间隔 50ms | <span class="ok">✓</span> 进入每一项后 100ms 内显示它的子菜单 |
+| 指针完全离开菜单 | <span class="ok">✓</span> 菜单关闭，没有残留的子菜单 |
+
+## 怎么对 AI 说
+
+<Prompt vague="下拉菜单的子菜单，一移过去就关了。">
+给大下拉菜单加安全三角（menu aim），不要用悬停延迟。每次 pointermove，用上一个指针位置和已打开子菜单的左上角、左下角构成三角形；指针在三角形里且朝子菜单移动时，不切换菜单项；出了三角形就立刻切换，零延迟。如果指针在三角形里的另一项上停留 300ms，就切过去。项目里已经有 Floating UI 的话直接用 safePolygon。用 Playwright 验证：从第 1 项沿直线斜着移到它子菜单的最后一个链接，全程保持第 1 项的子菜单；沿列表直直往下移，100ms 内完成切换。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="打提前量" field="射击与球类">猎人瞄准的是鸟将要到的位置，而不是它现在的位置。安全三角反过来：读的是指针要去哪，而不是它此刻在哪。</Card>
+</Cards>

@@ -15,7 +15,7 @@ symptoms:
   - the page feels flat
   - there are 14 different font sizes in the CSS
   - the title and the body text are almost the same
-related: [measure, tabular-figures, primary-action, ai-slop]
+related: [measure, tabular-figures, widows-and-orphans]
 sources:
   - title: Tim Brown, “More Meaningful Typography”, A List Apart (2011)
     url: https://alistapart.com/article/more-meaningful-typography/
@@ -48,6 +48,10 @@ A type scale fixes this by deciding the sizes before the layout. Pick a base (us
 
 <Callout title="Size is not the only lever">When two levels must be the same size, separate them by weight, colour or case. What fails is two levels that differ only by one or two pixels.</Callout>
 
+## Where the name comes from
+
+Bringhurst borrowed the idea from music: "A modular scale, like a musical scale, is a prearranged set of harmonious proportions."<Cite n={1} /> Notes in a scale are not picked one by one; they follow from a fixed interval. Font sizes in a type scale follow from a fixed ratio in the same way.
+
 ## Numbers
 
 | Parameter | Typical value | Note |
@@ -62,6 +66,13 @@ A type scale fixes this by deciding the sizes before the layout. Pick a base (us
 2. **Heading levels that skip by a pixel.** h3 at 18 px and h4 at 17 px: two levels that look identical.
 3. **Scaling headings only by viewport.** Fluid `clamp()` sizes that, at some widths, make h2 smaller than h3.
 
+## Easily confused
+
+<Cards>
+  <Card term="fluid type" field="sizes that move with the viewport">clamp() makes each size grow with the screen. It is compatible with a scale (each step can be fluid), but it is not one by itself.</Card>
+  <Card term="design tokens" field="where the sizes live">Tokens are the variables you store the sizes in. A token list with 14 arbitrary font sizes has tokens but no scale.</Card>
+</Cards>
+
 ## How to check it
 
 | Scenario | Expected |
@@ -75,3 +86,9 @@ A type scale fixes this by deciding the sizes before the layout. Pick a base (us
 <Prompt vague="Make the headings stand out more.">
 Set up a type scale and use only its sizes: base 16 px, ratio 1.25, giving 12.8 / 16 / 20 / 25 / 31.25 / 39 px (round to whole pixels). Put them in CSS variables (--step--1 … --step-4), replace every hard-coded font-size with one of them, and delete the rest. Map body to step 0, small text to step -1, h3/h2/h1 to steps 1/2/4. Where two things share a size, separate them with weight or colour instead of a 1 px difference. Afterwards list every computed font-size on the page: no value outside the scale.
 </Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="ISO paper sizes" field="print">A4, A3, A2 all share one ratio (√2), so every size relates to its neighbours by the same step, and you only ever choose among a few.</Card>
+</Cards>

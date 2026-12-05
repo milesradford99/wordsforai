@@ -45,6 +45,18 @@ Most modern fonts carry a second set of digits that all share one width. In CSS 
 - Columns of figures in tables, invoices and stats, together with right alignment.
 - Not in running prose, where proportional digits read better.
 
+## Easily confused
+
+<Cards>
+  <Card term="lining vs oldstyle figures" field="height, not width">Lining figures all sit at cap height; oldstyle figures rise and dip like lowercase letters. That is a separate switch (lining-nums / oldstyle-nums) from width (tabular-nums / proportional-nums), and you can combine them.<Cite n={1} /></Card>
+  <Card term="monospaced font" field="the blunt fix">Switching the timer to a code font also stops the wobble, but changes the typeface. Tabular figures keep the same font and only change the digits.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Turning it on for the whole page.** Tabular digits in running text look gappy around the 1s; keep them to numbers that change or line up.
+2. **Fixing the digits but not what's around them.** A minus sign, a currency symbol or a unit that appears and disappears still shifts the number. Reserve their space too.
+
 ## How to check it
 
 | Scenario | Expected |
@@ -58,3 +70,10 @@ Most modern fonts carry a second set of digits that all share one width. In CSS 
 <Prompt vague="The timer text shakes when it counts.">
 Add font-variant-numeric: tabular-nums to every number that updates in place (the timer, the progress percentage, the live price) and to the numeric table columns, and right-align those columns. Leave numbers in body text proportional. Then verify: log the timer element's width over 100 ticks, it must not change at all.
 </Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="split-flap display" field="railway stations">Each character on an old departures board has its own fixed slot, so a changing time never pushes the platform number sideways.</Card>
+  <Card term="ledger columns" field="bookkeeping">Accountants have always written figures in ruled columns so that units sit under units and totals can be checked at a glance.</Card>
+</Cards>

@@ -31,6 +31,10 @@ import TypeScaleDemo from '../../../components/visuals/TypeScaleDemo.astro';
 
 <Callout title="字号不是唯一的手段">两级确实需要同样大小时，用字重、颜色或大小写来区分。真正出问题的，是两级之间只差一两个像素</Callout>
 
+## 名字怎么来的
+
+Bringhurst 是从音乐里借来的这个想法：“模块化比例就像音阶，是预先排好的一组和谐比例。”<Cite n={1} /> 音阶里的音不是一个个随手挑的，而是由固定的音程推出来的；字阶里的字号，也由一个固定比例推出来。
+
 ## 参考数值
 
 | 参数 | 常用值 | 说明 |
@@ -45,6 +49,13 @@ import TypeScaleDemo from '../../../components/visuals/TypeScaleDemo.astro';
 2. **标题层级只差 1 像素**——h3 18px、h4 17px，看上去是同一级。
 3. **只按视口缩放标题**——流式 `clamp()` 在某些宽度下让 h2 比 h3 还小。
 
+## 容易混淆
+
+<Cards>
+  <Card term="fluid type" field="流式字号 · 随视口变化">clamp() 让每个字号随屏幕变大。它和字阶不矛盾（每一级都可以是流式的），但它本身不是字阶。</Card>
+  <Card term="design tokens" field="设计令牌 · 字号放在哪">令牌只是存字号的变量。一张列了 14 个随意字号的令牌表，有令牌，但没有字阶。</Card>
+</Cards>
+
 ## 怎么验收
 
 | 场景 | 预期 |
@@ -58,3 +69,9 @@ import TypeScaleDemo from '../../../components/visuals/TypeScaleDemo.astro';
 <Prompt vague="让标题更突出一点。">
 建立一个字阶，只用它里面的字号：基准 16px，比例 1.25，得到 12.8 / 16 / 20 / 25 / 31.25 / 39px（取整到像素）。写成 CSS 变量（--step--1 到 --step-4），把所有写死的 font-size 换成其中之一，删掉其余的。正文用 step 0，小字用 step -1，h3/h2/h1 分别用 step 1/2/4。两样东西字号相同时，用字重或颜色区分，不要靠差 1 像素。改完列出页面上所有计算后的 font-size：不能有字阶以外的值。
 </Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="ISO 纸张尺寸" field="印刷">A4、A3、A2 共用同一个比例（√2），每个尺寸和相邻尺寸之间是同样的一步，可选的也只有那几个。</Card>
+</Cards>

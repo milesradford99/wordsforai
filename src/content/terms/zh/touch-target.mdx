@@ -1,0 +1,74 @@
+---
+pos: 名词
+aliases: [touch target, hit slop, 点击热区, 触控目标, 目标尺寸]
+summary: 能接住点击的区域，它可以、而且常常应该比看到的大；16px 的图标，热区也要==至少 24 × 24 CSS px，触屏上 44–48==。
+typical: "≥ 24 × 24 CSS px（WCAG AA）；44 CSS px（增强级）；48dp（Android）"
+family: 容错
+symptoms:
+  - 老是点到旁边的图标
+  - 手机上关闭按钮根本点不中
+  - 要点两次才有反应
+  - 拇指总碰到隔壁按钮
+  - 那个 × 太小了
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import TouchTargetDemo from '../../../components/visuals/TouchTargetDemo.astro';
+
+<Figure n={1} kind="interactive" caption="对准图标中心点 60 次，带上拇指的误差（放大 2 倍显示）。图标和间距都不变，只改热区。" flush>
+  <TouchTargetDemo />
+</Figure>
+
+## 这是什么
+
+AI 做的弹窗，关闭按钮通常是一个没有内边距的 `<button>` 里放个 × 图标：看得见的是 16×16，能点中的也只有 16×16。工具栏也一样，五个 16px 图标、间隔 8px。手机上指尖几乎每次都会偏几个像素，于是要么点进缝里，要么点到隔壁。
+
+办法是把“看起来多大”和“实际多大”分开：图标保持 16px，它周围能接住点击的区域变大。React Native 把这圈额外的范围叫 `hitSlop`，Android 用 `TouchDelegate`，网页上就是给按钮加内边距或伪元素。<Cite n={3} /><Cite n={2} /> WCAG 量的正是这个：目标是能接受指针操作的区域，看不见的部分也算。<Cite n={1} />
+
+## 参考数值
+
+| 规则 | 最小值 | 说明 |
+|---|---|---|
+| WCAG 2.5.8（AA） | **24 × 24 CSS px** | 也可以更小，前提是以每个目标为中心的 24px 圆不与其他目标重叠。<Cite n={1} /> |
+| WCAG 2.5.5（增强） | **44 × 44 CSS px** | 建议用于重要控件。<Cite n={1} /> |
+| Android | **48 × 48 dp** | 屏幕上约 9 毫米。<Cite n={2} /> |
+
+<Callout title="热区变大，样子不变">几乎不需要把图标放大。给按钮加内边距，或加一个透明的 ::before 把它撑大，同时别让相邻的热区重叠</Callout>
+
+## 容易混淆
+
+<Cards>
+  <Card term="Fitts's law" field="费茨定律 · 背后的理论">点中目标的时间随距离增加、随尺寸减小。触控热区的最小值，就是从它推出来的实用下限。</Card>
+  <Card term="signifier" field="意符 · 看得见的部分" href="../signifier/">告诉你“点这里”的可见线索。热区才是真正接住点击的部分，两者大小可以、也应该不同。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **热区等于图标**——没有内边距的按钮里放一个 `<svg>`，默认就是这样。
+2. **放大图标而不是热区**——设计变臃肿，效果却不大。
+3. **加了热区后互相重叠**——点在两个图标之间触发了错的那个。让扩展后的热区互不重叠，或者在挨得近的地方少扩一点。
+4. **密集界面里的行内文字链接**（编辑 · 删除）字号 12px、没有内边距。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 对每个可点击元素，量它热区的边界框（元素本身加上能接收指针事件的内边距或 ::before/::after） | <span class="ok">✓</span> ≥ 24 × 24 CSS px；触屏上的主要控件 ≥ 44 |
+| 相邻目标扩展后的热区 | <span class="ok">✓</span> 不重叠 |
+| 跑 axe 的 `target-size` 规则 | <span class="ok">✓</span> 0 个违规 |
+
+## 怎么对 AI 说
+
+<Prompt vague="手机上图标很难点。">
+给每个图标按钮至少 44 × 44 CSS px 的触控热区，16px 的图标本身不变：给按钮加内边距（或用绝对定位的 ::before，inset: -14px），并确保相邻按钮扩展后的热区不重叠；会重叠就加大工具栏间距。任何地方的可交互元素都不能小于 24 × 24 CSS px。验收：列出每个可点击元素的热区尺寸，并跑 axe 的 target-size 规则，0 个违规。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="门上的推板" field="建筑">酒馆门上的推板比手真正需要的地方大得多，所以用肩膀、手肘，或者端着满满一托盘时也能推开。</Card>
+</Cards>

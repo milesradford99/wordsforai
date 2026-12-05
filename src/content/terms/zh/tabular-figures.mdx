@@ -34,6 +34,18 @@ import TabularDemo from '../../../components/visuals/TabularDemo.astro';
 - 表格、账单、统计里的数字列，配合右对齐。
 - 正文里的数字不用，比例数字读起来更自然。
 
+## 容易混淆
+
+<Cards>
+  <Card term="lining vs oldstyle figures" field="齐线数字与古典数字 · 管高度不管宽度">齐线数字都对齐大写字母的高度；古典数字像小写字母一样有高有低。这是另一个开关（lining-nums / oldstyle-nums），和宽度（tabular-nums / proportional-nums）可以组合使用。<Cite n={1} /></Card>
+  <Card term="monospaced font" field="等宽字体 · 粗暴的办法">把计时器换成代码字体也能止抖，但整个字体都变了。等宽数字保持原字体，只换数字。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **全站一起打开**——正文里用等宽数字，1 周围会显得空；只给会变化或要对齐的数字用。
+2. **数字修好了，周围没修**——一会儿出现一会儿消失的负号、货币符号或单位，照样会把数字推来推去，它们的位置也要预留。
+
 ## 怎么验收
 
 | 场景 | 预期 |
@@ -47,3 +59,10 @@ import TabularDemo from '../../../components/visuals/TabularDemo.astro';
 <Prompt vague="计时器数字跳的时候会抖。">
 给所有原地更新的数字（计时器、进度百分比、实时价格）和表格里的数字列加上 font-variant-numeric: tabular-nums，数字列右对齐；正文里的数字保持比例数字。然后验证：记录计时器元素在 100 次跳动中的宽度，必须完全不变。
 </Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="翻牌显示屏" field="火车站">老式发车信息牌上每个字符都有自己固定的格子，时间再怎么变，站台号也不会被挤歪。</Card>
+  <Card term="账本的竖栏" field="记账">会计一直把数字写在划好的竖栏里，个位对个位，合计一眼就能核对。</Card>
+</Cards>

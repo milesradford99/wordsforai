@@ -36,6 +36,19 @@ import RadiusDemo from '../../../components/visuals/RadiusDemo.astro';
 | 16px | 4px | **12px** |
 | 12px | 16px | **0**（取 0） |
 
+## 容易混淆
+
+<Cards>
+  <Card term="corner smoothing / squircle" field="平滑圆角 · 管曲线形状">连续曲率圆角改变的是弧线如何过渡到直边；同心圆角管的是内弧有多大。嵌套的 squircle 一样要用更小的半径。</Card>
+  <Card term="optical alignment" field="视觉对齐 · 计算不够用的时候" href="../optical-alignment/">半径很大时，设计师可能会凭眼睛把内圆角再收一点。先按公式算，再看。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **忘了边框**——有 1px 边框时，间距是内边距 + 1，而不只是内边距。<Cite n={1} />
+2. **两个圆角都写死**——以后改了内边距，拐角又会出错。内圆角要从变量推出来。
+3. **嵌套太深**——到第三层，外 − 间距往往是负数；取 0，让最里面那层用直角。
+
 ## 怎么验收
 
 | 场景 | 预期 |
@@ -48,3 +61,9 @@ import RadiusDemo from '../../../components/visuals/RadiusDemo.astro';
 <Prompt vague="卡片的圆角看着有点怪。">
 把嵌套圆角改成同心：直接放在圆角容器里的圆角元素，用 border-radius: max(0px, calc(var(--outer-radius) - var(--padding) - var(--border-width)))。外圆角在容器上定义成变量，让内圆角跟着它算。检查页面上每一对嵌套：内圆角必须等于 外圆角 −（内边距 + 边框），误差不超过 1px。
 </Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="跑道的分道" field="田径">弯道上的各条跑道是同心圆弧：每条跑道的半径等于最内道加上中间的道宽，所以起跑线要错开。</Card>
+</Cards>

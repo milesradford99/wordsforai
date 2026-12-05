@@ -14,7 +14,7 @@ symptoms:
   - I didn't know if it was still loading
   - it shows undefined
   - new users see an empty dashboard and leave
-related: [vacuously-true, perceived-latency, graceful-degradation, ai-slop]
+related: [vacuously-true, perceived-latency, graceful-degradation]
 sources:
   - title: "Kate Kaplan, “Designing Empty States in Complex Applications: 3 Guidelines”, Nielsen Norman Group (2021)"
     url: https://www.nngroup.com/articles/empty-state-interface-design/
@@ -53,6 +53,19 @@ An empty state is the screen for those cases, and it is several screens, not one
 
 <Callout title="Empty is a state, not a missing render">Model it explicitly (`status: 'loading' | 'error' | 'ready'` plus `items.length`) so "loading" and "empty" can't be confused. Deriving "empty" from an array that starts as `[]` is how the false "No data" flash happens.</Callout>
 
+## Easily confused
+
+<Cards>
+  <Card term="skeleton screen" field="still loading" href="../perceived-latency/">Placeholder shapes while data is on its way. An empty state is for when the answer has arrived and is "nothing".</Card>
+  <Card term="vacuous truth" field="the logic bug next door" href="../vacuously-true/">An empty list also breaks logic: every() on [] returns true. The same zero-items case that needs an empty state often hides this bug.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **One generic "No data" for every cause**, so a failed request looks like an empty account.
+2. **Empty text rendered from the initial []**, flashing before the real data arrives.<Cite n={1} />
+3. **No action**, or an action that doesn't fill the space ("Learn more" on an empty invoices list).
+
 ## How to check it
 
 | Scenario | Expected |
@@ -67,3 +80,9 @@ An empty state is the screen for those cases, and it is several screens, not one
 <Prompt vague="Handle the case where there's no data.">
 Add empty states to the invoices list, one per cause. First use (API returns []): "No invoices yet", one line on how invoices get here, and a "Create invoice" button. No search results: echo the query and offer "Clear filters". Request failed: say it failed, that nothing is lost, and offer "Try again". While loading: show a skeleton and never the empty text. Track status explicitly ('loading' | 'error' | 'ready') rather than inferring emptiness from the initial []. Test all four by mocking [], a no-match query, a blocked request and a 3 s delay.
 </Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="shop shelf label" field="retail">"Sold out, next delivery Thursday" on an empty shelf tells you it isn't an error, why it's empty and when to come back. A bare shelf tells you nothing.</Card>
+</Cards>

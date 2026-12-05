@@ -14,7 +14,7 @@ symptoms:
   - users tap the heading thinking it's a button
   - the link looks just like normal text
   - you only find the button by hovering
-related: [contrast-ratio, law-of-proximity, information-scent]
+related: [touch-target, information-scent, safe-triangle]
 sources:
   - title: Don Norman, “Signifiers, not affordances”, ACM Interactions 15(6) (2008)
     url: https://jnd.org/signifiers-not-affordances/
@@ -63,6 +63,12 @@ Don Norman, who brought "affordance" into design, later argued that what designe
   <Card term="affordance" field="what is possible">What the object lets you do (a button can be pressed). The signifier is the cue that shows it. Norman's own point is that designers should talk about the second.<Cite n={1} /></Card>
 </Cards>
 
+## Common mistakes
+
+1. **Hover-only cues.** Cursor changes and hover colours tell desktop users nothing until they are already on the element, and touch users nothing at all.
+2. **Brand colour on static elements.** Headings, tags and status pills in the accent colour compete with the real buttons.
+3. **Whole card clickable, nothing says so.** If the card is a link, give it a visible cue such as a title styled as a link or a chevron.
+
 ## How to check it
 
 | Scenario | Expected |
@@ -76,3 +82,9 @@ Don Norman, who brought "affordance" into design, later argued that what designe
 <Prompt vague="It's hard to tell what's clickable.">
 Audit the signifiers on this screen. Every interactive element must look interactive at rest, without hover: inline links underlined (text-underline-offset 3px is fine), primary and secondary actions as filled or outlined buttons, icon-only buttons with a tooltip and an accessible label. Nothing static may look interactive: change the filled status pills to plain coloured text or an outline that clearly isn't a button, and remove cursor: pointer from anything without a click handler. Then list every element that looks clickable in a screenshot and every a/button in the DOM; the lists must match.
 </Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="desire path" field="landscape design">A path worn into the grass is an accidental signifier: nobody designed it, but it tells the next person where everyone walks. Norman uses exactly this kind of example.<Cite n={1} /></Card>
+</Cards>

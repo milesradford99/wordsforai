@@ -1,0 +1,72 @@
+---
+pos: 名词
+aliases: [optical alignment, 视觉居中, 视觉校正, 过冲 overshoot]
+summary: 按“看起来”而不是按边界框来定位和定尺寸；播放三角形要==往尖的方向挪==，圆形要画得比方形大（24 网格里圆 20、方 18），看起来才一样大。
+typical: "24 网格中圆 20 : 方 18；播放图标最多右移 w/6"
+family: 感知优先于几何
+symptoms:
+  - 播放按钮看着不居中
+  - 图标好像往左歪
+  - 圆形图标看起来比别的小
+  - 明明居中了，看着就是不居中
+  - 一排图标大小看着不一样
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import OpticalDemo from '../../../components/visuals/OpticalDemo.astro';
+
+<Figure n={1} kind="interactive" caption="左边在数学上都是对的。切到视觉校正，三角形看起来居中了，圆也和方一样大了。" flush>
+  <OpticalDemo />
+</Figure>
+
+## 这是什么
+
+AI 做的播放器，播放按钮几乎都一样：一个圆，一个三角形，再加一句 `display: grid; place-items: center`。三角形的边界框是完美居中的，可它看起来像在往后退。因为三角形大部分“墨”都在左边平的那一侧，眼睛判断的中心大约在三分之一处，而不是一半。
+
+视觉对齐（optical alignment）就是设计师纠正这件事的习惯：挪动或缩放形状，直到它们看起来对齐，哪怕数字不再整齐。字体设计师干这件事已经几百年了：O 会比基线略低、比大写字母顶线略高，通常是 1–3%，因为和 H 一样高的圆看起来会更小。<Cite n={1} /> 图标系统把它写成了规则：Material 的 24dp 系统图标网格里，圆的直径是 20dp，方形却只有 18dp，两者看起来才一样大。<Cite n={2} />
+
+<Callout title="边界框是错的参照">按边界框居中、定尺寸，对矩形是精确的，对其他形状都是错的。尖的、圆的形状要按视觉重量来判断</Callout>
+
+## 参考数值
+
+| 情况 | 校正 | 说明 |
+|---|---|---|
+| 同一套图标里的圆和方 | 24 网格里圆 **20**、方 **18** | Material 系统图标的 keyline。<Cite n={2} /> |
+| 圆形字母（O） | **1–3%** 过冲 | Karow 建议 O 3%、A 5%。<Cite n={1} /> |
+| 向右的播放三角形 | 往右挪，**最多 w/6** | 挪 w/6 时三角形的重心正好在中心；设计师常常少挪一点，再凭眼睛判断。<Cite n={3} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="overshoot" field="过冲 · 字体设计">专门针对圆形和尖形字母的视觉校正。视觉对齐是总的习惯，过冲是它最早有名字的一个例子。<Cite n={1} /></Card>
+  <Card term="concentric radius" field="同心圆角 · 几何而非感知" href="../concentric-radius/">嵌套圆角是算出来的；视觉对齐是在计算不够用的地方开始的。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **按钮里直接放 ▶ 字符**——它的位置取决于字体的左右留白，连几何居中都很难保证。
+2. **所有图标边界框一样大**——圆显得小，三角形和方形放在一起显得大。
+3. **按固定像素微调**——在一个尺寸下调对了，换个尺寸就错了。偏移量要写成图标宽度的比例。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 圆形按钮里的播放图标：算三角形重心（三个顶点的平均）和按钮中心 | <span class="ok">✓</span> 三角形朝尖的方向偏移，大于 0 且不超过 w/6；<span class="no">✕</span> 偏移为 0 |
+| 24 网格图标集：量圆形图标和方形图标 | <span class="ok">✓</span> 圆约 20、方约 18；<span class="no">✕</span> 两者一样大 |
+
+## 怎么对 AI 说
+
+<Prompt vague="播放按钮看着有点歪。">
+给播放图标做视觉对齐：三角形用 SVG path 画，不要用 ▶ 字符；把它往尖的方向挪，让重心落在按钮中心（宽 w 的三角形偏移 w/6；看着太过就收到 w/8 左右）。其他尖形图标（下一首、发送）同样处理。图标集里，在 24 网格上把圆形图标做到 20、方形图标做到 18，让它们看起来一样大。给出播放按钮计算后的重心偏移量。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="entasis" field="收分线 · 建筑">古希腊的柱子中段微微鼓起，因为完全笔直的柱子看起来中间是凹的。建筑本身“不对”，看起来才对。</Card>
+</Cards>

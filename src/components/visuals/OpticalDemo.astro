@@ -1,0 +1,59 @@
+---
+/** Interactive: two classic cases. A play triangle in a round button, centred by its bounding box or shifted towards its point so its visual mass sits in the middle; and a circle next to a square, drawn the same size or on Material's keylines (circle 20, square 18 in a 24 grid). Guides show the geometric centre. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { math: '数学居中 / 等大', opt: '视觉校正', guides: '显示参考线', shift: '三角形右移', sizes: '圆 : 方' }
+  : { math: 'Geometric centre / equal size', opt: 'Optically corrected', guides: 'Show guides', shift: 'Triangle shifted right', sizes: 'Circle : square' };
+---
+<div class="op" data-l={JSON.stringify(L)}>
+  <div class="row">
+    <svg viewBox="0 0 120 120" class="cell" aria-hidden="true">
+      <circle cx="60" cy="60" r="52" class="btnc" />
+      <polygon data-tri class="fg" />
+      <g class="g"><line x1="60" y1="4" x2="60" y2="116" /><line x1="4" y1="60" x2="116" y2="60" /></g>
+    </svg>
+    <svg viewBox="0 0 240 120" class="cell wide" aria-hidden="true">
+      <rect x="0" y="0" width="240" height="120" class="bg" />
+      <g class="g"><line x1="0" y1="20" x2="240" y2="20" /><line x1="0" y1="100" x2="240" y2="100" /></g>
+      <circle data-c cx="65" cy="60" class="fg" />
+      <rect data-s class="fg" />
+    </svg>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="math" aria-pressed="true">{L.math}</button><button type="button" data-m="opt" aria-pressed="false">{L.opt}</button></div>
+    <label class="chk"><input type="checkbox" data-g checked />{L.guides}</label>
+    <p class="cnt" aria-live="polite">{L.shift} <b data-sh></b> · {L.sizes} <b data-sz></b></p>
+  </div></div>
+</div>
+<style>
+  .row{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:center;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .cell{width:160px;height:160px}.cell.wide{width:320px;height:160px}
+  .btnc{fill:var(--acc)}
+  .bg{fill:var(--bg)}
+  .op .btnc+.fg{fill:var(--on-acc)}
+  .wide .fg{fill:var(--ink)}
+  .g line{stroke:var(--acc);stroke-width:1;stroke-dasharray:3 3}
+  .wide .g line{stroke:var(--mute)}
+  .op:not(.guides) .g{display:none}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cnt b{color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.op')) {
+    const tri = root.querySelector<SVGPolygonElement>('[data-tri]')!, c = root.querySelector<SVGCircleElement>('[data-c]')!, s = root.querySelector<SVGRectElement>('[data-s]')!;
+    const draw = (opt: boolean) => {
+      // Triangle 42 wide, 48 tall. Box centre at 60; centroid sits w/3 from the flat side, i.e. w/6 left of box centre.
+      const w = 42, h = 48, dx = opt ? w / 6 : 0, x0 = 60 - w / 2 + dx;
+      tri.setAttribute('points', `${x0},${60 - h / 2} ${x0 + w},60 ${x0},${60 + h / 2}`);
+      // 4 px per dp: square 18 dp = 72, circle 20 dp = 80 when optical, 18 dp = 72 when drawn equal. Guides mark the 80 px band.
+      const sq = 72, circ = opt ? 80 : 72;
+      c.setAttribute('r', String(circ / 2));
+      s.setAttribute('x', String(175 - sq / 2)); s.setAttribute('y', String(60 - sq / 2)); s.setAttribute('width', String(sq)); s.setAttribute('height', String(sq));
+      root.querySelector('[data-sh]')!.textContent = opt ? `${(w / 6).toFixed(1)} / ${w} (w/6)` : '0';
+      root.querySelector('[data-sz]')!.textContent = opt ? '20 : 18' : '18 : 18';
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(b.dataset.m === 'opt'); };
+    root.querySelector<HTMLInputElement>('[data-g]')!.onchange = (e) => root.classList.toggle('guides', (e.target as HTMLInputElement).checked);
+    root.classList.add('guides'); draw(false);
+  }
+</script>
