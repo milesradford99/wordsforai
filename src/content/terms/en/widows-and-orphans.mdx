@@ -1,0 +1,79 @@
+---
+term: widows and orphans
+zh: 孤行与寡字
+discipline: visual-design
+topic: typography
+aliases: [runt, orphan word, widow, text-wrap balance, text-wrap pretty]
+summary: "Lines stranded on their own: a paragraph's first or last line split from the rest by a page or column break, and on screens mostly the runt, ==a single word left alone on the last line== of a heading or paragraph."
+lever: [property]
+typical: last line ≥ 2 words; text-wrap balance on headings, pretty on paragraphs
+family: line breaking
+visuals: [interactive]
+symptoms:
+  - one word hangs alone on the last line of the title
+  - the heading breaks in an ugly place
+  - the card titles look ragged
+  - one lonely word at the end of the paragraph
+related: [measure, type-scale]
+sources:
+  - title: Wikipedia, Widows and orphans
+    url: https://en.wikipedia.org/wiki/Widows_and_orphans
+    note: widow, orphan and runt defined; usage of widow and orphan is reversed in some sources
+  - title: MDN, text-wrap
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/text-wrap
+    note: balance evens line lengths for short blocks (≤ 6 lines in Chromium, ≤ 10 in Firefox); pretty uses a slower algorithm for body text, e.g. to keep orphans to a minimum
+  - title: Jen Simmons, “Better typography with text-wrap pretty”, WebKit blog (2025)
+    url: https://webkit.org/blog/16547/better-typography-with-text-wrap-pretty/
+    note: "“avoid leaving a single word by itself on the end of a paragraph”; pretty prevents short last lines and improves the rag; balance also fixes it but narrows the block"
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RuntDemo from '../../../components/visuals/RuntDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Drag the column width. With default wrapping a lone word keeps appearing on the last line; balance and pretty move a word down to keep it company." flush>
+  <RuntDemo />
+</Figure>
+
+## What it is
+
+A card grid built by AI looks fine in the mock, then real titles arrive and half the cards end with a single word on its own line: "Turn your weekly meeting notes into a to-do list / automatically". The block looks unfinished, and in a heading the stranded word gets read as an afterthought.
+
+Typesetters have names for stranded lines. A widow or orphan is a paragraph's last or first line cut off from the rest by a page or column break (sources disagree on which is which), and a runt is a single word or very short line left alone at the end of a paragraph.<Cite n={1} /> On the web the runt is the one you see every day, and browsers can now fix it: `text-wrap: balance` evens the line lengths of short blocks like headings, and `text-wrap: pretty` uses a slower algorithm on body text to avoid short last lines.<Cite n={2} /><Cite n={3} />
+
+## Key rules
+
+- **Headings, card titles, button labels, captions:** `text-wrap: balance`. Chromium only balances blocks of six lines or fewer, which covers headings.<Cite n={2} />
+- **Paragraphs:** `text-wrap: pretty`, which keeps the block full-width and only rewraps the end.<Cite n={3} />
+- **Don't hard-code `<br>` or `&nbsp;`** to fix one breakpoint; it breaks at every other width and in translation.
+
+## Easily confused
+
+<Cards>
+  <Card term="balance vs pretty" field="two different fixes">Balance makes all lines roughly equal, so the block gets narrower. Pretty keeps lines full and only fixes the end. Headings want balance; paragraphs want pretty.<Cite n={3} /></Card>
+  <Card term="rivers" field="another line-breaking flaw">Gaps that line up vertically through justified text. Pretty does not fix them yet.<Cite n={3} /></Card>
+</Cards>
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Render every h1–h3 and card title at 375, 768 and 1440 px; count words on the last rendered line | <span class="ok">✓</span> ≥ 2 (for CJK, ≥ 2 characters plus punctuation) |
+| Computed style of headings / paragraphs | <span class="ok">✓</span> `text-wrap: balance` / `text-wrap: pretty` |
+| Search templates for `<br>` or `&nbsp;` used for line breaking in headings | <span class="no">✕</span> none |
+
+## Say it to an AI
+
+<Prompt vague="The card titles break awkwardly.">
+Fix runts (single words alone on the last line). Add text-wrap: balance to h1–h3, card titles and captions, and text-wrap: pretty to paragraphs. Remove any line-break tags or non-breaking spaces that were added to force line breaks. Then check every heading and card title at 375, 768 and 1440 px: the last rendered line must have at least 2 words.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="lone player on the bench" field="team photos">A team photo with one person in the last row looks like a mistake even if everyone fits. Moving one person down from the row above fixes it, which is exactly what balance does.</Card>
+</Cards>

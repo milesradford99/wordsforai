@@ -1,0 +1,69 @@
+---
+pos: 名词
+aliases: [concentric radius, nested border radius, 嵌套圆角, 内圆角]
+summary: 圆角元素放在另一个圆角元素里时，内圆角必须等于==外圆角减去两者之间的间距==（内边距加边框），两条弧线才平行，拐角处不会鼓出来。
+typical: 内 = max(0, 外 − 内边距 − 边框)
+family: 几何一致性
+symptoms:
+  - 圆角看着不对劲
+  - 卡片里的按钮拐角怪怪的
+  - 里面那个框的角鼓出来了
+  - 拐角处的空隙比两边宽
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RadiusDemo from '../../../components/visuals/RadiusDemo.astro';
+
+<Figure n={1} kind="interactive" caption="内外用同一个圆角时，拐角处的空隙比两边宽。切到同心试试。" flush>
+  <RadiusDemo />
+</Figure>
+
+## 这是什么
+
+生成的 CSS 通常给所有东西同一个圆角：卡片 `rounded-2xl`，卡片里的按钮也 `rounded-2xl`。两个角叠在一起时，中间的空隙就不均匀了：两边是内边距那么宽，拐角处明显更宽，里面的元素显得臃肿、有点歪，大多数人说不出为什么，但能感觉到。
+
+每个圆角都是四分之一个圆。要让两条弧线平行，内圆的半径必须正好小掉两者之间的间距：内圆角 = 外圆角 − 间距。<Cite n={1} /> 间距是内边距加上边框宽度。间距比外圆角还大时，结果是 0 或负数，这时内角就该是直角。
+
+## 参考数值
+
+| 外圆角 | 间距（内边距 + 边框） | 内圆角 |
+|---|---|---|
+| 24px | 8px | **16px** |
+| 16px | 4px | **12px** |
+| 12px | 16px | **0**（取 0） |
+
+## 容易混淆
+
+<Cards>
+  <Card term="corner smoothing / squircle" field="平滑圆角 · 管曲线形状">连续曲率圆角改变的是弧线如何过渡到直边；同心圆角管的是内弧有多大。嵌套的 squircle 一样要用更小的半径。</Card>
+  <Card term="optical alignment" field="视觉对齐 · 计算不够用的时候" href="../optical-alignment/">半径很大时，设计师可能会凭眼睛把内圆角再收一点。先按公式算，再看。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **忘了边框**——有 1px 边框时，间距是内边距 + 1，而不只是内边距。<Cite n={1} />
+2. **两个圆角都写死**——以后改了内边距，拐角又会出错。内圆角要从变量推出来。
+3. **嵌套太深**——到第三层，外 − 间距往往是负数；取 0，让最里面那层用直角。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 对每个直接放在圆角容器里的圆角元素，计算 外圆角 −（内边距 + 边框） | <span class="ok">✓</span> 内圆角与之相差不超过 1px，最小为 0 |
+| 内外用同一个圆角值（比如都是 16px）且内边距大于 2px | <span class="no">✕</span> 不及格 |
+
+## 怎么对 AI 说
+
+<Prompt vague="卡片的圆角看着有点怪。">
+把嵌套圆角改成同心：直接放在圆角容器里的圆角元素，用 border-radius: max(0px, calc(var(--outer-radius) - var(--padding) - var(--border-width)))。外圆角在容器上定义成变量，让内圆角跟着它算。检查页面上每一对嵌套：内圆角必须等于 外圆角 −（内边距 + 边框），误差不超过 1px。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="跑道的分道" field="田径">弯道上的各条跑道是同心圆弧：每条跑道的半径等于最内道加上中间的道宽，所以起跑线要错开。</Card>
+</Cards>

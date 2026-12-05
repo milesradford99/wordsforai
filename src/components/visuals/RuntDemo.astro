@@ -1,0 +1,51 @@
+---
+/** Interactive: a card headline and its paragraph in a column you can resize. With default wrapping one word often ends up alone on the last line; text-wrap: balance (headline) and pretty (paragraph) fix it. Counts the words on each last line as rendered. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { def: '默认换行', fix: 'balance + pretty', w: '栏宽', last: '最后一行的字数', h: '标题', p: '正文',
+      head: '把每周例会的纪要自动整理成待办清单', body: '会议结束后五分钟内，所有提到的任务都会按负责人分好组，附上原话出处和截止日期，直接同步到项目看板里。' }
+  : { def: 'Default wrap', fix: 'balance + pretty', w: 'Column width', last: 'Words on the last line', h: 'headline', p: 'paragraph',
+      head: 'Turn your weekly meeting notes into a to-do list automatically', body: 'Within five minutes of the meeting ending, every task that was mentioned is grouped by owner, linked to the line where it was said, given a due date and synced to your project board.' };
+---
+<div class="rt" data-l={JSON.stringify(L)}>
+  <div class="stagex"><article class="card" data-card><p class="h" data-h>{L.head}</p><p class="p" data-p>{L.body}</p></article></div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="def" aria-pressed="true">{L.def}</button><button type="button" data-m="fix" aria-pressed="false">{L.fix}</button></div>
+    <div class="rng"><label>{L.w}<output data-v></output></label><input data-w type="range" min="220" max="520" value={zh ? 395 : 340} aria-label={L.w} /></div>
+    <p class="cnt" aria-live="polite">{L.last}: {L.h} <b data-nh></b> · {L.p} <b data-np></b></p>
+  </div></div>
+</div>
+<style>
+  .stagex{padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;justify-content:center}
+  .card{background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:18px 20px;box-sizing:border-box;max-width:100%}
+  .h{margin:0 0 8px;font-size:22px;font-weight:700;line-height:1.25}
+  .p{margin:0;line-height:1.55;color:var(--mute)}
+  .rt.fix .h{text-wrap:balance}.rt.fix .p{text-wrap:pretty}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cnt b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+  .cnt b.bad{color:var(--acc)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.rt')) {
+    const zh = /[一-鿿]/.test(JSON.parse(root.dataset.l!).head);
+    const card = root.querySelector<HTMLElement>('[data-card]')!, w = root.querySelector<HTMLInputElement>('[data-w]')!;
+    // Count the units (words, or CJK characters) on the last rendered line of an element.
+    const lastLine = (el: HTMLElement) => {
+      const node = el.firstChild!, text = node.textContent!, range = document.createRange();
+      let top = -Infinity, start = 0;
+      for (let i = 0; i < text.length; i++) { range.setStart(node, i); range.setEnd(node, i + 1); const r = range.getClientRects()[0]; if (r && r.top > top + 4) { top = r.top; start = i; } }
+      const tail = text.slice(start).trim();
+      return zh ? tail.replace(/[，。、：；！？“”]/g, '').length : tail.split(/\s+/).filter(Boolean).length;
+    };
+    const draw = () => {
+      card.style.width = w.value + 'px'; root.querySelector('[data-v]')!.textContent = w.value + ' px';
+      for (const [sel, out] of [['[data-h]', '[data-nh]'], ['[data-p]', '[data-np]']]) {
+        const n = lastLine(root.querySelector<HTMLElement>(sel)!), b = root.querySelector<HTMLElement>(out)!;
+        b.textContent = String(n); b.className = n <= (zh ? 2 : 1) ? 'bad' : '';
+      }
+    };
+    w.oninput = draw;
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { root.classList.toggle('fix', b.dataset.m === 'fix'); root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    draw(); new ResizeObserver(draw).observe(root);
+  }
+</script>

@@ -1,0 +1,68 @@
+---
+pos: 名词
+aliases: [tabular figures, tabular-nums, 等宽数字, 表格数字]
+summary: "每个数字==占同样的宽度==，数字变化时布局不抖、整列数字能对齐；CSS 里用 font-variant-numeric: tabular-nums 打开。"
+typical: 数字更新时宽度变化 0px
+family: 排版细节
+symptoms:
+  - 计时器左右抖
+  - 倒计时文字在晃
+  - 表格里的数字对不齐
+  - 价格一更新就跳一下
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import TabularDemo from '../../../components/visuals/TabularDemo.astro';
+
+<Figure n={1} kind="animated" caption="同一个字体、同一个秒表：比例数字让框子晃，等宽数字纹丝不动。" flush>
+  <TabularDemo />
+</Figure>
+
+## 这是什么
+
+大多数界面字体（包括 AI 默认挑的那些）里，1 比 8 窄。读正文时这是好事；但凡数字会变、会上下排列，就成了问题：秒表每跳一下宽度就变一次，实时价格后面的单位左右乱跳，右对齐的一列金额，小数点也对不齐。
+
+现代字体大多还带着另一套等宽数字。CSS 里用 `font-variant-numeric: tabular-nums` 切换过去，对应 OpenType 的 `tnum` 特性。<Cite n={1} /> 只要一行代码，但不提醒的话 AI 几乎从来不加。
+
+## 用在哪
+
+- 原地更新的数字：计时器、倒计时、进度百分比、实时价格、计数器、比分。
+- 表格、账单、统计里的数字列，配合右对齐。
+- 正文里的数字不用，比例数字读起来更自然。
+
+## 容易混淆
+
+<Cards>
+  <Card term="lining vs oldstyle figures" field="齐线数字与古典数字 · 管高度不管宽度">齐线数字都对齐大写字母的高度；古典数字像小写字母一样有高有低。这是另一个开关（lining-nums / oldstyle-nums），和宽度（tabular-nums / proportional-nums）可以组合使用。<Cite n={1} /></Card>
+  <Card term="monospaced font" field="等宽字体 · 粗暴的办法">把计时器换成代码字体也能止抖，但整个字体都变了。等宽数字保持原字体，只换数字。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **全站一起打开**——正文里用等宽数字，1 周围会显得空；只给会变化或要对齐的数字用。
+2. **数字修好了，周围没修**——一会儿出现一会儿消失的负号、货币符号或单位，照样会把数字推来推去，它们的位置也要预留。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 记录一个不断更新的数字在 100 次更新中的宽度 | <span class="ok">✓</span> 最大值减最小值 = 0px |
+| 右对齐的一列里 1,111.11 在 888.88 上面 | <span class="ok">✓</span> 小数点对齐 |
+| 字体本身没有 `tnum` 特性 | <span class="no">✕</span> 这条声明会悄悄失效；换字体，或者这些数字改用等宽字体 |
+
+## 怎么对 AI 说
+
+<Prompt vague="计时器数字跳的时候会抖。">
+给所有原地更新的数字（计时器、进度百分比、实时价格）和表格里的数字列加上 font-variant-numeric: tabular-nums，数字列右对齐；正文里的数字保持比例数字。然后验证：记录计时器元素在 100 次跳动中的宽度，必须完全不变。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="翻牌显示屏" field="火车站">老式发车信息牌上每个字符都有自己固定的格子，时间再怎么变，站台号也不会被挤歪。</Card>
+  <Card term="账本的竖栏" field="记账">会计一直把数字写在划好的竖栏里，个位对个位，合计一眼就能核对。</Card>
+</Cards>

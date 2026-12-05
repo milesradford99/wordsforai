@@ -1,0 +1,70 @@
+---
+pos: 名词
+aliases: [measure, line length, 每行字数]
+summary: 正文一行能放多少个字符；英文==45–75 个字符==、约 66 最佳，上限 80；中日韩文字不超过 40 个。
+typical: 英文 45–75 字符（中文 ≤ 40 字）
+family: 可读性
+symptoms:
+  - 大屏上一段字拉得特别长
+  - 读着读着就找不到下一行
+  - 文章看着很累
+  - 同一行读了两遍
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import MeasureDemo from '../../../components/visuals/MeasureDemo.astro';
+
+<Figure n={1} kind="interactive" caption="拖宽栏宽，计数器读的是实际渲染出来最长那一行的字数。" flush>
+  <MeasureDemo />
+</Figure>
+
+## 这是什么
+
+AI 做博客、文档页、后台时，文章容器通常就是 `width: 100%` 加点内边距。手机上看没问题；到了 1440px 的屏幕上，16px 的中文一行能排到七八十个字，读起来很费劲：每读完一行，眼睛要扫回很远的左边，再找下一行的开头。
+
+排版里把一行的长度叫行长（measure）。Bringhurst 的经验值是单栏 45–75 个字符、66 最佳；WCAG 的增强级把上限定在 80 个字符，中日韩文字因为字宽约是拉丁字母的两倍，上限是 40 个字。<Cite n={1} /><Cite n={2} /> 解决办法是给正文本身设宽度，而不是给页面：英文 `max-width: 66ch`，中文大约 `36em`。
+
+## 参考数值
+
+| 文本 | 范围 | 说明 |
+|---|---|---|
+| 单栏正文（英文） | **45–75 字符**，66 最佳 | 字母和空格都算。<Cite n={1} /> |
+| 多栏正文（英文） | 40–50 字符 |<Cite n={1} /> |
+| 上限 | 英文 **80** 字符，中日韩 **40** 字 | WCAG 1.4.8（AAA 级）。<Cite n={2} /> |
+
+## 常见踩坑
+
+1. **宽度设错了元素**——`max-width: 1200px` 加在页面外壳上，正文栏照样一行 140 个字符。
+2. **用 px 限宽**——`max-width: 680px` 在用户放大字号后就不准了；用 `ch`（中文用 `em`）会跟着字号走。
+3. **忘了其他长文本**——弹窗正文、空状态说明、设置页的帮助文字，在宽面板里一样被拉长。
+
+## 容易混淆
+
+<Cards>
+  <Card term="container width" field="容器宽度 · 盒子与文字">页面布局可以有 1200px 宽，而正文栏只有 66ch。行长是文字的属性，不是页面的属性。</Card>
+  <Card term="ch / em 单位" field="近似值">1ch 是当前字体里数字 0 的宽度，所以 66ch 约等于、而不是正好等于 66 个平均字符；中文 1em 约等于一个汉字。验收时还是要数实际渲染出来的行。</Card>
+</Cards>
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 1440px 下数正文最长一行的字数 | <span class="ok">✓</span> 英文 45–75，中文 ≤ 40 |
+| 文字放大到 200% | <span class="ok">✓</span> 仍在范围内，没有横向滚动 |
+| 375px 手机宽度 | <span class="ok">✓</span> 少于 45 没关系 |
+
+## 怎么对 AI 说
+
+<Prompt vague="文章页在电脑上太宽了。">
+把正文行长控制在每行 45–75 个字符、约 66 个：正文容器加 max-width: 66ch；中文内容用 max-width: 36em，保证每行不超过 40 个字。图片和代码块可以更宽。大屏多出来的宽度给边距或目录，不要拿来拉长行。在 1440px 下数一下最长一行的字数来验收。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="报纸分栏" field="印刷">大开张的报纸把版面切成窄窄的几栏，而不是一行通到底，道理相同：行短，眼睛才不容易跟丢。</Card>
+</Cards>

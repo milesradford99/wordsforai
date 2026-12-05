@@ -1,0 +1,79 @@
+---
+term: concentric radius
+zh: 同心圆角
+discipline: visual-design
+aliases: [nested border radius, inner radius, concentric corners]
+summary: "When a rounded element sits inside another, its radius must be ==outer radius minus the gap between them== (padding plus border), so the two curves stay parallel instead of pinching at the corners."
+lever: [parameter]
+typical: inner = max(0, outer − padding − border)
+family: geometric consistency
+visuals: [interactive]
+symptoms:
+  - the corners look off
+  - the button inside the card looks weird at the corners
+  - the inner box's corners bulge
+  - the gap around the corner is thicker than on the sides
+related: [optical-alignment, touch-target]
+sources:
+  - title: Paul Hebert, “The Math Behind Nesting Rounded Corners”, Cloud Four (2022)
+    url: https://cloudfour.com/thinks/the-math-behind-nesting-rounded-corners/
+    note: outerRadius − gap = innerRadius; in CSS calc(var(--outer-radius) - var(--padding))
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RadiusDemo from '../../../components/visuals/RadiusDemo.astro';
+
+<Figure n={1} kind="interactive" caption="With the same radius inside, the gap at each corner is wider than along the sides. Switch to concentric." flush>
+  <RadiusDemo />
+</Figure>
+
+## What it is
+
+Generated CSS usually applies one radius to everything: `rounded-2xl` on the card, `rounded-2xl` on the button inside it. Where the two corners meet, the gap between them is no longer even. It is the padding along the sides and noticeably more at each corner, so the inner element looks bloated and slightly off, even to people who can't say why.
+
+Each rounded corner is a quarter of a circle. For two of them to stay parallel, the inner circle has to be smaller by exactly the gap between them: inner radius = outer radius − gap.<Cite n={1} /> The gap is the padding plus any border. When the gap is larger than the outer radius the result is zero or negative, and a square inner corner is correct.
+
+## Numbers
+
+| Outer radius | Gap (padding + border) | Inner radius |
+|---|---|---|
+| 24 px | 8 px | **16 px** |
+| 16 px | 4 px | **12 px** |
+| 12 px | 16 px | **0** (clamp) |
+
+## Easily confused
+
+<Cards>
+  <Card term="corner smoothing / squircle" field="the shape of the curve">Continuous corners change how the curve eases into the straight edge. Concentric radius is about how big the inner curve is. A nested squircle still needs a smaller radius.</Card>
+  <Card term="optical alignment" field="when the math isn't enough" href="../optical-alignment/">At very large radii a designer may shave the inner one a little further by eye. Start from the formula, then look.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Forgetting the border.** With a 1 px border the gap is padding + 1, not padding.<Cite n={1} />
+2. **Hard-coding both radii.** Change the padding later and the corners go wrong again. Derive the inner radius from variables.
+3. **Deep nesting.** At the third level outer − gap is often negative; clamp to 0 and let the innermost element be square.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| For every rounded element inside a rounded ancestor (no other box between), compute ancestor radius − (padding + border) | <span class="ok">✓</span> inner radius within ±1 px of that, clamped at 0 |
+| Inner and outer share the same token (e.g. both 16 px) with padding > 2 px | <span class="no">✕</span> fail |
+
+## Say it to an AI
+
+<Prompt vague="The corners on the card look a bit off.">
+Make nested corners concentric: any rounded element directly inside a rounded container gets border-radius: max(0px, calc(var(--outer-radius) - var(--padding) - var(--border-width))). Define the outer radius once as a variable on the container so the inner one follows it. Check every nested pair in the page: inner radius must equal outer − (padding + border) to within 1 px.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="running-track lanes" field="athletics">The lanes around a bend are concentric arcs: each one's radius is the inside lane's plus the lane widths in between, which is why the starts are staggered.</Card>
+</Cards>

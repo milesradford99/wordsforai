@@ -1,0 +1,90 @@
+---
+term: signifier
+zh: 意符
+discipline: interaction-design
+aliases: [perceived affordance, clickability cue, visual affordance]
+summary: The visible cue that tells people what they can do and where; every interactive element needs one ==at rest, not only on hover==, and nothing static should carry one.
+lever: [principle]
+typical: links ≥ 3:1 against body text plus a non-colour cue
+family: discoverability
+visuals: [interactive]
+symptoms:
+  - I didn't know that was clickable
+  - I kept clicking the label but nothing happened
+  - users tap the heading thinking it's a button
+  - the link looks just like normal text
+  - you only find the button by hovering
+related: [touch-target, information-scent, safe-triangle]
+sources:
+  - title: Don Norman, “Signifiers, not affordances”, ACM Interactions 15(6) (2008)
+    url: https://jnd.org/signifiers-not-affordances/
+    note: “what people need, and what design must provide, are signifiers”; the perceivable part of an affordance is a signifier
+  - title: "Hoa Loranger, “Beyond Blue Links: Making Clickable Elements Recognizable”, Nielsen Norman Group (2015)"
+    url: https://www.nngroup.com/articles/clickable-elements/
+    note: link and button cues; don't style static elements like links or buttons; flat design removes cues
+  - title: W3C, Technique G183 (WCAG 2.2)
+    url: https://www.w3.org/WAI/WCAG22/Techniques/general/G183
+    note: links distinguished only by colour need at least 3:1 contrast with the surrounding text
+  - title: W3C, Failure F73 (WCAG 2.2)
+    url: https://www.w3.org/WAI/WCAG22/Techniques/failures/F73
+    note: links identifiable only by colour, with no other visual cue, fail SC 1.4.1
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SignifierDemo from '../../../components/visuals/SignifierDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Guess what's clickable, then turn on the outlines. In the stripped version the only thing that looks pressable is the one thing that isn't." flush>
+  <SignifierDemo />
+</Figure>
+
+## What it is
+
+A common shape of AI-generated UI: links the same colour as the text around them with the underline removed, a "Change plan" action that is bold text with a hover state, and a status pill filled with the brand colour that looks more like a button than anything else on the screen. Everything works, and people still can't tell where to click.
+
+Don Norman, who brought "affordance" into design, later argued that what designers actually provide are signifiers: perceivable cues that say what can be done and where.<Cite n={1} /> The word is useful because it is checkable. For each element, ask two things: if it is interactive, can you tell without hovering? If it isn't, does it look like it is?<Cite n={2} />
+
+<Callout title="Hover is not a signifier">Touch screens have no hover, and on a desktop nobody sweeps the cursor across the page to discover controls. The cue has to be visible at rest.</Callout>
+
+## Key rules
+
+- **Text links**: an underline, or colour at least 3:1 against the surrounding text plus another cue; colour alone fails.<Cite n={3} /><Cite n={4} />
+- **Buttons** keep a shape: a filled or outlined container, not bare text, for primary and secondary actions.<Cite n={2} />
+- **No false signifiers**: status pills, tags and coloured headings must not look like buttons; non-links must not be blue or underlined.<Cite n={2} />
+- **Icon-only controls** need a recognisable icon or a text label.<Cite n={2} />
+
+## Easily confused
+
+<Cards>
+  <Card term="affordance" field="what is possible">What the object lets you do (a button can be pressed). The signifier is the cue that shows it. Norman's own point is that designers should talk about the second.<Cite n={1} /></Card>
+</Cards>
+
+## Common mistakes
+
+1. **Hover-only cues.** Cursor changes and hover colours tell desktop users nothing until they are already on the element, and touch users nothing at all.
+2. **Brand colour on static elements.** Headings, tags and status pills in the accent colour compete with the real buttons.
+3. **Whole card clickable, nothing says so.** If the card is a link, give it a visible cue such as a title styled as a link or a chevron.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Screenshot at rest (no hover, no focus). List every element that looks clickable; compare with the DOM's `a`, `button`, `[role=button]`, `[onclick]` | <span class="ok">✓</span> the two lists match exactly |
+| Every inline link: underline present, or link colour ≥ 3:1 vs body text plus a non-colour cue | <span class="ok">✓</span> passes F73 |
+| Non-interactive elements with a filled accent background or `cursor: pointer` | <span class="no">✕</span> none |
+
+## Say it to an AI
+
+<Prompt vague="It's hard to tell what's clickable.">
+Audit the signifiers on this screen. Every interactive element must look interactive at rest, without hover: inline links underlined (text-underline-offset 3px is fine), primary and secondary actions as filled or outlined buttons, icon-only buttons with a tooltip and an accessible label. Nothing static may look interactive: change the filled status pills to plain coloured text or an outline that clearly isn't a button, and remove cursor: pointer from anything without a click handler. Then list every element that looks clickable in a screenshot and every a/button in the DOM; the lists must match.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="desire path" field="landscape design">A path worn into the grass is an accidental signifier: nobody designed it, but it tells the next person where everyone walks. Norman uses exactly this kind of example.<Cite n={1} /></Card>
+</Cards>

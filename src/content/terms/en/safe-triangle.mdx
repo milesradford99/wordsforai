@@ -1,0 +1,97 @@
+---
+term: safe triangle
+zh: 安全三角
+discipline: interaction-design
+aliases: [menu aim, safe polygon, submenu intent detection, Amazon mega-dropdown triangle]
+summary: "While the pointer travels from a menu item towards its submenu, it stays inside the triangle between its last position and the submenu's near corners; ==as long as it is inside that triangle, keep the submenu open==, even when it brushes over other items."
+lever: [pattern]
+typical: 0 ms switch delay; submenu survives a diagonal move
+family: forgiveness
+visuals: [interactive]
+symptoms:
+  - the submenu disappears when I move to it
+  - I have to move the mouse in an L shape to reach the submenu
+  - the menu switches to the wrong category on the way
+  - the mega menu is twitchy
+  - hover menus feel slow
+related: [coyote-time, signifier, perceived-latency]
+sources:
+  - title: Ben Kamens, “Breaking down Amazon's mega dropdown” (2013)
+    url: https://bjk5.com/post/44698559168/breaking-down-amazons-mega-dropdown
+    note: most dropdowns add a delay so the submenu doesn't vanish; Amazon instead keeps it open while the cursor moves inside the triangle to the submenu's corners, and switches instantly otherwise
+  - title: kamens/jQuery-menu-aim (GitHub)
+    url: https://github.com/kamens/jQuery-menu-aim
+    note: detects the direction of mouse movement instead of using timeouts and delays
+  - title: Floating UI, useHover → safePolygon
+    url: https://floating-ui.com/docs/useHover
+    note: keeps the floating element open while the pointer is in the safe area towards it; closes if it leaves; buffer default 0.5 px
+  - title: Aurora Harley, “Timing Guidelines for Exposing Hidden Content”, Nielsen Norman Group (2015)
+    url: https://www.nngroup.com/articles/timing-exposing-content/
+    note: wait 0.3–0.5 s before showing hover content; collapse only after the pointer has been outside for more than 0.5 s
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SafeTriangleDemo from '../../../components/visuals/SafeTriangleDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Press Play, or move your own pointer from Books down to E-books in a straight line. Then switch on the safe triangle." flush>
+  <SafeTriangleDemo />
+</Figure>
+
+## What it is
+
+You hover "Books", its submenu opens to the right, and you head straight for "E-books" at the bottom of it. The shortest path is a diagonal, and a diagonal crosses "Music" and "Games" on the way. The moment the pointer touches "Music" the submenu swaps, "E-books" vanishes, and you are looking at headphones. The only way through is to move right first and then down, an L-shaped detour every time.
+
+The common fix is a delay: wait a few hundred milliseconds before switching submenus. That stops the swap, but now every intentional move down the list feels sluggish. In 2013 Ben Kamens noticed that Amazon's "Shop by Department" menu switched instantly and still never lost you, and worked out how: at every pointer position, picture a triangle from that point to the top and bottom corners of the open submenu. If the next position is inside it, the user is heading for the submenu, so keep it open. If it is outside, switch immediately.<Cite n={1} /> He published it as jQuery-menu-aim; today Floating UI ships the same idea as `safePolygon`.<Cite n={2} /><Cite n={3} />
+
+<Callout title="It replaces the delay, it doesn't add one">With a safe triangle, moving straight down the list switches submenus with no delay at all. The intent comes from the direction of travel, not from waiting.</Callout>
+
+## Where the name comes from
+
+Kamens called it "menu aim": the pointer is aiming at the submenu.<Cite n={2} /> Front-end libraries describe the region as a safe area or safe polygon, and designers usually say safe triangle.<Cite n={3} />
+
+## Numbers
+
+| Item | Value | Note |
+|---|---|---|
+| Switch delay when moving down the list | **0 ms** | Direction decides, not a timer.<Cite n={1} /> |
+| If you must use timers instead | open after 0.3–0.5 s, close after the pointer has been outside for 0.5 s | The fallback NN/g recommends for hover content.<Cite n={4} /> |
+| Extra tolerance around the triangle | about 0.5 px | Floating UI's default buffer.<Cite n={3} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="hover intent delay" field="the older fix">Waits before opening or switching. It prevents the swap but taxes every deliberate move.<Cite n={4} /></Card>
+  <Card term="coyote time" field="the same kind of forgiveness" href="../coyote-time/">A short grace window after you leave a ledge. Both read intent from motion rather than punishing a near miss.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Pure CSS `:hover` submenus.** No memory of direction, so any diagonal that clips a neighbour closes the submenu.
+2. **A blanket 300 ms delay** on every switch, which makes the whole menu feel slow.
+3. **Triangle that never expires.** If the pointer stops inside the triangle but over another item, the submenu should switch after it rests there briefly.
+4. **Submenu not adjacent.** A gap between the menu and the submenu breaks the triangle; the submenu should touch or overlap the parent's edge.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Playwright: open item 1, move the mouse in 20 steps on a straight line to the last item of its submenu, crossing items 2–3 | <span class="ok">✓</span> the submenu is still item 1's at every step |
+| Move straight down the list, 1 step per item, 50 ms apart | <span class="ok">✓</span> each item's submenu shows within 100 ms of entering it |
+| Leave the menu entirely | <span class="ok">✓</span> it closes; no submenu left hanging |
+
+## Say it to an AI
+
+<Prompt vague="The dropdown submenu keeps closing when I move to it.">
+Add a safe triangle (menu aim) to the mega menu instead of a hover delay. On each pointermove, build a triangle from the previous pointer position to the top-left and bottom-left corners of the open submenu; while the pointer is inside it and moving towards the submenu, don't switch items. Outside it, switch immediately with no delay. If the pointer rests on another item inside the triangle for 300 ms, switch to it. Use Floating UI's safePolygon if we already depend on it. Test with Playwright: a straight diagonal from item 1 to the last link in its submenu keeps item 1's submenu open the whole way, and moving straight down the list switches within 100 ms.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="lead the target" field="shooting and sports">A hunter aims where the bird will be, not where it is. Menu aim does the reverse: it reads where the pointer is going, not where it is now.</Card>
+</Cards>

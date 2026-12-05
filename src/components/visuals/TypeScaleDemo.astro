@@ -1,0 +1,62 @@
+---
+/** Interactive: one article card set with hand-picked sizes (six sizes, 13–18 px, neighbours 1 px apart) or with a modular scale whose ratio you can drag. Lists the distinct sizes in use and the smallest step between neighbours. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { adhoc: '随手挑的字号', scale: '字阶', ratio: '比例', sizes: '用到的字号', step: '相邻最小跨度',
+      eye: '本周更新', h1: '把导出速度提升三倍', h2: '我们改了什么', body: '导出不再一次性渲染所有页面，而是按需分批生成。大文件的等待时间从 40 秒降到 12 秒。', meta: '12 月 3 日 · 阅读约 4 分钟' }
+  : { adhoc: 'Hand-picked sizes', scale: 'Type scale', ratio: 'Ratio', sizes: 'Sizes in use', step: 'Smallest step',
+      eye: 'This week', h1: 'Exports are now three times faster', h2: 'What we changed', body: 'Exports no longer render every page at once; they are generated in batches as needed. Large files now take 12 seconds instead of 40.', meta: 'Dec 3 · 4 min read' };
+---
+<div class="ts" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <article class="art">
+      <p data-r="eye">{L.eye}</p>
+      <p data-r="h1">{L.h1}</p>
+      <p data-r="meta">{L.meta}</p>
+      <p data-r="h2">{L.h2}</p>
+      <p data-r="body">{L.body}</p>
+    </article>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="adhoc" aria-pressed="true">{L.adhoc}</button><button type="button" data-m="scale" aria-pressed="false">{L.scale}</button></div>
+    <div class="rng"><label>{L.ratio}<output data-v></output></label><input data-r type="range" min="1.067" max="1.618" step="0.001" value="1.25" aria-label={L.ratio} /></div>
+    <p class="cnt" aria-live="polite">{L.sizes} <b data-sz></b> · {L.step} <b data-st></b></p>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;justify-content:center}
+  .art{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-l);padding:22px 24px}
+  .art p{margin:0;line-height:1.35}
+  .art [data-r=eye]{color:var(--acc);font-weight:600;margin-bottom:6px}
+  .art [data-r=h1]{font-weight:650;margin-bottom:6px}
+  .art [data-r=meta]{color:var(--mute);margin-bottom:18px}
+  .art [data-r=h2]{font-weight:600;margin-bottom:6px}
+  .art [data-r=body]{line-height:1.55}
+  .ts.adhoc .rng{opacity:.4;pointer-events:none}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cnt b{color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+<script>
+  // Hand-picked: what a quick AI pass often produces. Scale: body 16 px, eyebrow/meta one step down, h2 one up, h1 three up.
+  const adhoc: Record<string, number> = { eye: 13, h1: 18, meta: 14, h2: 17, body: 15 };
+  const steps: Record<string, number> = { eye: -1, h1: 3, meta: -1, h2: 1, body: 0 };
+  for (const root of document.querySelectorAll<HTMLElement>('.ts')) {
+    const input = root.querySelector<HTMLInputElement>('input[data-r]')!, out = root.querySelector('[data-v]')!;
+    const sz = root.querySelector('[data-sz]')!, st = root.querySelector('[data-st]')!;
+    let mode = 'adhoc';
+    const draw = () => {
+      const r = Number(input.value); out.textContent = r.toFixed(3);
+      root.classList.toggle('adhoc', mode === 'adhoc');
+      const px: Record<string, number> = {};
+      for (const k in steps) px[k] = mode === 'adhoc' ? adhoc[k] : Math.round(16 * r ** steps[k]);
+      for (const el of root.querySelectorAll<HTMLElement>('.art [data-r]')) el.style.fontSize = px[el.dataset.r!] + 'px';
+      const uniq = [...new Set(Object.values(px))].sort((a, b) => a - b);
+      sz.textContent = uniq.join(' / ') + ' px';
+      let min = Infinity; for (let i = 1; i < uniq.length; i++) min = Math.min(min, uniq[i] / uniq[i - 1]);
+      st.textContent = '×' + min.toFixed(2);
+    };
+    input.oninput = draw;
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    draw();
+  }
+</script>

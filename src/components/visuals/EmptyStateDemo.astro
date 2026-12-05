@@ -1,0 +1,58 @@
+---
+/** Interactive: one invoices list in four situations (first use, no search results, load failed, still loading), drawn the way a quick build often leaves it or with a designed empty state: what happened, why, and one next action. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { title: '发票', search: '搜索发票', designed: '设计过的空状态',
+      st: { first: '首次使用', none: '搜不到', error: '加载失败', loading: '加载中' },
+      raw: { first: '', none: '暂无数据', error: 'undefined', loading: '暂无数据' },
+      d: { first: ['还没有发票', '客户付款后，发票会自动出现在这里。', '创建第一张发票'], none: ['没有找到“acme 2025”', '试试只搜公司名，或者清除日期筛选。', '清除筛选'], error: ['发票没能加载出来', '网络连接中断了，你的数据没有丢失。', '重试'], loading: ['', '', ''] } }
+  : { title: 'Invoices', search: 'Search invoices', designed: 'Designed empty state',
+      st: { first: 'First use', none: 'No results', error: 'Load failed', loading: 'Loading' },
+      raw: { first: '', none: 'No data', error: 'undefined', loading: 'No data' },
+      d: { first: ['No invoices yet', 'Invoices appear here as soon as a customer pays.', 'Create your first invoice'], none: ['Nothing matches “acme 2025”', 'Try the company name on its own, or clear the date filter.', 'Clear filters'], error: ['Invoices didn’t load', 'The connection dropped. Nothing you saved is lost.', 'Try again'], loading: ['', '', ''] } };
+---
+<div class="es" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="app">
+      <div class="hdr"><span class="ttl">{L.title}</span><span class="sbox" data-q>{L.search}</span></div>
+      <div class="area" data-a aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group">{Object.entries(L.st).map(([k, v], i) => <button type="button" data-s={k} aria-pressed={String(i === 0)}>{v}</button>)}</div>
+    <label class="chk"><input type="checkbox" data-d />{L.designed}</label>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;justify-content:center}
+  .app{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-l);overflow:hidden}
+  .hdr{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--hair)}
+  .ttl{font-weight:650}
+  .sbox{font-size:13px;color:var(--mute);border:1px solid var(--hair);border-radius:8px;padding:6px 10px;min-width:120px}
+  .area{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:6px}
+  .area :global(.raw){color:var(--mute);font-size:14px}
+  .area :global(.h){font-weight:650;margin:0}
+  .area :global(.p){color:var(--mute);margin:0 0 8px;font-size:14px;max-width:30ch}
+  .area :global(.a){font:600 14px/1 var(--font-sans);min-height:38px;padding:0 14px;border-radius:8px;border:0;background:var(--acc);color:var(--on-acc)}
+  .area :global(.sk){width:100%;height:14px;border-radius:6px;background:var(--hair)}
+  .area :global(.sk.s){width:60%}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.es')) {
+    const L = JSON.parse(root.dataset.l!), area = root.querySelector<HTMLElement>('[data-a]')!, q = root.querySelector<HTMLElement>('[data-q]')!;
+    let s = 'first', designed = false;
+    const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+    const draw = () => {
+      area.textContent = '';
+      q.textContent = s === 'none' ? 'acme 2025' : L.search;
+      if (s === 'loading' && designed) { area.append(el('div', 'sk'), el('div', 'sk'), el('div', 'sk s')); return; }
+      if (!designed) { if (L.raw[s]) area.append(el('span', 'raw', L.raw[s])); return; }
+      const [h, p, a] = L.d[s];
+      const btn = el('button', 'a', a) as HTMLButtonElement; btn.type = 'button'; btn.tabIndex = -1;
+      area.append(el('p', 'h', h), el('p', 'p', p), btn);
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-s]')) b.onclick = () => { s = b.dataset.s!; root.querySelectorAll('[data-s]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    root.querySelector<HTMLInputElement>('[data-d]')!.onchange = (e) => { designed = (e.target as HTMLInputElement).checked; draw(); };
+    draw();
+  }
+</script>

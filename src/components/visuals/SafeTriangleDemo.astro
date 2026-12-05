@@ -1,0 +1,88 @@
+---
+/** Interactive: a category menu with a submenu. Move the pointer from "Books" diagonally to the bottom of its submenu, or press Play. Without a safe triangle the pointer brushes "Music" and "Games" on the way and the submenu swaps; with it, the submenu stays while the pointer moves inside the triangle drawn from its position to the submenu's near corners. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { naive: '悬停即切换', safe: '安全三角', play: '播放演示', tri: '显示三角', items: ['图书', '音乐', '游戏', '家居', '运动'], subs: [['小说', '传记', '历史', '童书', '电子书'], ['黑胶', 'CD', '耳机'], ['主机', '桌游', '手柄'], ['厨房', '收纳', '灯具'], ['跑步', '骑行', '露营']], hit: '点到了：', ok: '想要的“电子书”', bad: '走丢了，子菜单换成了“{x}”' }
+  : { naive: 'Switch on hover', safe: 'Safe triangle', play: 'Play', tri: 'Show triangle', items: ['Books', 'Music', 'Games', 'Home', 'Sport'], subs: [['Fiction', 'Biography', 'History', 'Children', 'E-books'], ['Vinyl', 'CDs', 'Headphones'], ['Consoles', 'Board games', 'Controllers'], ['Kitchen', 'Storage', 'Lighting'], ['Running', 'Cycling', 'Camping']], hit: 'Reached: ', ok: 'the E-books link you wanted', bad: 'lost it, the submenu switched to “{x}”' };
+---
+<div class="st" data-l={JSON.stringify(L)}>
+  <div class="stagex" data-stage>
+    <ul class="menu" data-menu>{L.items.map((x, i) => <li data-i={i}>{x}<span>›</span></li>)}</ul>
+    <ul class="sub" data-sub></ul>
+    <svg class="ov" aria-hidden="true"><polygon data-poly /></svg>
+    <span class="cur" data-cur aria-hidden="true"></span>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="naive" aria-pressed="true">{L.naive}</button><button type="button" data-m="safe" aria-pressed="false">{L.safe}</button></div>
+    <label class="chk"><input type="checkbox" data-tri checked />{L.tri}</label>
+    <button type="button" class="btn ghost" data-play>{L.play}</button>
+    <p class="msg" aria-live="polite" data-msg></p>
+  </div></div>
+</div>
+<style>
+  .stagex{position:relative;height:260px;padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;gap:0;user-select:none;overflow:hidden}
+  .menu,.sub{list-style:none;margin:0;padding:6px;background:var(--bg);border:1px solid var(--hair);border-radius:10px;font-size:15px}
+  .menu{width:150px;align-self:flex-start;position:relative;z-index:1}
+  .sub{width:190px;min-height:220px;margin-left:-1px;border-radius:0 10px 10px 0;position:relative;z-index:1}
+  .menu li,.sub :global(li){display:flex;justify-content:space-between;padding:8px 10px;border-radius:6px;cursor:default}
+  .menu li span{color:var(--mute)}
+  .menu li.on{background:var(--tint);color:var(--acc)}
+  .sub :global(li.hit){background:var(--tint);color:var(--acc);font-weight:600}
+  .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .ov polygon{fill:color-mix(in srgb,var(--acc) 18%,transparent);stroke:var(--acc);stroke-width:1;stroke-dasharray:3 3}
+  .st:not(.safe) .ov,.st:not(.tri) .ov{display:none}
+  .cur{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--bg);z-index:3;opacity:0;pointer-events:none}
+  .msg{margin:0;min-height:40px;display:flex;align-items:center;color:var(--mute)}
+  .msg.good{color:var(--good);font-weight:600}.msg.bad{color:var(--acc);font-weight:600}
+</style>
+<script>
+  type P = { x: number; y: number };
+  const sign = (a: P, b: P, c: P) => (a.x - c.x) * (b.y - c.y) - (b.x - c.x) * (a.y - c.y);
+  const inTri = (p: P, a: P, b: P, c: P) => { const d1 = sign(p, a, b), d2 = sign(p, b, c), d3 = sign(p, c, a); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
+  for (const root of document.querySelectorAll<HTMLElement>('.st')) {
+    const L = JSON.parse(root.dataset.l!);
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!, menu = root.querySelector<HTMLElement>('[data-menu]')!, sub = root.querySelector<HTMLElement>('[data-sub]')!;
+    const poly = root.querySelector<SVGPolygonElement>('[data-poly]')!, cur = root.querySelector<HTMLElement>('[data-cur]')!, msg = root.querySelector<HTMLElement>('[data-msg]')!;
+    const items = [...menu.querySelectorAll<HTMLElement>('li')];
+    let safe = false, active = 0, last: P | null = null, playing = false;
+    const rel = (r: DOMRect): DOMRect => { const s = stage.getBoundingClientRect(); return new DOMRect(r.x - s.x, r.y - s.y, r.width, r.height); };
+    const show = (i: number) => {
+      active = i; items.forEach((el, j) => el.classList.toggle('on', j === i));
+      sub.textContent = ''; for (const s of L.subs[i]) { const li = document.createElement('li'); li.textContent = s; sub.append(li); }
+    };
+    const move = (p: P) => {
+      const sr = rel(sub.getBoundingClientRect()), a = { x: sr.x, y: sr.y }, b = { x: sr.x, y: sr.y + sr.height };
+      if (last) poly.setAttribute('points', `${last.x},${last.y} ${a.x},${a.y} ${b.x},${b.y}`);
+      const over = items.findIndex((el) => { const r = rel(el.getBoundingClientRect()); return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height; });
+      const heading = safe && last && inTri(p, last, a, b) && p.x > last.x - 1;
+      if (over >= 0 && over !== active && !heading) show(over);
+      last = p;
+      for (const li of sub.querySelectorAll<HTMLElement>('li')) { const r = rel(li.getBoundingClientRect()); li.classList.toggle('hit', p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height); }
+    };
+    stage.addEventListener('pointermove', (e) => { if (playing) return; const s = stage.getBoundingClientRect(); move({ x: e.clientX - s.x, y: e.clientY - s.y }); });
+    const finish = () => {
+      const hit = sub.querySelector('li.hit');
+      const good = active === 0 && hit && hit.textContent === L.subs[0][4];
+      msg.textContent = L.hit + (good ? L.ok : L.bad.replace('{x}', L.items[active]));
+      msg.className = 'msg ' + (good ? 'good' : 'bad');
+    };
+    root.querySelector<HTMLButtonElement>('[data-play]')!.onclick = () => {
+      if (playing) return;
+      const m0 = rel(items[0].getBoundingClientRect());
+      show(0); last = null; msg.textContent = ''; msg.className = 'msg';
+      const t = rel(sub.querySelectorAll('li')[4].getBoundingClientRect());
+      const from = { x: m0.x + m0.width * 0.55, y: m0.y + m0.height / 2 }, to = { x: t.x + 30, y: t.y + t.height / 2 };
+      const slow = matchMedia('(prefers-reduced-motion: reduce)').matches, dur = slow ? 1 : 1100, t0 = performance.now();
+      playing = true; cur.style.opacity = '1'; move(from);
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / dur), p = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
+        cur.style.transform = `translate(${p.x}px,${p.y}px)`; move(p);
+        if (k < 1) requestAnimationFrame(step); else { playing = false; finish(); setTimeout(() => (cur.style.opacity = '0'), 900); }
+      };
+      requestAnimationFrame(step);
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { safe = b.dataset.m === 'safe'; root.classList.toggle('safe', safe); root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); show(0); msg.textContent = ''; };
+    root.querySelector<HTMLInputElement>('[data-tri]')!.onchange = (e) => root.classList.toggle('tri', (e.target as HTMLInputElement).checked);
+    root.classList.add('tri'); show(0);
+  }
+</script>

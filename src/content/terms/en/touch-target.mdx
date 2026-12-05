@@ -1,0 +1,90 @@
+---
+term: touch target
+zh: 触控热区
+discipline: interaction-design
+aliases: [hit slop, hit area, tap target, target size, hitSlop, TouchDelegate]
+summary: "The area that accepts a tap, which can and often should be larger than what you see; a 16 px icon still needs a hit area of ==at least 24 × 24 CSS px, and 44–48 for touch==."
+lever: [parameter]
+typical: "≥ 24 × 24 CSS px (WCAG AA); 44 CSS px (AAA); 48 dp (Android)"
+family: forgiveness
+visuals: [interactive]
+symptoms:
+  - I keep tapping the wrong icon
+  - the close button is impossible to hit on my phone
+  - I have to tap twice
+  - my thumb hits the button next to it
+  - the X is tiny
+related: [signifier, safe-triangle, coyote-time]
+sources:
+  - title: W3C, Understanding SC 2.5.8 Target Size (Minimum), WCAG 2.2
+    url: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+    note: target ≥ 24 × 24 CSS px, or undersized targets whose 24 px circles don't overlap; the target is the area that accepts the pointer, which may be larger than the visible control; 2.5.5 asks for 44 × 44
+  - title: Android Accessibility Help, Touch target size
+    url: https://support.google.com/accessibility/android/answer/7101858
+    note: at least 48 dp (about 9 mm); enlarge the touch area with TouchDelegate or a larger clickable parent
+  - title: React Native, Pressable › hitSlop
+    url: https://reactnative.dev/docs/pressable
+    note: "“Sets additional distance outside of element in which a press can be detected”; never extends past the parent's bounds"
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import TouchTargetDemo from '../../../components/visuals/TouchTargetDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Sixty taps aimed at the icon centres with a thumb's worth of scatter, shown at 2×. Same icons, same spacing; only the hit area changes." flush>
+  <TouchTargetDemo />
+</Figure>
+
+## What it is
+
+The close button on an AI-built modal is usually an × icon in a `<button>` with no padding: 16 by 16 pixels you can see, and the same 16 by 16 you can hit. Toolbars are the same, five 16 px icons with 8 px gaps. On a phone a fingertip lands a few pixels off almost every time, so taps fall in the gaps or on the neighbour.
+
+The fix is to separate how big a control looks from how big it is. The visible icon stays 16 px; the touch target around it grows. React Native calls the extra margin `hitSlop`, Android uses a `TouchDelegate`, and on the web it is padding or a pseudo-element on the button.<Cite n={3} /><Cite n={2} /> WCAG measures exactly this: the target is the region that accepts the pointer, and it counts even where you can't see it.<Cite n={1} />
+
+## Numbers
+
+| Rule | Minimum | Note |
+|---|---|---|
+| WCAG 2.5.8 (AA) | **24 × 24 CSS px** | Or smaller, if a 24 px circle around each target overlaps no other target.<Cite n={1} /> |
+| WCAG 2.5.5 (enhanced) | **44 × 44 CSS px** | Recommended for important controls.<Cite n={1} /> |
+| Android | **48 × 48 dp** | About 9 mm on screen.<Cite n={2} /> |
+
+<Callout title="Bigger hit area, same look">You almost never need a bigger icon. Pad the button, or add an invisible ::before that extends it, and keep neighbouring hit areas from overlapping.</Callout>
+
+## Easily confused
+
+<Cards>
+  <Card term="Fitts's law" field="the theory behind it">Time to hit a target grows with distance and shrinks with size. Touch-target minimums are the practical floor that follows from it.</Card>
+  <Card term="signifier" field="what you see" href="../signifier/">The visible cue that says "tap here". The touch target is what actually catches the tap; the two can and should differ in size.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Hit area equals the icon**, the default for an `<svg>` inside a padding-less button.
+2. **Growing the icon instead of the target**, which bloats the design without helping much.
+3. **Overlapping hit areas** after adding slop, so a tap between two icons triggers the wrong one. Keep the expanded areas apart, or shrink the slop where neighbours are close.
+4. **Inline text links** in dense UI (Edit · Delete) set at 12 px with no padding.
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| For every clickable element, measure the bounding box of its hit area (the element plus any ::before/::after or padding that receives pointer events) | <span class="ok">✓</span> ≥ 24 × 24 CSS px; ≥ 44 for primary controls on touch |
+| Expanded hit areas of neighbouring targets | <span class="ok">✓</span> no overlap |
+| Run axe's `target-size` rule | <span class="ok">✓</span> 0 violations |
+
+## Say it to an AI
+
+<Prompt vague="The icons are hard to tap on mobile.">
+Give every icon button a touch target of at least 44 × 44 CSS px without changing the 16 px icon: add padding to the button (or an absolutely positioned ::before inset -14px), and make sure expanded areas of neighbouring buttons don't overlap; widen the toolbar gap if they would. Nothing interactive may be smaller than 24 × 24 CSS px anywhere. Verify by listing every clickable element's hit-area size and by running axe's target-size rule with 0 violations.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="door push plate" field="architecture">The plate on a pub door is far bigger than the spot your hand actually needs, so a shoulder, elbow or full tray still opens it.</Card>
+</Cards>

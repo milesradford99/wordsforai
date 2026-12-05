@@ -48,7 +48,9 @@ export const FIELDS: Field[] = [
       d('information-architecture', 'Information architecture', '信息架构'),
       // Visual design: words coined for screens and print (layout, type, UI colour and contrast).
       // Words coined by painters go under Media & arts › Painting, even when the check also applies to UI.
-      d('visual-design', 'Visual design', '视觉设计'),
+      d('visual-design', 'Visual design', '视觉设计', [
+        t('typography', 'Typography', '字体排印'),
+      ]),
       d('accessibility', 'Accessibility', '无障碍'),
     ],
   },

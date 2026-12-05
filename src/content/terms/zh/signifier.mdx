@@ -1,0 +1,71 @@
+---
+pos: 名词
+aliases: [signifier, 示能标识, 可点击提示, 感知可供性]
+summary: 告诉人“这里能做什么、在哪做”的可见线索；每个可交互元素==在静止状态下就要有，不能只靠悬停==，静态元素则不能带。
+typical: 链接与正文对比 ≥ 3:1，外加一个非颜色线索
+family: 可发现性
+symptoms:
+  - 我不知道那个能点
+  - 一直点那个标签，没反应
+  - 用户以为小标题是按钮
+  - 链接看起来和普通文字一样
+  - 鼠标移上去才发现那是个按钮
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SignifierDemo from '../../../components/visuals/SignifierDemo.astro';
+
+<Figure n={1} kind="interactive" caption="先猜哪些能点，再打开描边。去掉标识的版本里，唯一看起来能按的，恰恰是唯一不能按的。" flush>
+  <SignifierDemo />
+</Figure>
+
+## 这是什么
+
+AI 生成界面常见的样子：链接和周围文字同色、去掉了下划线；“更换套餐”是一行加粗文字，只有悬停态；而一个状态标签用品牌色填满，看上去比页面上任何东西都更像按钮。功能全都正常，用户却不知道该点哪儿。
+
+把 affordance（可供性）引入设计的 Don Norman，后来改口说设计师真正提供的是意符（signifier）：能被感知到的、说明“能做什么、在哪做”的线索。<Cite n={1} /> 这个词好用，是因为它能检查。对每个元素问两件事：如果它能交互，不悬停能看出来吗？如果它不能交互，它看上去像能交互吗？<Cite n={2} />
+
+<Callout title="悬停不算意符">触屏没有悬停；电脑上也没人会拿鼠标把整页扫一遍去找控件。线索必须在静止状态下就看得到。</Callout>
+
+## 落地要点
+
+- **文字链接**：要么有下划线，要么颜色和周围文字对比至少 3:1 并且再加一个非颜色线索；只靠颜色不及格。<Cite n={3} /><Cite n={4} />
+- **按钮**保留形状：主次操作用填充或描边的容器，而不是光秃秃的文字。<Cite n={2} />
+- **不要假意符**：状态标签、标签页、带底色的标题不能长得像按钮；不是链接的文字不要用蓝色或下划线。<Cite n={2} />
+- **纯图标控件**要么图标一眼能认出，要么配文字。<Cite n={2} />
+
+## 容易混淆
+
+<Cards>
+  <Card term="affordance" field="可供性 · 能做什么">物体允许你做什么（按钮可以被按下）；意符是让你看出这一点的线索。Norman 自己的意思就是：设计师应该谈后者。<Cite n={1} /></Card>
+</Cards>
+
+## 常见踩坑
+
+1. **只靠悬停的线索**——鼠标手势和悬停变色，只有用户已经停在元素上时才看得到，触屏用户则完全看不到。
+2. **静态元素用了品牌色**——标题、标签、状态胶囊用强调色，和真正的按钮抢注意力。
+3. **整张卡片可点，却没有任何提示**——卡片是链接的话，就给它一个可见线索，比如把标题做成链接样式，或者加一个箭头。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 静止状态截图（不悬停、不聚焦），列出所有看起来能点的元素，和 DOM 里的 `a`、`button`、`[role=button]`、`[onclick]` 对比 | <span class="ok">✓</span> 两个列表完全一致 |
+| 每个行内链接：有下划线，或颜色与正文 ≥ 3:1 且有非颜色线索 | <span class="ok">✓</span> 不触犯 F73 |
+| 不可交互元素带强调色填充或 `cursor: pointer` | <span class="no">✕</span> 一个都不能有 |
+
+## 怎么对 AI 说
+
+<Prompt vague="看不出哪些东西能点。">
+检查这个页面的意符。每个可交互元素在静止状态下（不靠悬停）就要看得出能点：行内链接加下划线（text-underline-offset 3px 即可），主次操作做成填充或描边按钮，纯图标按钮加提示文字和无障碍名称。静态元素不能像能点：把填充色的状态标签改成纯色文字或一看就不是按钮的描边，去掉所有没有点击处理的元素上的 cursor: pointer。最后在截图里列出所有看起来能点的元素，再列出 DOM 里所有 a/button，两份必须一致。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="desire path" field="期望路径 · 景观设计">草地上被踩出来的小路是一种“意外的意符”：没人设计它，但它告诉后来的人大家都从哪儿走。Norman 用的正是这类例子。<Cite n={1} /></Card>
+</Cards>

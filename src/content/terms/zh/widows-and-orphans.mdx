@@ -1,0 +1,62 @@
+---
+pos: 名词
+aliases: [widows and orphans, runt, 孤字, 寡行, 标题断行]
+summary: 被孤立的行：段落的首行或末行被分页、分栏切开；在屏幕上最常见的是==标题或段落最后一行只剩一个词（或一两个字）==。
+typical: 最后一行至少 2 个词；标题用 balance，正文用 pretty
+family: 断行
+symptoms:
+  - 标题最后一行只剩一个字
+  - 标题断在很难看的地方
+  - 卡片标题参差不齐
+  - 段落末尾孤零零掉一个词
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RuntDemo from '../../../components/visuals/RuntDemo.astro';
+
+<Figure n={1} kind="interactive" caption="拖动栏宽。默认换行时，最后一行常常只剩一个词或一两个字；balance 和 pretty 会挪一点下去陪它。" flush>
+  <RuntDemo />
+</Figure>
+
+## 这是什么
+
+AI 搭的卡片网格，在设计稿里好好的，真实标题一填进去，一半的卡片最后一行只剩一个词或一两个字：“把每周例会的纪要自动整理成待办清 / 单”。整块文字看着没写完，放在标题里，那个落单的字还会被读成补充说明。
+
+排版里给这些被孤立的行起过名字。widow 和 orphan 指段落的末行或首行被分页、分栏切开（哪个叫哪个，不同来源说法相反）；runt 指段落末尾单独成行的一个词或很短的一行。<Cite n={1} /> 网页上天天能见到的是后者，而浏览器现在能直接修：`text-wrap: balance` 让标题这类短文本的各行长度接近，`text-wrap: pretty` 在正文上用更慢的算法，避免最后一行太短。<Cite n={2} /><Cite n={3} />
+
+## 落地要点
+
+- **标题、卡片标题、按钮文字、图注**：`text-wrap: balance`。Chromium 只平衡 6 行以内的文本，标题足够了。<Cite n={2} />
+- **正文段落**：`text-wrap: pretty`，整块保持满宽，只重排结尾。<Cite n={3} />
+- **不要用换行标签或不换行空格硬修**——修好了一个宽度，其他宽度和翻译版都会坏。
+
+## 容易混淆
+
+<Cards>
+  <Card term="balance vs pretty" field="两种不同的修法">balance 让每行差不多长，整块会变窄；pretty 保持每行填满，只修结尾。标题用 balance，正文用 pretty。<Cite n={3} /></Card>
+  <Card term="rivers" field="河流 · 另一种断行毛病">两端对齐的文字里，空隙上下连成一条“河”。pretty 目前还不处理它。<Cite n={3} /></Card>
+</Cards>
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 在 375、768、1440px 下渲染每个 h1–h3 和卡片标题，数最后一行的词数 | <span class="ok">✓</span> ≥ 2 个词（中文 ≥ 2 个字，不算标点） |
+| 标题 / 段落的计算样式 | <span class="ok">✓</span> `text-wrap: balance` / `text-wrap: pretty` |
+| 在模板里搜标题中用来强制断行的 `<br>` 或 `&nbsp;` | <span class="no">✕</span> 一个都没有 |
+
+## 怎么对 AI 说
+
+<Prompt vague="卡片标题断行很难看。">
+修掉标题和段落最后一行只剩一个词（或一两个字）的问题。给 h1–h3、卡片标题和图注加 text-wrap: balance，给正文段落加 text-wrap: pretty。删掉所有为了强制断行而加的换行标签和不换行空格。然后在 375、768、1440px 下检查每个标题和卡片标题：最后一行至少 2 个词（中文至少 2 个字）。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="合影最后一排只站一个人" field="摄影">一张集体照，最后一排只有一个人，就算大家都拍进去了，看着也像出了错。从前一排挪一个人下来就好了，这正是 balance 做的事。</Card>
+</Cards>

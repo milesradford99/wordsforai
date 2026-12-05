@@ -1,0 +1,40 @@
+---
+/** Interactive: a rounded panel with a rounded button inside it. Set the outer radius and the padding; the inner corner either copies the outer radius (what most generated CSS does) or follows outer − padding, so the two curves stay parallel. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { same: '内外同一个圆角', conc: '同心：外 − 内边距', outer: '外圆角', pad: '内边距', inner: '内圆角', btn: '升级到专业版', note: '¥ 98 / 月' }
+  : { same: 'Same radius inside', conc: 'Concentric: outer − padding', outer: 'Outer radius', pad: 'Padding', inner: 'Inner radius', btn: 'Upgrade to Pro', note: '$14 / month' };
+---
+<div class="rd" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="out"><div class="in"><span>{L.btn}</span><span class="nt">{L.note}</span></div></div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="same" aria-pressed="true">{L.same}</button><button type="button" data-m="conc" aria-pressed="false">{L.conc}</button></div>
+    <div class="rng"><label>{L.outer}<output data-ov></output></label><input data-o type="range" min="0" max="48" value="28" aria-label={L.outer} /></div>
+    <div class="rng"><label>{L.pad}<output data-pv></output></label><input data-p type="range" min="0" max="32" value="12" aria-label={L.pad} /></div>
+    <p class="cnt" aria-live="polite">{L.inner} <b data-i></b></p>
+  </div></div>
+</div>
+<style>
+  .stage{padding:28px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));display:flex;justify-content:center}
+  .out{--o:28px;--p:12px;--i:28px;width:100%;max-width:360px;padding:var(--p);border-radius:var(--o);background:var(--bg);border:1px solid var(--hair);box-shadow:var(--shadow)}
+  .in{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:72px;padding:0 20px;border-radius:var(--i);background:var(--acc);color:var(--on-acc);font-weight:650}
+  .nt{font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
+  .cnt{margin:0;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px}
+  .cnt b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.rd')) {
+    const out = root.querySelector<HTMLElement>('.out')!, o = root.querySelector<HTMLInputElement>('[data-o]')!, p = root.querySelector<HTMLInputElement>('[data-p]')!;
+    let mode = 'same';
+    const draw = () => {
+      const R = Number(o.value), P = Number(p.value), I = mode === 'same' ? R : Math.max(0, R - P - 1); // 1 px border
+      out.style.setProperty('--o', R + 'px'); out.style.setProperty('--p', P + 'px'); out.style.setProperty('--i', I + 'px');
+      root.querySelector('[data-ov]')!.textContent = R + ' px'; root.querySelector('[data-pv]')!.textContent = P + ' px'; root.querySelector('[data-i]')!.textContent = I + ' px';
+    };
+    o.oninput = p.oninput = draw;
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    draw();
+  }
+</script>
