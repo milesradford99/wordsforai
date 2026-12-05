@@ -13,7 +13,7 @@ The shape every entry should support is **term → measurable parameter or rule 
 
 ## The admission test
 
-A term is added only if it passes all four questions.
+A term is added only if it passes all five questions.
 
 1. **AI really gets it wrong.** Without being told the word, does AI output regularly miss this or get it wrong? If AI already does it by default, the word has no leverage. Name the concrete failure in the entry ("AI-written platformers have no coyote time", "`[].every()` returns true, so an empty order ships").
 2. **It can be checked.** You can write at least one check that gives pass or fail, preferably with a number (ms, frames, ratio, count) or a test that runs against the output. "Squint and see if it feels right" does not count.
