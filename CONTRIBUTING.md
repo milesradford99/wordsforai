@@ -2,7 +2,7 @@
 
 A term belongs here if knowing its name changes what you can ask for. The test: can you write a vague request and a precise one side by side, where the precise one names this term, gives a number or a clear check, and an AI (or a colleague) could build it?
 
-Before writing an entry, run the admission test in [AGENTS.md](AGENTS.md): AI must really get it wrong, it must be checkable, it must be quality rather than taste, and it should widen what you can say.
+Before writing an entry, run the admission test in [AGENTS.md](AGENTS.md): AI must really get it wrong, it must be checkable, it must be quality rather than taste, it must widen what you can say (a plain-words request should not do as well), and it must explain something not obvious from its name.
 
 ## Rules
 

@@ -13,12 +13,13 @@ The shape every entry should support is **term → measurable parameter or rule 
 
 ## The admission test
 
-A term is added only if it passes the first three questions. The fourth decides between two candidates.
+A term is added only if it passes all four questions.
 
 1. **AI really gets it wrong.** Without being told the word, does AI output regularly miss this or get it wrong? If AI already does it by default, the word has no leverage. Name the concrete failure in the entry ("AI-written platformers have no coyote time", "`[].every()` returns true, so an empty order ships").
 2. **It can be checked.** You can write at least one check that gives pass or fail, preferably with a number (ms, frames, ratio, count) or a test that runs against the output. "Squint and see if it feels right" does not count.
 3. **It is quality, not taste.** Lacking it is a defect, not just a different style. A style word (chiaroscuro, film noir, minimalism) can be a good prompt word, but it is not an evaluation criterion, so it does not belong here.
-4. **It widens thinking.** It names something specific the reader could not say before, not a synonym for "make it better" ("robust", "clean", "consistent").
+4. **It widens thinking.** It names something specific the reader could not say before, not a synonym for "make it better" ("robust", "clean", "consistent"). Run the plain-words test: write the request a non-specialist would type without the term ("don't centre the paragraphs", "only one main button"). If that plain request gets the same result as the term, the term adds nothing and is rejected, however checkable it is.
+5. **It has a hidden mechanism.** The entry explains something that is not obvious from the name: a number nobody guesses (100 ms of coyote time), a reason the obvious fix fails (a hover delay makes every menu slow; centring by bounding box makes a triangle look off), or a perception the reader has felt but never explained (why a nested corner looks bloated). If the whole entry fits in one sentence of advice, it is a checklist item, not a term.
 
 ### Reject or rework when
 
@@ -27,6 +28,8 @@ A term is added only if it passes the first three questions. The fourth decides 
 - **AI does it by default.** Example: image models already add atmospheric haze to distant mountains.
 - **A maxim, not a term.** "Value over hue" is a saying; the standard term is value structure. Use the name practitioners use.
 - **A near duplicate.** If two entries share the same check, merge them and keep the better-known name as the slug, the other as an alias.
+- **A checklist item.** Common-sense rules from a style guide or an anti-pattern list ("one primary button per page", "don't nest cards", "left-align body text") fail rule 4 even when AI breaks them. Keep them as checks inside a real entry instead.
+- **A trend word.** Lists of "AI slop" tells and other recent blog posts are good evidence that AI gets something wrong (rule 1). They are not evidence that a word is standard vocabulary. The headword must be the name practitioners used before the trend, and the entry should cite at least one source from the discipline itself.
 
 ## Checks that AI can run
 
@@ -49,9 +52,19 @@ The `<Prompt>` must contain the number or rule from the check, so pasting it to 
 - **Visual design vs painting:** words coined for screens and print (layout, type, UI colour, contrast) go under Design › Visual design. Words coined by painters go under Media & arts › Painting & visual art, even when the check also applies to UI.
 - `lever` describes what the term is: use `anti-pattern` only for a named mistake, not for a fact that people misuse (vacuous truth is a `property`).
 
+## Calibrate against the benchmark entries
+
+Before drafting, read two of the benchmark entries in full: coyote-time, notan, hitstop, vacuously-true, information-scent. A new entry should be able to stand next to them:
+
+- the name alone makes a reader say "so that's what it's called";
+- it has room for at least two of: where the name comes from, easily confused, common mistakes, in other fields. If the term cannot fill them without padding, it is too thin;
+- grep the existing entries for its check before writing (contrast ratio was already covered by notan).
+
+Do not turn the categories of a request into one term each ("hierarchy, whitespace, contrast" → three entries). Look for the terms practitioners reach for when something feels wrong, and drop a category if it has none. Three strong entries beat ten thin ones.
+
 ## Before you open a pull request
 
-- Run the admission test on every new term and say in the PR description, for each one, what AI gets wrong and which check proves it.
+- Run the admission test on every new term and say in the PR description, for each one, what AI gets wrong, which check proves it, and the plain-words request it beats.
 - Every number has a source you opened; no citations from memory.
 - English file first, idiomatic Chinese second.
 - No italics anywhere; `npm run build` enforces it.
