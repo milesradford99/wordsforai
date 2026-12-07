@@ -1,0 +1,101 @@
+---
+/** Interactive: a small article page loads in three late pieces: a web font with taller metrics (0.3 s), an image without dimensions (0.9 s) and a promo banner above the text (1.5 s). The browser's own Layout Instability API reports each shift; the readout applies the CLS formula (impact fraction × distance fraction) to this box as if it were the whole screen, and keeps shifts within 500 ms of your click apart, the way CLS does. Reserved mode gives the image an aspect ratio, the banner a slot and the fallback font matching metrics. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { load: '加载页面', raw: '不预留', res: '预留空间', title: '周末去哪儿', meta: '3 分钟读完', body: '城郊的湖边新开了一条步道，全程六公里，沿途有两处可以租船的码头。秋天水位低，靠近芦苇的那一段最好走。', banner: '会员首月 1 元', img: '图片', buy: '订阅', score: '这一屏的 CLS', counted: '计入', excluded: '点击后 500 ms 内（不计）', ok: '稳定', bad: '会跳', none: '这个浏览器不报告布局偏移（只有 Chromium 内核支持），数值显示不了。', idle: '点“加载页面”' }
+  : { load: 'Load page', raw: 'Nothing reserved', res: 'Space reserved', title: 'Where to go this weekend', meta: '3 min read', body: 'A new trail has opened along the lake just outside town: six kilometres, with two jetties where you can rent a boat. In autumn the water is low and the stretch by the reeds is the easiest walk.', banner: 'Members: first month $1', img: 'image', buy: 'Subscribe', score: 'CLS for this screen', counted: 'counted', excluded: 'within 500 ms of your click (not counted)', ok: 'stable', bad: 'jumps', none: 'This browser does not report layout shifts (only Chromium does), so no score can be shown.', idle: 'Press “Load page”' };
+---
+<div class="ls" data-l={JSON.stringify(L)}>
+  <div class="stage"><div class="scr" data-scr aria-hidden="true">
+    <div class="slot" data-slot><p class="ban" data-ban>{L.banner}</p></div>
+    <p class="tt">{L.title}</p>
+    <p class="mt">{L.meta}</p>
+    <p class="bd" data-bd>{L.body}</p>
+    <div class="im" data-im><span>{L.img}</span></div>
+    <span class="buy">{L.buy}</span>
+  </div></div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="raw" aria-pressed="true">{L.raw}</button><button type="button" data-m="res" aria-pressed="false">{L.res}</button></div>
+    <button type="button" class="btn" data-go>{L.load}</button>
+    <p class="cnt" aria-live="polite"><span data-r>{L.idle}</span><span class="st" data-s></span></p>
+  </div><p class="warn" data-u hidden>{L.none}</p></div>
+</div>
+<style>
+  .stage{display:flex;justify-content:center;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .scr{width:100%;max-width:360px;height:340px;overflow:hidden;background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:16px;font-size:var(--fs--1);line-height:1.5}
+  .scr p{margin:0}
+  .slot{height:0}
+  .ban{display:none;padding:10px 12px;border-radius:8px;background:var(--tint);color:var(--acc);font-weight:600}
+  .tt{font:700 var(--fs-1)/1.3 var(--font-sans);margin-top:4px!important}
+  .mt{color:var(--mute);margin:2px 0 10px!important}
+  .bd{letter-spacing:.01em}
+  .im{margin:12px 0;height:0;border-radius:8px;background:linear-gradient(135deg,var(--sky),var(--sand));display:grid;place-items:center;color:var(--mute);overflow:hidden}
+  .im span{visibility:hidden}
+  .buy{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--acc);color:var(--on-acc);font-weight:600}
+  /* late pieces arrive */
+  .ls .scr.f .bd{line-height:1.85;letter-spacing:.04em}
+  .ls .scr.i .im{height:auto;aspect-ratio:16/7}
+  .ls .scr.i .im span{visibility:visible}
+  .ls .scr.b .slot{height:auto;margin-bottom:12px}
+  .ls .scr.b .ban{display:block}
+  /* reserved: the fallback already has the web font's metrics, the image box and the banner slot exist from the start */
+  .ls.res .scr .bd{line-height:1.85;letter-spacing:.04em}
+  .ls.res .scr .im{height:auto;aspect-ratio:16/7}
+  .ls.res .scr .slot{height:41px;margin-bottom:12px}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;flex-basis:100%}
+  .cnt b{color:var(--ink)}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+  .warn{margin:8px 0 0;color:var(--mute)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ls')) {
+    const L = JSON.parse(root.dataset.l!);
+    const scr = root.querySelector<HTMLElement>('[data-scr]')!, go = root.querySelector<HTMLButtonElement>('[data-go]')!;
+    const out = root.querySelector<HTMLElement>('[data-r]')!, st = root.querySelector<HTMLElement>('[data-s]')!;
+    const supported = 'PerformanceObserver' in window && PerformanceObserver.supportedEntryTypes?.includes('layout-shift');
+    root.querySelector<HTMLElement>('[data-u]')!.hidden = !!supported;
+    let counted = 0, excluded = 0, timers: number[] = [], since = Infinity;
+    // CLS formula with this box standing in for the viewport: impact fraction × distance fraction
+    const score = (e: any) => {
+      const box = scr.getBoundingClientRect(), W = box.width, H = box.height;
+      const rects: DOMRect[] = []; let dist = 0;
+      for (const s of e.sources ?? []) {
+        if (!s.node || !scr.contains(s.node)) continue;
+        // an element pushed out of the clipped box is reported with an empty rect at 0,0: not a real distance
+        if (!s.previousRect.width || !s.previousRect.height || !s.currentRect.width || !s.currentRect.height) continue;
+        rects.push(s.previousRect, s.currentRect);
+        dist = Math.max(dist, Math.abs(s.currentRect.top - s.previousRect.top), Math.abs(s.currentRect.left - s.previousRect.left));
+      }
+      if (!rects.length) return null;
+      let hit = 0; const N = 60; // union area by sampling a 60 × 60 grid
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const x = box.left + (i + .5) * W / N, y = box.top + (j + .5) * H / N;
+        if (rects.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom)) hit++;
+      }
+      return (hit / (N * N)) * Math.min(1, dist / Math.max(W, H));
+    };
+    const show = () => {
+      const ok = counted <= 0.1;
+      out.innerHTML = `${L.score}: <b>${counted.toFixed(3)}</b> ${L.counted} · <b>${excluded.toFixed(3)}</b> ${L.excluded}`;
+      st.textContent = ok ? '✓ ' + L.ok + ' (≤ 0.1)' : '✕ ' + L.bad + ' (> 0.1)'; st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    if (supported) new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as any[]) { if (e.startTime < since) continue; const v = score(e); if (v == null) continue; if (e.hadRecentInput) excluded += v; else counted += v; }
+      show();
+    }).observe({ type: 'layout-shift' });
+    const load = () => {
+      timers.forEach(clearTimeout); scr.classList.remove('f', 'i', 'b');
+      // the reset itself moves things: ignore every shift before the page starts loading again
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        since = performance.now(); counted = 0; excluded = 0; if (supported) show();
+        timers = [[300, 'f'], [900, 'i'], [1500, 'b']].map(([t, c]) => window.setTimeout(() => scr.classList.add(c as string), t as number));
+      }));
+    };
+    go.onclick = load;
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => {
+      root.classList.toggle('res', b.dataset.m === 'res');
+      root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      timers.forEach(clearTimeout); since = Infinity; scr.classList.remove('f', 'i', 'b'); out.textContent = L.idle; st.textContent = '';
+    };
+  }
+</script>

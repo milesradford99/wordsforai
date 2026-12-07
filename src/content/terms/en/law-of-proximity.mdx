@@ -1,0 +1,98 @@
+---
+term: law of proximity
+zh: 接近律
+discipline: psychology
+aliases: [proximity principle, factor of proximity, Gestalt proximity, internal ≤ external rule]
+summary: "Things closer together are seen as one group, so spacing is the grouping: a label must sit ==closer to its own field than to the one before it==, and a heading closer to the section below than to the one above (above ≥ 2 × below)."
+lever: [principle]
+typical: "label gap ≤ ½ the gap between fields; heading above ≥ 2 × below"
+family: perception over geometry
+visuals: [interactive]
+symptoms:
+  - I can't tell which label goes with which field
+  - the headings float between sections
+  - everything is evenly spaced but the page looks like a list of parts
+  - the form looks messy even though it's aligned
+  - the button looks like it belongs to the wrong card
+related: [leading-trim, information-scent, concentric-radius]
+sources:
+  - title: Max Wertheimer, “Laws of Organization in Perceptual Forms” (1923; Ellis translation, 1938)
+    url: https://psychclassics.yorku.ca/Wertheimer/Forms/forms.htm
+    note: “that form of grouping is most natural which involves the smallest interval … the Factor of Proximity”; the first of his principles
+  - title: Wikipedia, Principles of grouping
+    url: https://en.wikipedia.org/wiki/Principles_of_grouping
+    note: proximity, similarity, continuity, closure and connectedness; Rock and Palmer prefer “principles of grouping” to “Gestalt laws”
+  - title: NN/g, Aurora Harley, “Proximity Principle in Visual Design” (2020)
+    url: https://www.nngroup.com/articles/gestalt-proximity/
+    note: proximity can overpower similarity of colour or shape; section text is placed closer to its heading than to the preceding section
+  - title: Cieden, “What are spacing best practices (8pt grid system, internal ≤ external rule, etc.)?” (2024)
+    url: https://cieden.com/book/sub-atomic/spacing/spacing-best-practices
+    note: the space around an element should equal or exceed the space inside it
+  - title: Ant Design, Proximity
+    url: https://ant.design/docs/spec/proximity
+    note: three vertical spacings, 8 / 16 / 24 px, to separate levels of information
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ProximityDemo from '../../../components/visuals/ProximityDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Turn on blur: with even spacing the form is a column of equal parts; with internal ≤ external you can see two sections and four fields without reading a word." flush>
+  <ProximityDemo />
+</Figure>
+
+## What it is
+
+Generated layouts love one number. `gap: 16px` on the form, `margin: 16px 0` on every heading, `space-y-4` down the whole page. Everything is aligned and evenly spaced, and nothing belongs to anything: the "Email" label is exactly as close to the name field above it as to the email field below it, and each section heading floats halfway between two sections.
+
+The law of proximity says the eye groups whatever is closest. Wertheimer showed it with rows of dots in 1923: change only the intervals and the same dots read as pairs; "that form of grouping is most natural which involves the smallest interval".<Cite n={1} /> It is strong enough to beat colour and shape: elements of different colours that sit close together still read as one group.<Cite n={3} />
+
+So spacing is not decoration, it is structure, and it has to be unequal. Two rules make it checkable:
+
+- **Internal ≤ external.** The space inside a group (a label to its field, padding inside a card) must be no larger than the space around the group (field to the next label, card to the next card).<Cite n={4} /> In practice aim for half.
+- **Headings belong below.** A section's text is placed closer to its heading than to the previous section, so the heading reads as the start of what follows.<Cite n={3} /> Space above a heading ≥ 2 × space below it.
+
+<Callout title="Blur the text.">Squint, or blur the screenshot by 5 px. If you can still count the groups, proximity is doing its job; if you see a column of evenly spaced grey bars, it isn't. Grouping should be visible before anything is read.</Callout>
+
+## Where the name comes from
+
+Wertheimer wrote of the "Factor of Proximity", the first of the grouping principles he set out to find.<Cite n={1} /> "Gestalt laws" stuck in design teaching, though psychologists today prefer "principles of grouping".<Cite n={2} /> Design systems turn it into a short spacing scale; Ant Design, for example, uses 8, 16 and 24 px for small, middle and large separations.<Cite n={5} />
+
+## Easily confused
+
+<Cards>
+  <Card term="whitespace" field="the material, not the rule">More whitespace does not help if it is spread evenly. Proximity is about the ratio between gaps, not their size.</Card>
+  <Card term="common region" field="a later grouping principle">A border or background also groups; it was added to the Gestalt list after Wertheimer.<Cite n={3} /> Cards use both; if the spacing inside a card is larger than between cards, the borders have to fight the spacing.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **One gap for everything**: `gap: 16px` on a form puts every label equidistant from two fields.
+2. **Symmetric heading margins**: `margin: 24px 0` on h2 makes each heading float between sections.
+3. **Card padding larger than the grid gap**: 24 px inside, 12 px between, and neighbouring cards merge into one slab.
+4. **Measuring padding but not leading**: the line box adds invisible space above and below text, so the gap you see is not the gap you set. Trim it first (see leading trim).
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| For every label above a field, measure the gap to its field and to the previous field | <span class="ok">✓</span> own ÷ previous ≤ 0.5; <span class="no">✕</span> 1.0 (even spacing) |
+| For every h2/h3, measure the gap above and below | <span class="ok">✓</span> above ÷ below ≥ 2 |
+| Every card grid: padding inside a card vs gap between cards | <span class="ok">✓</span> inside ≤ between |
+| Blur a screenshot by 5 px | <span class="ok">✓</span> the number of visible groups equals the number of sections and fields |
+
+## Say it to an AI
+
+<Prompt vague="Make the form look less messy.">
+Space this form by the law of proximity instead of one uniform gap. Each label sits 6 px above its own field, and each field is 20 px from the next label (label gap ≤ half the gap between fields). Section headings get 36 px above and 12 px below (above ≥ 2 × below). Inside a card, padding must not exceed the gap between cards. After the change, list each label and heading with its measured gaps above and below, and flag any where the ratio is off.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="rests and phrasing" field="music">Notes separated by shorter pauses group into a phrase. Wertheimer noted the same factor in hearing: tap-tap, pause, tap-tap is heard as pairs.<Cite n={1} /></Card>
+</Cards>

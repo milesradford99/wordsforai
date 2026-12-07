@@ -30,7 +30,7 @@ footer.foot{margin-top:72px;padding:24px 0 48px;border-top:1px solid var(--hair)
 h1{font:700 var(--fs-6)/1.1 var(--font-display);letter-spacing:-.03em;margin:0;text-wrap:balance}
 .pron{margin:8px 0 0;color:var(--mute)}
 .pron .pos{font-weight:600;color:var(--mute)}
-.pron .alias{color:var(--ink);font-weight:500}
+.pron .alias{color:var(--ink);font-weight:500;white-space:nowrap}
 .lede{font-size:var(--fs-1);line-height:1.6;margin:20px 0 0;max-width:var(--measure)}
 /* emphasis is a highlighter mark in ink: accent colour and underline are reserved for links */
 .lede em,.sum em,.cards .d em,.prose em:not(.card *){font-weight:600;color:var(--ink);background:linear-gradient(transparent 60%,color-mix(in srgb,var(--acc) 22%,transparent) 60%);-webkit-box-decoration-break:clone;box-decoration-break:clone}

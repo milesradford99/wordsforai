@@ -1,0 +1,72 @@
+---
+pos: 名词
+aliases: [CLS, 布局偏移, 视觉稳定性, 页面跳动]
+summary: "页面内容在用户没要求时跳动了多少，按“影响比例 × 移动距离比例”给最糟的一串偏移打分；==0.1 以下算好，超过 0.25 算差==，点击后 500 毫秒内的偏移不计。"
+typical: "75% 的页面加载 CLS ≤ 0.1"
+family: 视觉稳定性
+symptoms:
+  - 页面加载的时候一直在跳
+  - 按钮一挪，我点错了
+  - 看着看着找不到读到哪了
+  - 字出来一下又变了大小
+  - 横幅一出来把整页往下顶
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LayoutShiftDemo from '../../../components/visuals/LayoutShiftDemo.astro';
+
+<Figure n={1} kind="interactive" caption="两种模式各加载一次。网页字体在点击后 0.3 秒到，它造成的偏移被豁免；图片（0.9 秒）和横幅（1.5 秒）不会。分数把这个框当作整个屏幕来算。只有 Chromium 内核能显示。" flush>
+  <LayoutShiftDemo />
+</Figure>
+
+## 这是什么
+
+你正要点“订阅”，文章上方滑进来一条横幅，手指落在了广告上。累积布局偏移（CLS）量的就是这一下：屏幕上有多大一块、在没人要求的情况下、挪了多远、挪了几次。
+
+AI 写的页面默认就会这样。图片只写 `<img src>`，不给 `width`、`height`，文件到之前高度是 0；促销条、Cookie 提示等请求回来才插到顶部；网页字体在文字已经用后备字体排好之后才到，字形度量不一样，每一行都重新折行。在缓存热乎的快电脑上这些都看不出来，而 AI 的代码恰恰就在那种环境下被检查。
+
+浏览器给每次偏移打分：影响比例 × 距离比例。前者是移动的元素在移动前后覆盖了视口的多大比例，后者是其中移动最远的距离除以视口较长的那条边。<Cite n={1} /> 间隔不到 1 秒的一串偏移、总长最多 5 秒，算一个会话窗口，CLS 取最糟的那个窗口。<Cite n={1} /> 好的页面要让 75% 的加载都在 0.1 以下；超过 0.25 算差。<Cite n={1} />
+
+<Callout title="500 毫秒的豁免">点击、轻触、按键之后 500 毫秒内的偏移被视为预期之内，不计分。<Cite n={1} /> 所以点开手风琴没问题，但同一个手风琴如果是慢请求在 600 毫秒后才撑开，就全额计分。滚动和悬停不享受豁免。<Cite n={2} /></Callout>
+
+## 参考数值
+
+| 参数 | 数值 | 说明 |
+|---|---|---|
+| 好 | **≤ 0.1** | 取第 75 百分位，手机和桌面分开算。<Cite n={1} /> |
+| 差 | **> 0.25** | <Cite n={1} /> |
+| 预期偏移窗口 | 离散输入后 **500 毫秒** | 滚动、拖拽、悬停不算。<Cite n={1} /><Cite n={2} /> |
+| 会话窗口 | 间隔 **< 1 秒**，总长最多 **5 秒** | CLS 报最大的那个。<Cite n={1} /> |
+
+## 常见踩坑
+
+1. **字体没到之前先把文字藏起来。** 隐藏的文字仍按后备字体排版，字体一到照样整体移动。<Cite n={2} /> 正确做法是用 `size-adjust` 和 ascent、descent、line-gap 覆盖，让后备字体占的位置和网页字体一样。<Cite n={3} />
+2. **先预留空间，没有广告就把它收掉。** 收起一个位置和塞进内容一样会造成偏移，没内容也要留占位。<Cite n={2} />
+3. **用 `height`、`top`、`margin` 做动画。** 这些会改布局；`transform` 做动画不会引起布局偏移。<Cite n={1} />
+4. **只在快网速下测**，所有东西第一帧就到齐，分数当然是 0。
+
+## 容易混淆
+
+<Cards>
+  <Card term="perceived latency" field="感知延迟 · 管多久，不管稳不稳" href="../perceived-latency/">感知延迟是等待感觉有多久；CLS 是等待时页面动了多少。快的页面也可能乱跳。</Card>
+  <Card term="skeleton screen" field="骨架屏 · 一种预留空间的办法">骨架屏只有和替换它的内容一样大，才对 CLS 有用。给十行的卡片放三行骨架，照样会跳。</Card>
+</Cards>
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 限速到慢速 4G、禁用缓存，用 `layout-shift` 的 `PerformanceObserver` 加载每个模板页 | <span class="ok">✓</span> CLS ≤ 0.1 |
+| 每个 `<img>`、`<video>`、`<iframe>` | <span class="ok">✓</span> 有 `width`、`height` 或 CSS `aspect-ratio` |
+| 拦截网页字体请求再放行 | <span class="ok">✓</span> 放行时不偏移；后备字体有 `size-adjust` / 度量覆盖 |
+| 每个接口延迟 2 秒，再让它返回空 | <span class="ok">✓</span> 返回时不偏移，位置空着时也不偏移 |
+
+## 怎么对 AI 说
+
+<Prompt vague="页面加载的时候别乱跳。">
+把累积布局偏移（CLS）控制在 0.1 以内。所有图片、视频、iframe 都写上 width 和 height（或 aspect-ratio）。加载后才插入的东西（横幅、广告、Cookie 提示）预留固定高度的位置，没有内容也保留。加一个后备 @font-face，用 size-adjust 和 ascent/descent/line-gap 覆盖对齐我们的网页字体。动画只用 transform，不动 height 和 top。改完在限速慢速 4G、禁用缓存的条件下，用 layout-shift 的 PerformanceObserver 加载每个页面，报告 CLS 和移动过的元素。
+</Prompt>

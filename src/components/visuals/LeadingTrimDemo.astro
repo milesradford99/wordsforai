@@ -1,0 +1,71 @@
+---
+/** Interactive: a card and a button with the same padding on every side. Without trimming, the line box adds the font's ascent, descent and half-leading to the padding, so the visible space above the first line is larger than at the sides. With text-box: trim-both cap alphabetic the box ends at the cap height and the baseline. The readout measures the real ink gaps with canvas text metrics. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { none: '只有内边距', trim: 'text-box 裁切', h: '月度报告', p: '导出比上个月快了三倍，大文件也不再超时。', btn: '保存修改', card: '卡片：标题上方', side: '左侧', button: '按钮：文字上方', below: '下方', ok: '看起来一样', bad: '上下比左右多', unsupported: '这个浏览器还不支持 text-box，裁切模式看不出变化。' }
+  : { none: 'Padding only', trim: 'text-box trim', h: 'Monthly report', p: 'Exports are three times faster than last month, and large files no longer time out.', btn: 'Save edits', card: 'Card: above the heading', side: 'side', button: 'Button: above the text', below: 'below', ok: 'looks even', bad: 'top and bottom look bigger than the sides', unsupported: 'This browser does not support text-box yet, so the trim mode shows no change.' };
+---
+<div class="lt" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="card" data-card><h4 data-h>{L.h}</h4><p data-p>{L.p}</p></div>
+    <button type="button" class="bt" data-b tabindex="-1">{L.btn}</button>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="none" aria-pressed="true">{L.none}</button><button type="button" data-m="trim" aria-pressed="false">{L.trim}</button></div>
+    <p class="cnt" aria-live="polite"><span data-r1></span><span data-r2></span><span class="st" data-s></span></p>
+  </div><p class="warn" data-u hidden>{L.unsupported}</p></div>
+</div>
+<style>
+  .stage{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;padding:28px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .card{width:300px;padding:16px;background:var(--bg);border:1px solid var(--hair);border-radius:12px;box-shadow:inset 0 0 0 16px color-mix(in srgb,var(--acc) 10%,transparent)}
+  .card h4{font:700 var(--fs-2)/1.3 var(--font-sans);margin:0 0 8px}
+  .card p{font:400 var(--fs-0)/1.6 var(--font-sans);margin:0;color:var(--mute)}
+  .bt{font:600 var(--fs-0)/1.5 var(--font-sans);padding:12px 20px;border:0;border-radius:10px;background:var(--acc);color:var(--on-acc);box-shadow:inset 0 0 0 12px color-mix(in srgb,#fff 14%,transparent);cursor:default}
+  .trim .card h4,.trim .card p,.trim .bt{text-box:trim-both cap alphabetic}
+  /* Han glyphs rise about .14em above the Latin cap height and sink about .125em below the baseline;
+     until browsers support text-box-edge: ideographic-ink, add that back for Chinese */
+  .lt:lang(zh).trim .card h4{margin-top:.14em}
+  .lt:lang(zh).trim .card p{margin-bottom:.125em}
+  .lt:lang(zh).trim .bt{padding-top:calc(12px + .14em);padding-bottom:calc(12px + .125em)}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+  .cnt b{color:var(--ink)}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+  .warn{margin:8px 0 0;color:var(--mute)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.lt')) {
+    const L = JSON.parse(root.dataset.l!);
+    const card = root.querySelector<HTMLElement>('[data-card]')!, h = root.querySelector<HTMLElement>('[data-h]')!, p = root.querySelector<HTMLElement>('[data-p]')!, b = root.querySelector<HTMLElement>('[data-b]')!;
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    // ink extent of an element's text: baseline from a zero-size inline marker, ascent/descent from canvas metrics
+    const ink = (el: HTMLElement, last = false) => {
+      const cs = getComputedStyle(el);
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const m = ctx.measureText(el.textContent!);
+      const mark = document.createElement('span'); mark.style.cssText = 'display:inline-block;width:0;height:0';
+      if (last) el.append(mark); else el.prepend(mark);
+      const y = mark.getBoundingClientRect().bottom; mark.remove();
+      return { top: y - m.actualBoundingBoxAscent, bottom: y + m.actualBoundingBoxDescent, left: el.getBoundingClientRect().left - m.actualBoundingBoxLeft };
+    };
+    const px = (n: number) => `<b>${n.toFixed(0)} px</b>`;
+    const draw = () => {
+      const rc = card.getBoundingClientRect(), bw = 1;
+      const top = ink(h).top - rc.top - bw, side = ink(h).left - rc.left - bw;
+      const br = b.getBoundingClientRect(), bi = ink(b);
+      const above = bi.top - br.top, below = br.bottom - bi.bottom;
+      root.querySelector('[data-r1]')!.innerHTML = `${L.card} ${px(top)} · ${L.side} ${px(side)}`;
+      root.querySelector('[data-r2]')!.innerHTML = `${L.button} ${px(above)} · ${L.below} ${px(below)}`;
+      const ok = Math.abs(top - side) <= 2 && Math.abs(above - below) <= 1.5;
+      const st = root.querySelector<HTMLElement>('[data-s]')!;
+      st.textContent = ok ? '✓ ' + L.ok : '✕ ' + L.bad; st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-m]')) btn.onclick = () => {
+      root.classList.toggle('trim', btn.dataset.m === 'trim');
+      root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+      draw();
+    };
+    root.querySelector<HTMLElement>('[data-u]')!.hidden = CSS.supports('text-box', 'trim-both cap alphabetic');
+    document.fonts.ready.then(draw);
+    new ResizeObserver(draw).observe(card);
+  }
+</script>

@@ -1,0 +1,88 @@
+---
+term: cumulative layout shift
+zh: 累积布局偏移
+discipline: web
+aliases: [CLS, layout shift, visual stability, layout instability]
+summary: "How much visible content jumps without the user asking it to, scored as impact fraction × distance fraction for the worst burst of shifts; ==0.1 or less is good, above 0.25 is poor==, and shifts within 500 ms of a tap don't count."
+lever: [metric]
+typical: "CLS ≤ 0.1 at the 75th percentile of page loads"
+family: visual stability
+visuals: [interactive]
+symptoms:
+  - the page jumps while it loads
+  - I tapped the wrong button because it moved
+  - I lose my place while reading
+  - the text changes size a moment after it appears
+  - the banner pushes everything down
+related: [perceived-latency, optimistic-ui, graceful-degradation]
+sources:
+  - title: web.dev, “Cumulative Layout Shift (CLS)”
+    url: https://web.dev/articles/cls
+    note: "good ≤ 0.1, poor > 0.25 at the 75th percentile; score = impact fraction × distance fraction; session windows with < 1 s between shifts, at most 5 s; shifts within 500 ms of discrete input are excluded; distance divided by the viewport's larger dimension"
+  - title: web.dev, “Optimize Cumulative Layout Shift”
+    url: https://web.dev/articles/optimize-cls
+    note: "width and height or aspect-ratio on images; invisible text with a fallback still shifts when the web font arrives; removing reserved space shifts as much as inserting content; shifts during scrolling or hover count even within 500 ms"
+  - title: web.dev, “CSS size-adjust for @font-face”
+    url: https://web.dev/articles/css-size-adjust
+    note: size-adjust, ascent-override, descent-override and line-gap-override make a fallback font take the web font's space
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LayoutShiftDemo from '../../../components/visuals/LayoutShiftDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Load the page in both modes. The web font arrives 0.3 s after your click, so its shift is excused; the image (0.9 s) and the banner (1.5 s) are not. The score treats this box as the whole screen. Chromium only." flush>
+  <LayoutShiftDemo />
+</Figure>
+
+## What it is
+
+You go to tap Subscribe, a banner slides in above the article, and you tap an ad instead. Cumulative layout shift is the number that measures that moment: how much of the screen moved, how far, and how often, without being asked to.
+
+An AI-built page gets there by default. Images are `<img src>` with no `width` and `height`, so they take zero height until the file arrives. A promo or cookie bar is injected at the top once a request returns. The web font loads after the text has been laid out in a fallback with different metrics, and every line re-wraps. Each is invisible on a fast laptop with a warm cache, which is where the AI's code gets looked at.
+
+The browser scores every shift as impact fraction × distance fraction: the share of the viewport the moving elements cover before and after, times the largest distance any of them moved divided by the viewport's larger dimension.<Cite n={1} /> Shifts that follow each other with less than 1 s between them, up to 5 s in all, form a session window, and CLS is the worst window.<Cite n={1} /> A good page stays at 0.1 or less for 75% of loads; above 0.25 is poor.<Cite n={1} />
+
+<Callout title="The 500 ms excuse.">A shift within 500 ms of a tap, click or keypress is treated as expected and left out.<Cite n={1} /> So opening an accordion is fine, but the same accordion opened by a slow request 600 ms later counts in full. Scrolling and hovering do not excuse anything.<Cite n={2} /></Callout>
+
+## Numbers
+
+| Parameter | Value | Note |
+|---|---|---|
+| Good | **≤ 0.1** | At the 75th percentile, mobile and desktop separately.<Cite n={1} /> |
+| Poor | **> 0.25** | <Cite n={1} /> |
+| Expected-shift window | **500 ms** after discrete input | Not for scroll, drag or hover.<Cite n={1} /><Cite n={2} /> |
+| Session window | gaps **< 1 s**, at most **5 s** | CLS reports the largest one.<Cite n={1} /> |
+
+## Common mistakes
+
+1. **Hiding text until the web font loads.** Invisible text is still laid out in the fallback, so it shifts exactly as much when the font arrives.<Cite n={2} /> Match the fallback to the web font with `size-adjust` and the ascent, descent and line-gap overrides instead.<Cite n={3} />
+2. **Reserving space, then removing it** when no ad or banner comes back. Collapsing a slot shifts as much as filling one; keep a placeholder.<Cite n={2} />
+3. **Animating `height`, `top` or `margin`.** Those move layout; `transform` animates without triggering layout shifts.<Cite n={1} />
+4. **Testing only on a fast connection**, where everything arrives in the first frame and the score is zero.
+
+## Easily confused
+
+<Cards>
+  <Card term="perceived latency" field="how long, not how still" href="../perceived-latency/">Perceived latency is how long the wait feels. CLS is how much the page moves while you wait; a fast page can still jump.</Card>
+  <Card term="skeleton screen" field="a way to reserve space">A skeleton only helps CLS if it is the same size as what replaces it. A three-line skeleton for a ten-line card still shifts.</Card>
+</Cards>
+
+## How to check it
+
+| Scenario | Expected |
+|---|---|
+| Throttle to slow 4G, disable cache, load each template with a `PerformanceObserver` on `layout-shift` | <span class="ok">✓</span> CLS ≤ 0.1 |
+| Every `<img>`, `<video>`, `<iframe>` | <span class="ok">✓</span> has `width` and `height` or a CSS `aspect-ratio` |
+| Block the web font request | <span class="ok">✓</span> no shift when it is unblocked; fallback has `size-adjust` / metric overrides |
+| Delay every API call by 2 s, then let it return empty | <span class="ok">✓</span> no shift when it returns and no shift when its slot is left empty |
+
+## Say it to an AI
+
+<Prompt vague="Stop the page jumping around when it loads.">
+Keep cumulative layout shift at or below 0.1. Give every image, video and iframe width and height attributes (or aspect-ratio). Reserve fixed-height slots for anything injected after load (banners, ads, cookie bar) and keep the slot if nothing arrives. Add a fallback @font-face with size-adjust and ascent/descent/line-gap overrides that match our web font. Animate with transform, never height or top. Then load each page on throttled slow 4G with the cache disabled and a PerformanceObserver on layout-shift, and report the CLS and the elements that moved.
+</Prompt>
