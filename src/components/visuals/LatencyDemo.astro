@@ -12,7 +12,7 @@ const L = zh
   </div>
   <div class="panel">
     <div class="ctl"><div class="rng"><label>{L.delay}<output data-dv></output></label><input data-d type="range" min="100" max="4000" step="100" value="1200" aria-label={L.delay} /></div></div>
-    <div class="scale" aria-hidden="true"><div class="zones"><span style="flex:1">{L.l1}</span><span style="flex:1">{L.l2}</span><span style="flex:1">{L.l3}</span></div><div class="track"><i data-mark></i></div><div class="ticks"><span>0.1 s</span><span>1 s</span><span>10 s</span></div></div>
+    <div class="scale" aria-hidden="true"><div class="zones"><span>{L.l1}</span><span>{L.l2}</span><span>{L.l3}</span></div><div class="track"><i data-mark></i></div><div class="ticks"><span>0.1 s</span><span>1 s</span><span>10 s</span></div></div>
     <p class="note">{L.note}</p>
   </div>
 </div>
@@ -28,10 +28,13 @@ const L = zh
   .bar i{display:block;height:100%;width:0;background:var(--acc)}
   .st{margin:0;font-size:14px;min-height:1.5em}
   .scale{margin-top:12px}
-  .zones{display:flex;font-size:12px;color:var(--mute);gap:8px}
+  /* labels sit over their ticks: 0.1 s at the left end, 1 s at the centre, 10 s at the right end (log scale) */
+  .zones,.ticks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;color:var(--mute)}
+  .zones>:nth-child(2),.ticks>:nth-child(2){text-align:center}
+  .zones>:nth-child(3),.ticks>:nth-child(3){text-align:right}
   .track{position:relative;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--good),var(--sand-deep) 50%,var(--acc));margin:6px 0 4px;opacity:.8}
   .track i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);border:3px solid var(--soft)}
-  .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .ticks{font-variant-numeric:tabular-nums}
   .note{margin:10px 0 0;color:var(--mute);font-size:13px}
   @media(max-width:560px){.pair{grid-template-columns:1fr}.side+.side{border-left:0;border-top:1px solid var(--hair)}}
 </style>

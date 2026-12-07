@@ -16,7 +16,7 @@ const ui = {
     visuals: { interactive: 'interactive', animated: 'animated', static: 'static' },
     fig: 'Fig.', prompt: 'Prompt', copy: 'Copy prompt', copied: 'Copied',
     related: 'Related terms', footer: 'Numbers are starting points, not standards. Content CC BY 4.0, code MIT.',
-    terms: 'terms', allTerms: 'All terms', switchTo: '中文', home: 'Home',
+    terms: 'terms', allTerms: 'All terms', switchTo: '中文', home: 'Home', breadcrumb: 'Breadcrumb',
     browse: 'Browse', expandAll: 'Expand all', collapseAll: 'Collapse all', open: 'Open page', byField: 'Browse by field', comingSoon: 'Not yet covered', termCount: (n: number) => `${n} term${n === 1 ? '' : 's'}`,
   },
   zh: {
@@ -33,7 +33,7 @@ const ui = {
     visuals: { interactive: '交互', animated: '动画', static: '静态' },
     fig: '图', prompt: '提示词', copy: '复制提示词', copied: '已复制',
     related: '相关词条', footer: '数值是起点，不是标准。内容采用 CC BY 4.0，代码采用 MIT。',
-    terms: '个词', allTerms: '全部词条', switchTo: 'English', home: '首页',
+    terms: '个词', allTerms: '全部词条', switchTo: 'English', home: '首页', breadcrumb: '所在位置',
     browse: '目录', expandAll: '全部展开', collapseAll: '全部收起', open: '打开页面', byField: '按门类浏览', comingSoon: '尚未收录', termCount: (n: number) => `${n} 个词`,
   },
 } as const;

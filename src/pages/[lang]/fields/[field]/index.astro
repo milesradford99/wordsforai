@@ -17,7 +17,7 @@ const empty = groups.filter((g) => !g.items.length);
 ---
 <Base lang={lang} title={`${f[lang]} · ${s.siteName}`} description={f.blurb[lang]} alt={href(`${other(lang)}/fields/${f.id}/`)} field={f.id}>
   <section class="hero small">
-    <nav class="trail"><a href={href(`${lang}/`)}>{s.home}</a></nav>
+    <nav class="trail" aria-label={s.breadcrumb}><a href={href(`${lang}/`)}>{s.home}</a></nav>
     <h1>{f[lang]}</h1>
     <p>{f.blurb[lang]}</p>
   </section>
