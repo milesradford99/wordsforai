@@ -45,13 +45,13 @@ import LeadingTrimDemo from '../../../components/visuals/LeadingTrimDemo.astro';
 
 ## What it is
 
-Ask an AI for a card and you get `padding: 16px`, a heading at 24 px with `line-height: 1.3`, and a card that looks top-heavy. Measured on this site in Chromium with Geist, the first capital letter starts 22 px below the card's top edge and 17 px from its left edge. Nobody typed 22. The extra 6 px came from the font.
+A card with `padding: 16px` and a 24 px heading at `line-height: 1.3` is standard AI output—and it always looks top-heavy. With Geist in Chromium, the first capital starts 22 px below the card's top edge and 17 px from its left edge. The extra 6 px comes from the font, not the padding.
 
-A line of text is not as tall as its letters. CSS gives every line a box built from the font's ascent and descent (room for accents above and descenders below), then splits the rest of the `line-height` in two: the leading L = line-height − (ascent + descent), and half of it, the half-leading, goes above the line and half below.<Cite n={1} /> Padding is added outside that box. So the visible gap above a heading is padding + half-leading + the gap between the ascent and the top of the capitals, while the gap at the side is padding plus a hair of side bearing.
+A CSS line box is taller than the letters inside it. The browser first reserves the font's ascent and descent (room for accents above and descenders below), then splits the rest of `line-height` in two: the leading L = line-height − (ascent + descent), with half-leading added above the line and half below.<Cite n={1} /> Padding sits outside that box. So the visible gap above a heading is padding + half-leading + the space between the ascent and the top of the capitals, while the gap at the side is padding plus a hair of side bearing.
 
-Leading trim removes that invisible band from the first and last line. In CSS it is `text-box: trim-both cap alphabetic`: trim the top of the box to the cap height and the bottom to the baseline, so a padding of 16 px leaves about 16 px of visible space.<Cite n={2} /> It reached all major engines in 2026 (Chrome 133, Firefox 154, Safari 18.2).<Cite n={3} /><Cite n={2} />
+Leading trim cuts that invisible margin off the first and last line. In CSS it is `text-box: trim-both cap alphabetic`: trim the top edge to the cap height and the bottom edge to the baseline, so 16 px of padding leaves about 16 px of visible space.<Cite n={2} /> It reached all major engines in 2026 (Chrome 133, Firefox 154, Safari 18.2).<Cite n={3} /><Cite n={2} />
 
-<Callout title="Why it grows with size.">Both the half-leading and the gap between the ascent and the capitals are fractions of the font size. At 16 px they add a few pixels; on a 24 px heading in the same card they add 6. The bigger the type, the further padding and visible space drift apart.</Callout>
+<Callout title="Why it grows with size">Both the half-leading and the gap between the ascent and the capitals scale with font size. At 16 px they add a few pixels; on a 24 px heading in the same card they add 6. The bigger the type, the further padding and visible space drift apart.</Callout>
 
 ## Where the name comes from
 
@@ -61,11 +61,11 @@ Leading is the strip of lead that typesetters put between lines of metal type. T
 
 | What | Value | Note |
 |---|---|---|
-| Card, 16 px padding, 24 px heading at line-height 1.3 (Geist) | **22 px** above, **17 px** at the side | Measured on this site; with trim, 15 and 17. |
-| Button, 12 px padding, 16 px label at line-height 1.5 | **17 px** above, **18 px** below the ink | Measured; with trim, 11 and 11. |
-| Same button with a Chinese label (Noto Sans SC) | **17 px** above, **15 px** below | The CJK ink sits about 1.5 px higher than the Latin label's; trimmed, 10 and 10. |
+| Card, 16 px padding, 24 px heading at line-height 1.3 (Geist) | **22 px** above, **17 px** at the side | Measured in Chromium; with trim, 15 and 17. |
+| Button, 12 px padding, 16 px label at line-height 1.5 | **17 px** above, **18 px** below the ink | Measured in Chromium; with trim, 11 and 11. |
+| Same button with a Chinese label (Noto Sans SC) | **17 px** above, **15 px** below | CJK ink sits about 1.5 px higher than Latin; trimmed, 10 and 10. |
 | Trim edges | `cap alphabetic` | Over edge at the top of the capitals, under edge at the baseline.<Cite n={2} /> |
-| Chinese text trimmed with `cap alphabetic` | ink **0.14 em** above the trimmed top, **0.125 em** below it | Measured with Noto Sans SC. The spec's CJK edge, `ideographic-ink`, uses the font's ink edges,<Cite n={1} /> but the Chromium we tested (158) does not support it yet. |
+| Chinese text trimmed with `cap alphabetic` | ink **0.14 em** above the trimmed top, **0.125 em** below it | Measured with Noto Sans SC. The spec's CJK edge, `ideographic-ink`, uses the font's ink edges,<Cite n={1} /> but Chromium 158 does not support it yet. |
 
 ## Easily confused
 
@@ -92,7 +92,7 @@ Leading is the strip of lead that typesetters put between lines of metal type. T
 ## Say it to an AI
 
 <Prompt vague="The card has too much space at the top.">
-Apply leading trim to every card, button and badge: set `text-box: trim-both cap alphabetic` on their first and last text elements, so padding measures visible space. Keep `line-height` for spacing inside paragraphs. Then measure it: in each card, the gap from the top edge to the top of the first capital must be within 2 px of the gap from the left edge to the first letter; in each button, the ink gap above and below the label must be within 1 px, for both the English and the Chinese labels. List any element that fails.
+Apply leading trim to every card, button and badge: set `text-box: trim-both cap alphabetic` on their first and last text elements, so padding measures visible space. Keep `line-height` for spacing inside paragraphs. For CJK text, use `ideographic-ink` where supported, or add back 0.14 em above and 0.125 em below so Han glyphs are not over-trimmed. Then measure it: in each card, the gap from the top edge to the top of the first glyph must be within 2 px of the gap from the left edge; in each button, the ink gap above and below the label must be within 1 px, for every language the UI ships. List any element that fails.
 </Prompt>
 
 ## In other fields

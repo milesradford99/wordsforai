@@ -47,25 +47,25 @@ import ProximityDemo from '../../../components/visuals/ProximityDemo.astro';
 
 ## What it is
 
-Generated layouts love one number. `gap: 16px` on the form, `margin: 16px 0` on every heading, `space-y-4` down the whole page. Everything is aligned and evenly spaced, and nothing belongs to anything: the "Email" label is exactly as close to the name field above it as to the email field below it, and each section heading floats halfway between two sections.
+A form with `gap: 16px`, headings with `margin: 16px 0`, and `space-y-4` down the whole page is the default output of most AI layout passes. Everything lines up, every gap matches, and you still cannot tell whether the "Email" label belongs to the field above it or the field below; each section heading drifts halfway between two sections.
 
-The law of proximity says the eye groups whatever is closest. Wertheimer showed it with rows of dots in 1923: change only the intervals and the same dots read as pairs; "that form of grouping is most natural which involves the smallest interval".<Cite n={1} /> It is strong enough to beat colour and shape: elements of different colours that sit close together still read as one group.<Cite n={3} />
+The law of proximity says the eye groups whatever is closest. Wertheimer showed it with rows of dots in 1923: change only the intervals and the same dots read as pairs—"that form of grouping is most natural which involves the smallest interval".<Cite n={1} /> Distance is strong enough to beat colour and shape: elements of different colours that sit close together still read as one group.<Cite n={3} />
 
-So spacing is not decoration, it is structure, and it has to be unequal. Two rules make it checkable:
+To show structure, gaps have to be unequal. Two ratios make that checkable:
 
-- **Internal ≤ external.** The space inside a group (a label to its field, padding inside a card) must be no larger than the space around the group (field to the next label, card to the next card).<Cite n={4} /> In practice aim for half.
-- **Headings belong below.** A section's text is placed closer to its heading than to the previous section, so the heading reads as the start of what follows.<Cite n={3} /> Space above a heading ≥ 2 × space below it.
+- **Internal ≤ external.** The space inside a group (a label to its field, padding inside a card) must be no larger than the space around it (field to the next label, card to the next card).<Cite n={4} /> Aim for half.
+- **Headings belong below.** Place a section's text closer to its heading than to the previous section, so the heading reads as the start of what follows.<Cite n={3} /> Space above a heading ≥ 2 × space below it.
 
-<Callout title="Blur the text.">Squint, or blur the screenshot by 5 px. If you can still count the groups, proximity is doing its job; if you see a column of evenly spaced grey bars, it isn't. Grouping should be visible before anything is read.</Callout>
+<Callout title="Blur the text">Squint, or blur the screenshot by 5 px. If you can still count the groups, proximity is doing its job; if you see a column of evenly spaced grey bars, it isn't. Grouping should be visible before anything is read.</Callout>
 
 ## Where the name comes from
 
-Wertheimer wrote of the "Factor of Proximity", the first of the grouping principles he set out to find.<Cite n={1} /> "Gestalt laws" stuck in design teaching, though psychologists today prefer "principles of grouping".<Cite n={2} /> Design systems turn it into a short spacing scale; Ant Design, for example, uses 8, 16 and 24 px for small, middle and large separations.<Cite n={5} />
+Wertheimer called it the "Factor of Proximity", the first of the grouping principles he described.<Cite n={1} /> "Gestalt laws" stuck in design teaching, though psychologists today prefer "principles of grouping".<Cite n={2} /> Design systems turn it into a short spacing scale; Ant Design, for example, uses 8, 16 and 24 px for small, middle and large separations.<Cite n={5} />
 
 ## Easily confused
 
 <Cards>
-  <Card term="whitespace" field="the material, not the rule">More whitespace does not help if it is spread evenly. Proximity is about the ratio between gaps, not their size.</Card>
+  <Card term="whitespace" field="the material, not the rule">Adding more whitespace won't help if it is spread evenly. Grouping depends on the ratio between inside and outside gaps, not on raw pixel size.</Card>
   <Card term="common region" field="a later grouping principle">A border or background also groups; it was added to the Gestalt list after Wertheimer.<Cite n={3} /> Cards use both; if the spacing inside a card is larger than between cards, the borders have to fight the spacing.</Card>
 </Cards>
 
