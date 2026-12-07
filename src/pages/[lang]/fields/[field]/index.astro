@@ -17,7 +17,7 @@ const empty = groups.filter((g) => !g.items.length);
 ---
 <Base lang={lang} title={`${f[lang]} · ${s.siteName}`} description={f.blurb[lang]} alt={href(`${other(lang)}/fields/${f.id}/`)} field={f.id}>
   <section class="hero small">
-    <nav class="trail"><a href={href(`${lang}/`)}>{s.home}</a></nav>
+    <nav class="trail" aria-label={s.breadcrumb}><a href={href(`${lang}/`)}>{s.home}</a></nav>
     <h1>{f[lang]}</h1>
     <p>{f.blurb[lang]}</p>
   </section>
@@ -27,6 +27,6 @@ const empty = groups.filter((g) => !g.items.length);
       <div class="grid">{items.map((x) => <TermCard x={x} />)}</div>
     </section>
   ))}
-  {!mine.length && <p class="empty">{s.noResults}</p>}
+  {!mine.length && <p class="empty">{s.emptyField} <a href={href(`${lang}/`)}>{s.browseAll}</a></p>}
   {empty.length > 0 && <p class="soon"><b>{s.comingSoon}</b>{empty.map((g) => <span>{g.d[lang]}</span>)}</p>}
 </Base>

@@ -18,7 +18,7 @@ const topics = d.topics.map((tp) => ({ tp, items: mine.filter((x) => x.where.top
 ---
 <Base lang={lang} title={`${d[lang]} · ${f[lang]} · ${s.siteName}`} description={f.blurb[lang]} alt={href(`${other(lang)}/fields/${f.id}/${d.id}/`)} field={f.id}>
   <section class="hero small">
-    <nav class="trail"><a href={href(`${lang}/`)}>{s.home}</a><a href={href(`${lang}/fields/${f.id}/`)}>{f[lang]}</a></nav>
+    <nav class="trail" aria-label={s.breadcrumb}><a href={href(`${lang}/`)}>{s.home}</a><span class="sep" aria-hidden="true">›</span><a href={href(`${lang}/fields/${f.id}/`)}>{f[lang]}</a></nav>
     <h1>{d[lang]}</h1>
     <p>{s.termCount(mine.length)}</p>
   </section>
@@ -28,5 +28,5 @@ const topics = d.topics.map((tp) => ({ tp, items: mine.filter((x) => x.where.top
       <div class="grid">{items.map((x) => <TermCard x={x} />)}</div>
     </section>
   ))}
-  {!mine.length && <p class="empty">{s.noResults}</p>}
+  {!mine.length && <p class="empty">{s.emptyField} <a href={href(`${lang}/`)}>{s.browseAll}</a></p>}
 </Base>

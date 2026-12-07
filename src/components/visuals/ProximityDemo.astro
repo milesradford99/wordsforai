@@ -1,0 +1,68 @@
+---
+/** Interactive: one settings form, spaced two ways. Even spacing puts 16 px between everything, so labels float between fields and headings float between sections. Internal ≤ external pulls each label onto its field and each heading onto its section. Blur hides the words so only the grouping is left. The readout measures the real gaps. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { even: '处处 16px', prox: '内 ≤ 外', blur: '模糊文字', s1: '个人资料', s2: '通知', name: '显示名称', mail: '邮箱', v1: '林晓', v2: 'lin@example.com', n1: '有人回复我时', n2: '每周摘要', head: '标题：上方 ÷ 下方', label: '标签：到自己字段 ÷ 到上一个字段', ok: '分组清楚', bad: '标签和标题悬在中间' }
+  : { even: '16 px everywhere', prox: 'Internal ≤ external', blur: 'Blur the text', s1: 'Profile', s2: 'Notifications', name: 'Display name', mail: 'Email', v1: 'Ada Lovelace', v2: 'ada@example.com', n1: 'When someone replies', n2: 'Weekly summary', head: 'Heading: above ÷ below', label: 'Label: to its field ÷ to the field above', ok: 'groups are clear', bad: 'labels and headings float between groups' };
+---
+<div class="px" data-l={JSON.stringify(L)}>
+  <div class="stage"><form class="f" data-f onsubmit="return false" aria-hidden="true">
+    <h5>{L.s1}</h5>
+    <span class="lb">{L.name}</span><span class="in">{L.v1}</span>
+    <span class="lb" data-lb>{L.mail}</span><span class="in" data-in>{L.v2}</span>
+    <h5 data-h>{L.s2}</h5>
+    <span class="ck"><i></i>{L.n1}</span>
+    <span class="ck"><i></i>{L.n2}</span>
+  </form></div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="even" aria-pressed="true">{L.even}</button><button type="button" data-m="prox" aria-pressed="false">{L.prox}</button></div>
+    <label class="chk"><input type="checkbox" data-blur />{L.blur}</label>
+    <p class="cnt" aria-live="polite"><span data-r1></span><span data-r2></span><span class="st" data-s></span></p>
+  </div></div>
+</div>
+<style>
+  .stage{display:flex;justify-content:center;padding:28px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .f{--a:16px;--b:16px;--c:16px;--d:16px;width:100%;max-width:340px;background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:20px;display:flex;flex-direction:column;font-size:var(--fs--1);transition:filter .2s}
+  .f>*{margin:0}
+  .f h5{font:650 var(--fs-0)/1.3 var(--font-sans)}
+  .f h5+*{margin-top:var(--c)}
+  .f>*+h5{margin-top:var(--d)}
+  .f .lb{color:var(--mute);font-weight:500}
+  .f .lb+.in{margin-top:var(--a)}
+  .f .in+.lb,.f .ck+.ck{margin-top:var(--b)}
+  .f .in{border:1px solid var(--hair);border-radius:8px;padding:8px 10px;color:var(--ink)}
+  .f .ck{display:flex;gap:8px;align-items:center}
+  .f .ck i{width:16px;height:16px;border:1.5px solid var(--mute);border-radius:4px;flex:none}
+  .px.prox .f{--a:6px;--b:20px;--c:12px;--d:36px}
+  .px.blurred .f{filter:blur(5px)}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;flex-basis:100%}
+  .cnt b{color:var(--ink)}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+  @media(prefers-reduced-motion:reduce){.f{transition:none}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.px')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const draw = () => {
+      const h = q('[data-h]'), lb = q('[data-lb]'), inp = q('[data-in]');
+      const r = (el: Element) => el.getBoundingClientRect();
+      // gaps between neighbouring boxes, read from the layout
+      const above = r(h).top - r(h.previousElementSibling!).bottom, below = r(h.nextElementSibling!).top - r(h).bottom;
+      const own = r(inp).top - r(lb).bottom, prev = r(lb).top - r(lb.previousElementSibling!).bottom;
+      const hr = above / below, lr = own / prev;
+      q('[data-r1]').innerHTML = `${L.head} = <b>${Math.round(above)} ÷ ${Math.round(below)} = ${hr.toFixed(1)}</b>`;
+      q('[data-r2]').innerHTML = `${L.label} = <b>${Math.round(own)} ÷ ${Math.round(prev)} = ${lr.toFixed(1)}</b>`;
+      const ok = hr >= 2 && lr <= 0.5;
+      const st = q('[data-s]'); st.textContent = ok ? '✓ ' + L.ok : '✕ ' + L.bad; st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => {
+      root.classList.toggle('prox', b.dataset.m === 'prox');
+      root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    };
+    q('[data-blur]').addEventListener('change', (e) => root.classList.toggle('blurred', (e.target as HTMLInputElement).checked));
+    draw();
+    new ResizeObserver(draw).observe(q('[data-f]'));
+  }
+</script>

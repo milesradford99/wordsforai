@@ -26,10 +26,11 @@ const pos = data.pos ?? (lang === 'zh' ? '名词' : 'noun');
   <div class="layout">
     <article>
       <div class="entry">
-        <nav class="crumbs">
+        <nav class="crumbs" aria-label={s.breadcrumb}>
           <a href={href(`${lang}/fields/${field.id}/`)}>{field[lang]}</a>
+          <span class="sep" aria-hidden="true">›</span>
           <a href={href(`${lang}/fields/${field.id}/${discipline.id}/`)}>{discipline[lang]}</a>
-          {topic.id !== 'general' && <a href={href(`${lang}/fields/${field.id}/${discipline.id}/#${topic.id}`)}>{topic[lang]}</a>}
+          {topic.id !== 'general' && <><span class="sep" aria-hidden="true">›</span><a href={href(`${lang}/fields/${field.id}/${discipline.id}/#${topic.id}`)}>{topic[lang]}</a></>}
         </nav>
         <h1>{data.term}</h1>
         <p class="pron"><span class="pos">{pos}</span> · {data.zh}{data.aliases?.length ? <> · {s.also} {data.aliases.map((a, i) => <>{i > 0 && (lang === 'zh' ? '、' : ', ')}<span class="alias">{a}</span></>)}</> : null}</p>
