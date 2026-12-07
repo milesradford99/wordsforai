@@ -10,6 +10,18 @@
   --font-sans: "Geist", "Noto Sans SC", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --font-display: var(--font-sans);
+
+  /* type scale: one base, one ratio (see the type-scale entry). Seven sizes, every step ≥ ×1.2 */
+  --fs-0: 17px;
+  --ratio: 1.2;
+  --fs--2: calc(var(--fs-0) / var(--ratio) / var(--ratio));
+  --fs--1: calc(var(--fs-0) / var(--ratio));
+  --fs-1: calc(var(--fs-0) * var(--ratio));
+  --fs-2: calc(var(--fs-1) * var(--ratio));
+  --fs-4: calc(var(--fs-2) * var(--ratio) * var(--ratio));
+  --fs-6: calc(var(--fs-4) * var(--ratio) * var(--ratio));
+  /* measure: longest body line ≈ 75 Latin characters, ≤ 40 CJK (see the measure entry) */
+  --measure: 31em;
   --fonts-url: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap";
 
   --bg: light-dark(#ffffff, #0f1115);
@@ -17,8 +29,9 @@
   --mute: light-dark(#5f6675, #9aa2b2);
   --hair: light-dark(#e7e9ee, #232733);
   --soft: light-dark(#f6f7f9, #161a21);
-  --good: light-dark(#1f9d6a, #3ccf8e);
-  --on-acc: #ffffff;
+  /* text colours are ≥ 4.5:1 on --bg and on their tint (see the notan entry) */
+  --good: light-dark(#1a8359, #3ccf8e);
+  --on-acc: light-dark(#ffffff, #0f1115);
 
   /* scene colours used by the drawings */
   --sky: light-dark(#eaf3ff, #152033);
@@ -34,11 +47,11 @@
   /* one colour per field (src/data/taxonomy.ts); --acc and --tint are set from these on each page */
   --field-computing: light-dark(#2463eb, #6b9bff);
   --field-computing-tint: light-dark(#ecf2ff, #151d33);
-  --field-design: light-dark(#0e8f83, #3cc7b8);
+  --field-design: light-dark(#0c7c72, #3cc7b8);
   --field-design-tint: light-dark(#e8f7f5, #12262a);
-  --field-media-arts: light-dark(#e8552f, #ff7a55);
+  --field-media-arts: light-dark(#c93b16, #ff7a55);
   --field-media-arts-tint: light-dark(#fff1eb, #2a1a14);
-  --field-science-math: light-dark(#b7791f, #f0b84a);
+  --field-science-math: light-dark(#98651a, #f0b84a);
   --field-science-math-tint: light-dark(#fdf6e7, #2a2312);
   --field-engineering: light-dark(#4b5b70, #9fb0c6);
   --field-engineering-tint: light-dark(#eef1f5, #1a1f27);
@@ -48,11 +61,12 @@
   --field-law-public-tint: light-dark(#eef0ff, #1a1b33);
   --field-health: light-dark(#be185d, #f472b6);
   --field-health-tint: light-dark(#fdeef5, #2a1420);
-  --field-humanities: light-dark(#7a4ff0, #a98bff);
+  --field-humanities: light-dark(#764af0, #a98bff);
   --field-humanities-tint: light-dark(#f3efff, #1f1a33);
 
   --acc: var(--field-media-arts);
   --tint: var(--field-media-arts-tint);
 }
+:root:lang(zh) { --measure: 38em; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }

@@ -28,5 +28,5 @@ const topics = d.topics.map((tp) => ({ tp, items: mine.filter((x) => x.where.top
       <div class="grid">{items.map((x) => <TermCard x={x} />)}</div>
     </section>
   ))}
-  {!mine.length && <p class="empty">{s.noResults}</p>}
+  {!mine.length && <p class="empty">{s.emptyField} <a href={href(`${lang}/`)}>{s.browseAll}</a></p>}
 </Base>

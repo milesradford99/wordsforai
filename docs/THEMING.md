@@ -24,14 +24,16 @@ The whole look of the site lives in one file of CSS custom properties: `src/styl
 | `--good`, `--on-acc` | success state; text on an accent background |
 | `--sky`, `--sand`, `--sand-deep`, `--critter` | scenery in the drawings |
 | `--radius-s`, `--radius-m`, `--radius-l`, `--shadow` | shapes |
+| `--fs-0`, `--ratio` and the steps `--fs--2` … `--fs-6` | the type scale: every font size is one of these |
+| `--measure` | the longest body line (31em Latin, 38em CJK) |
 | `--field-<id>`, `--field-<id>-tint` | the accent and its pale background for each field (top level of the taxonomy) |
 | `--acc`, `--tint` | set per page from the term’s field; components use these |
 
-Colours use `light-dark(light, dark)`, so each token carries both modes. Canvas-based figures can’t read `light-dark()` directly; they read the computed colour of hidden `.probe` elements, so they follow the theme automatically.
+Colours use `light-dark(light, dark)`, so each token carries both modes. Text colours must stay ≥ 4.5:1 against `--bg` and against their tint, in both modes; `--on-acc` must be ≥ 4.5:1 against every accent. Canvas-based figures can’t read `light-dark()` directly; they read the computed colour of hidden `.probe` elements, so they follow the theme automatically.
 
 ## House rule: no italics
 
-`global.css` forces every element upright (`font-style: normal`) and draws `<em>` as semibold with an accent underline. A theme may restyle emphasis with weight, colour, underline or background, but must not bring italics back; `scripts/check-no-italics.mjs` runs before every build.
+`global.css` forces every element upright (`font-style: normal`) and draws `<em>` as semibold ink on a highlighter mark in the accent colour (accent text and underlines are kept for links). A theme may restyle emphasis with weight, colour, underline or background, but must not bring italics back; `scripts/check-no-italics.mjs` runs before every build.
 
 ## Adding a field
 

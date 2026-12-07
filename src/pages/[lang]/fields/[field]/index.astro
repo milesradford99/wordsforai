@@ -27,6 +27,6 @@ const empty = groups.filter((g) => !g.items.length);
       <div class="grid">{items.map((x) => <TermCard x={x} />)}</div>
     </section>
   ))}
-  {!mine.length && <p class="empty">{s.noResults}</p>}
+  {!mine.length && <p class="empty">{s.emptyField} <a href={href(`${lang}/`)}>{s.browseAll}</a></p>}
   {empty.length > 0 && <p class="soon"><b>{s.comingSoon}</b>{empty.map((g) => <span>{g.d[lang]}</span>)}</p>}
 </Base>

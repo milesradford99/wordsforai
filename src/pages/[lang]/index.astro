@@ -94,11 +94,11 @@ const searchText = (x: X) => {
         </li>
       ))}
     </ul>
+    <div class="empty" id="empty" hidden><p data-msg data-tpl={s.noMatch('{q}')}></p><button type="button" class="btn ghost" data-clear>{s.clearSearch}</button></div>
     {empty.length > 0 && (
       <p class="soon"><b>{s.comingSoon}</b>{empty.map((f) => <span>{f[lang]}</span>)}</p>
     )}
   </nav>
-  <p class="empty" id="empty" hidden>{s.noResults}</p>
 
   <script>
     const KEY = 'wfa-home-open';
@@ -147,9 +147,15 @@ const searchText = (x: X) => {
       for (const el of nav.querySelectorAll<HTMLElement>('.h-topic, .h-disc, .h-field')) el.hidden = !el.querySelector('.h-term:not([hidden])');
       if (words.length) for (const d of branches) d.open = !!d.querySelector('.h-term:not([hidden])');
       else if (before) { boxes.forEach((d, i) => (d.open = before![i])); before = null; }
-      document.getElementById('empty')!.hidden = shown > 0;
+      const empty = document.getElementById('empty')!;
+      empty.hidden = shown > 0;
+      const soon = nav.querySelector<HTMLElement>('.soon');
+      if (soon) soon.hidden = words.length > 0;
+      const msg = empty.querySelector<HTMLElement>('[data-msg]')!;
+      msg.textContent = msg.dataset.tpl!.replace('{q}', q.value.trim());
       label();
     };
     q.addEventListener('input', run);
+    document.querySelector('[data-clear]')!.addEventListener('click', () => { q.value = ''; run(); q.focus(); });
   </script>
 </Base>
