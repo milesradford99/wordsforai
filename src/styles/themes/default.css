@@ -24,17 +24,20 @@
   --measure: 31em;
   --fonts-url: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap";
 
+  /* Quiet layers are set by how far they sit from --bg in ΔE*ab (one just-noticeable
+     difference ≈ 2.3), the same in both modes: --soft ≈ 3, --hair ≈ 8, --sky ≈ 8, every
+     field tint ≈ 7. scripts/check-contrast.mjs checks them on every build (docs/THEMING.md). */
   --bg: light-dark(#ffffff, #0f1115);
   --ink: light-dark(#141821, #e8eaf0);
   --mute: light-dark(#5f6675, #9aa2b2);
-  --hair: light-dark(#e7e9ee, #232733);
-  --soft: light-dark(#f6f7f9, #161a21);
+  --hair: light-dark(#e7e9ee, #1c2029);
+  --soft: light-dark(#f6f7f9, #13171c);
   /* text colours are ≥ 4.5:1 on --bg and on their tint (see the notan entry) */
   --good: light-dark(#1a8359, #3ccf8e);
   --on-acc: light-dark(#ffffff, #0f1115);
 
   /* scene colours used by the drawings */
-  --sky: light-dark(#eaf3ff, #152033);
+  --sky: light-dark(#eaf3ff, #121926);
   --sand: light-dark(#f1c89b, #6b4a2d);
   --sand-deep: light-dark(#e3ac74, #8a5f39);
   --critter: light-dark(#8a5a35, #d9a374);
@@ -44,25 +47,26 @@
   --radius-l: 16px;
   --shadow: light-dark(0 1px 2px #1418210d, 0 1px 2px #0006), light-dark(0 8px 24px -12px #14182126, 0 8px 24px -12px #000a);
 
-  /* one colour per field (src/data/taxonomy.ts); --acc and --tint are set from these on each page */
+  /* one colour per field (src/data/taxonomy.ts); --acc and --tint are set from these on each page.
+     Each tint is the hand-picked one, moved toward --bg or away from it until it sits ΔE ≈ 7 from it. */
   --field-computing: light-dark(#2463eb, #6b9bff);
-  --field-computing-tint: light-dark(#ecf2ff, #151d33);
+  --field-computing-tint: light-dark(#eff4ff, #121622);
   --field-design: light-dark(#0c7c72, #3cc7b8);
-  --field-design-tint: light-dark(#e8f7f5, #12262a);
+  --field-design-tint: light-dark(#e7f7f4, #111e22);
   --field-media-arts: light-dark(#c93b16, #ff7a55);
-  --field-media-arts-tint: light-dark(#fff1eb, #2a1a14);
+  --field-media-arts-tint: light-dark(#fff1eb, #1e1614);
   --field-science-math: light-dark(#98651a, #f0b84a);
-  --field-science-math-tint: light-dark(#fdf6e7, #2a2312);
+  --field-science-math-tint: light-dark(#fdf7eb, #1a1914);
   --field-engineering: light-dark(#4b5b70, #9fb0c6);
-  --field-engineering-tint: light-dark(#eef1f5, #1a1f27);
+  --field-engineering-tint: light-dark(#e9edf2, #191e26);
   --field-business: light-dark(#15803d, #4ade80);
-  --field-business-tint: light-dark(#ebf7ef, #132518);
+  --field-business-tint: light-dark(#ebf7ef, #111a16);
   --field-law-public: light-dark(#4f46e5, #a5b4fc);
-  --field-law-public-tint: light-dark(#eef0ff, #1a1b33);
+  --field-law-public-tint: light-dark(#f2f4ff, #141622);
   --field-health: light-dark(#be185d, #f472b6);
-  --field-health-tint: light-dark(#fdeef5, #2a1420);
+  --field-health-tint: light-dark(#fdf0f6, #1c121a);
   --field-humanities: light-dark(#764af0, #a98bff);
-  --field-humanities-tint: light-dark(#f3efff, #1f1a33);
+  --field-humanities-tint: light-dark(#f6f3ff, #151521);
 
   --acc: var(--field-media-arts);
   --tint: var(--field-media-arts-tint);

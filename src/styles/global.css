@@ -26,7 +26,7 @@ footer.foot{margin-top:72px;padding:24px 0 48px;border-top:1px solid var(--hair)
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 16px;font-size:var(--fs--1);font-weight:500}
 .crumbs a{color:var(--acc);background:var(--tint);padding:4px 10px;border-radius:999px}
 .crumbs .sep,.trail .sep{color:var(--mute);line-height:1;padding-bottom:.1em}
-.crumbs a:hover{text-decoration:none;filter:brightness(.95)}
+.crumbs a:hover{text-decoration:none;background:color-mix(in srgb,var(--bg) 50%,var(--tint))}
 h1{font:700 var(--fs-6)/1.1 var(--font-display);letter-spacing:-.03em;margin:0;text-wrap:balance}
 .pron{margin:8px 0 0;color:var(--mute)}
 .pron .pos{font-weight:600;color:var(--mute)}
