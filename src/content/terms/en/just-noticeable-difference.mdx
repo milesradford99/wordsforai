@@ -1,0 +1,118 @@
+---
+term: just-noticeable difference
+zh: 最小可觉差
+pos: noun
+discipline: psychology
+aliases: [JND, difference threshold, difference limen]
+summary: The smallest change a person can detect; for colour ==ΔE*ab ≈ 2.3==. Quiet interface layers belong a few steps above it, and differences that mean nothing belong at zero.
+lever: [metric]
+typical: ΔE*ab ≈ 2.3 for colour; about 1 dB for loudness
+family: perception thresholds
+visuals: [interactive]
+symptoms:
+  - the page looks cheap but I can’t say why
+  - every section sits in its own box and it all feels heavy
+  - the selected row shouts
+  - two greys that are almost, but not quite, the same
+  - the borders look much stronger in dark mode
+related: [notan, optical-alignment, concentric-radius]
+sources:
+  - title: Wikipedia, Just-noticeable difference
+    url: https://en.wikipedia.org/wiki/Just-noticeable_difference
+    note: the change needed for a difference to be noticeable; Weber’s law (ΔI/I = k); loudness JND about 1 dB; pitch about 0.6%; uses in marketing and pricing
+  - title: Wikipedia, Weber–Fechner law
+    url: https://en.wikipedia.org/wiki/Weber%E2%80%93Fechner_law
+    note: JND proportional to the starting stimulus; weights need about 5% more to be told apart; Fechner’s Elemente der Psychophysik (1860); brightness sensed roughly logarithmically
+  - title: Wikipedia, Color difference
+    url: https://en.wikipedia.org/wiki/Color_difference
+    note: ΔE*ab ≈ 2.3 corresponds to a JND (citing Sharma, Digital Color Imaging Handbook, 2003); ΔE formulas were designed so 1.0 would be a JND
+  - title: 'W3C, Understanding SC 1.4.11: Non-text Contrast'
+    url: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+    note: 3:1 for visual information required to identify components and states; hover indicators and aesthetic graphics are not required to meet it; focus indicators are
+  - title: 'W3C, Understanding SC 1.4.3: Contrast (Minimum)'
+    url: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+    note: contrast ratio (L1 + 0.05) / (L2 + 0.05), from 1:1 to 21:1, computed from relative luminance
+  - title: Wastebook stylesheet, after its theme work (a desktop note app)
+    url: https://github.com/milesradford99/wastebook/blob/main/packages/desktop/src/renderer/page.css
+    note: ink rgb(55 53 47); current line 3.5%, hover 6%, dividers 9% of the ink
+  - title: Wastebook stylesheet, before its theme work
+    url: https://github.com/milesradford99/wastebook/blob/67572e7/packages/desktop/src/renderer/page.css
+    note: dividers a separately chosen grey, #d2d2d7; current line tinted with the accent blue
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import JndDemo from '../../../components/visuals/JndDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Each quiet layer is the text colour at a few percent. Slide the current line down until it disappears, then switch to the dark page and watch the same percentages grow." flush>
+  <JndDemo />
+</Figure>
+
+## What it is
+
+A note app got a new theme, and people said the editor suddenly looked refined. Hardly anything had moved. What changed was the size of its quiet differences. The dividers had been a separately chosen grey, `#d2d2d7`, about 16 ΔE\*ab away from the white page; they became the text colour at 9%, about 6. The background of the line being edited, once tinted with the accent blue, became the text colour at 3.5%: 2.45 ΔE\*ab, just over the threshold of noticing.<Cite n={6} /><Cite n={7} /> You can tell which line you are on without ever seeing a box.
+
+A **just-noticeable difference** (JND) is the amount something must change before a person can tell.<Cite n={1} /> For colour, a ΔE\*ab of about 2.3 is one JND.<Cite n={3} /> That number splits every difference on a screen into two kinds. Below it, nobody sees the difference, so two values meant to be equal may as well be equal. Above it, the difference is seen, and the reader assumes it means something. Interfaces feel heavy when their secondary layers sit many JNDs above the page, and they feel careless when values that should match differ by one or two.
+
+<Callout title="The same overlay is a different step on a dark page">The text colour at 3.5% is 2.45 ΔE\*ab on white, but white at 3.5% on a near-black page is about 4.0: half again as strong. Weber’s law predicts it: the noticeable step grows with what you start from, so a dark base turns a small absolute change into a big relative one.<Cite n={2} /> Set dark-mode values on their own and measure them; do not copy the light-mode percentages.</Callout>
+
+## Where the name comes from
+
+Ernst Heinrich Weber found the rule in experiments with lifted weights: the difference you can feel is a fixed fraction of the weight you start from.<Cite n={1} /> A weight has to grow by about 5% before people reliably notice.<Cite n={2} /> Gustav Fechner built psychophysics on it in Elemente der Psychophysik (1860), with the law that sensation grows with the logarithm of the stimulus; the eye senses brightness roughly that way over a moderate range.<Cite n={2} /> The sources disagree on who first stated Weber’s law, Weber or Fechner.<Cite n={1} /><Cite n={2} />
+
+## Numbers
+
+| Thing to tell apart | One JND | Use |
+|---|---|---|
+| Two colours | **ΔE\*ab ≈ 2.3** | The floor for any layer that should be seen; the ceiling for values that should look the same.<Cite n={3} /> |
+| Loudness | **about 1 dB** | Sound levels in UI, notification volumes.<Cite n={1} /> |
+| Pitch | **about 0.6%** | Tones meant to be heard as different.<Cite n={1} /> |
+| Lifted weight | **about 5%** | Weber’s own measurement.<Cite n={2} /> |
+| Boundaries of controls, focus | **3:1 contrast**, not a JND | Inputs, checkboxes and focus indicators must be clearly seen; hover tints and decoration need not.<Cite n={4} /> |
+
+## How to use it
+
+- **Quiet layers start at one JND, a few steps apart.** A current-line tint around 2.5 ΔE\*ab, hover around 4, hairline dividers around 6 make a ladder: each rung is visible, none competes with the text.
+- **Layers that can touch must differ from each other by a JND too.** In the note app, the hovered line (4.2) and the current line (2.45) differ by only 1.8: when the pointer rests on the line being edited, the two states look the same.
+- **Things meant to match must use the same token.** Two stock greys such as `#e5e7eb` and `#e2e8f0`, side by side, differ by 2.5 ΔE\*ab: a visible difference that means nothing.
+- **Faint is for decoration, not for function.** A text field’s border or a checkbox outline that identifies the control needs 3:1 against its surroundings, however refined a 1.2:1 hairline looks.<Cite n={4} />
+
+## Easily confused
+
+<Cards>
+  <Card term="contrast ratio" field="accessibility">Ranks text and controls from 1:1 to 21:1 by relative luminance.<Cite n={5} /> At the quiet end it is a blunt tool: the current-line tint above is 1.06:1 and the divider 1.17:1. ΔE\*ab was built so that its steps track what people can see.<Cite n={3} /></Card>
+  <Card term="notan" field="painting">Settles the two or three big value masses of a composition. The JND governs the smallest steps inside it: how far apart two greys must be to read as two.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **A stock grey border on everything** — `#d1d5db` on white is about 15 ΔE\*ab, six JNDs. Every section turns into a box, and the hierarchy is carried by lines instead of by the content.
+2. **The accent colour for passive states** — tinting the current row or the hover in the brand colour spends the one colour that should mean “act here” on “you are here”.
+3. **Near misses** — greys, radii or paddings from two palettes that differ by just over a JND. Readers can’t name the problem; they only feel it.
+4. **Copying light-mode alphas into dark mode** — the same 6% is about 4 ΔE\*ab on white and nearly 7 on near-black.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| List every neutral layer and compute ΔE\*ab against the page, in light and dark | <span class="ok">✓</span> each ≥ 2.3, in a deliberate order, with the strongest layer well below the text |
+| Compare each pair of layers that can overlap (hover on the current line, selection on hover) | <span class="ok">✓</span> each pair ≥ 2.3 apart |
+| Count the distinct greys in the stylesheet | <span class="ok">✓</span> every one comes from a named token; no two tokens within 2.3 of each other unless they are the same value |
+| Check control boundaries and focus indicators | <span class="ok">✓</span> ≥ 3:1 against adjacent colours |
+
+## Say it to an AI
+
+<Prompt vague="Make the editor look more refined and less heavy.">
+Rebuild the neutral layers as the text colour at different alphas over the page, and give me a table of each layer’s ΔE\*ab (CIE 1976) against the page in light and dark mode. Targets in light mode: current-line background about 2.5, hover about 4, hairline dividers about 6; every layer at least 2.3 (one just-noticeable difference) from the page and from any layer it can overlap. Set the dark-mode alphas separately to land on the same ΔE values. No border on containers that are already separated by space. Input borders, checkbox outlines and focus rings stay at 3:1 or more. Replace hard-coded greys with these tokens, and flag any two remaining greys within 2.3 ΔE of each other.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="price rises" field="marketing">Weber’s law is used in pricing: a price rise below the JND is one consumers are unlikely to notice.<Cite n={1} /></Card>
+  <Card term="mixing" field="audio">A level change under about 1 dB goes unheard, so an engineer who wants a change to register moves the fader by more.<Cite n={1} /></Card>
+</Cards>

@@ -1,0 +1,78 @@
+---
+/** Interactive: a small note page whose quiet layers (the current line, a hovered line, a hairline divider) are the text colour at a few percent. Each slider sets one layer; the readout gives its colour difference from the page in ΔE*ab, where about 2.3 is one just-noticeable difference. Switch to the dark page to see the same percentages land at different distances. The page colours are fixed on purpose: they are the subject. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { light: '浅色页面', dark: '深色页面', cur: '当前行', hov: '悬停行', rule: '分隔线', pair: '当前行 vs 悬停行', under: '低于 1 个 JND', other: '换到另一种页面，同样的百分比：', lines: ['周一 和设计评审对一下首页', '把报价单模板放进共享盘', '问财务要去年的折扣表', '周五前回复报价'], day: '12月7日 周一' }
+  : { light: 'Light page', dark: 'Dark page', cur: 'Current line', hov: 'Hovered line', rule: 'Divider', pair: 'Current vs hovered', under: 'under 1 JND', other: 'Same percentages on the other page:', lines: ['Go over the home page with design', 'Put the quote template in the shared drive', 'Ask finance for last year’s discounts', 'Reply to the quote by Friday'], day: 'Mon 7 Dec' };
+---
+<div class="jn" data-l={JSON.stringify(L)}>
+  <div class="pg" data-mode="light">
+    <div class="day">{L.day}</div>
+    <div class="hr"></div>
+    {L.lines.map((t, i) => <div class={`ln${i === 1 ? ' cur' : ''}${i === 2 ? ' hov' : ''}`}><span class="dot"></span>{t}</div>)}
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="light" aria-pressed="true">{L.light}</button><button type="button" data-m="dark" aria-pressed="false">{L.dark}</button></div>
+    <div class="rng"><label>{L.cur}<output data-o="cur"></output></label><input data-k="cur" type="range" min="0" max="12" step="0.5" value="3.5" aria-label={L.cur} /></div>
+    <div class="rng"><label>{L.hov}<output data-o="hov"></output></label><input data-k="hov" type="range" min="0" max="12" step="0.5" value="6" aria-label={L.hov} /></div>
+    <div class="rng"><label>{L.rule}<output data-o="rule"></output></label><input data-k="rule" type="range" min="0" max="30" step="1" value="9" aria-label={L.rule} /></div>
+  </div>
+  <ul class="de" aria-live="polite"></ul></div>
+</div>
+<style>
+  .pg{--paper:#ffffff;--ink-rgb:55 53 47;--text:rgb(55 53 47);padding:22px 28px 26px;background:var(--paper);color:var(--text);font:400 15px/24px var(--font-sans)}
+  .pg[data-mode="dark"]{--paper:#191919;--ink-rgb:255 255 255;--text:rgb(255 255 255 / .81)}
+  .day{font-weight:600;font-size:13px;padding:0 6px}
+  .hr{height:1px;margin:6px 0 8px;background:rgb(var(--ink-rgb) / var(--rule, .09))}
+  .ln{display:flex;align-items:center;gap:12px;padding:0 6px;border-radius:4px}
+  .ln.cur{background:rgb(var(--ink-rgb) / var(--cur, .035))}
+  .ln.hov{background:rgb(var(--ink-rgb) / var(--hov, .06))}
+  .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.85;flex:none}
+  .de{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 20px;color:var(--mute)}
+  .de b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .de .low b{color:var(--acc)}
+  .de .note{grid-column:1/-1}
+</style>
+<script>
+  type Lab = Record<string, string | string[]>;
+  type RGB = [number, number, number];
+  const PAGES: Record<string, { paper: RGB; ink: RGB }> = { light: { paper: [255, 255, 255], ink: [55, 53, 47] }, dark: { paper: [25, 25, 25], ink: [255, 255, 255] } };
+  const JND = 2.3;
+  const lin = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lab = ([R, G, B]: RGB): RGB => {
+    const [r, g, b] = [lin(R), lin(G), lin(B)];
+    const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b, Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+    const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+  };
+  const dE = (a: RGB, b: RGB) => { const A = lab(a), B = lab(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+  const over = (ink: RGB, a: number, paper: RGB): RGB => ink.map((c, i) => c * a + paper[i]! * (1 - a)) as RGB;
+  for (const root of document.querySelectorAll<HTMLElement>('.jn')) {
+    const L = JSON.parse(root.dataset.l!) as Lab;
+    const pg = root.querySelector<HTMLElement>('.pg')!, list = root.querySelector('.de')!;
+    let mode = 'light';
+    const val = (k: string) => Number(root.querySelector<HTMLInputElement>(`[data-k="${k}"]`)!.value) / 100;
+    const item = (label: string, d: number, cls = '') => {
+      const li = document.createElement('li'); if (cls) li.className = cls;
+      const b = document.createElement('b'); b.textContent = `ΔE ${d.toFixed(2)}`;
+      li.append(`${label} `, b);
+      if (d < JND) { li.classList.add('low'); li.append(` · ${L.under}`); }
+      return li;
+    };
+    const draw = () => {
+      const p = PAGES[mode]!, q = PAGES[mode === 'light' ? 'dark' : 'light']!;
+      pg.dataset.mode = mode;
+      for (const k of ['cur', 'hov', 'rule']) {
+        pg.style.setProperty(`--${k}`, String(val(k)));
+        root.querySelector(`[data-o="${k}"]`)!.textContent = `${(val(k) * 100).toFixed(k === 'rule' ? 0 : 1)}%`;
+      }
+      const c = over(p.ink, val('cur'), p.paper), h = over(p.ink, val('hov'), p.paper), r = over(p.ink, val('rule'), p.paper);
+      const other = ['cur', 'hov', 'rule'].map((k) => dE(over(q.ink, val(k), q.paper), q.paper).toFixed(2)).join(' / ');
+      const note = document.createElement('li'); note.className = 'note'; note.textContent = `${L.other} ΔE ${other}`;
+      list.replaceChildren(item(L.cur as string, dE(c, p.paper)), item(L.hov as string, dE(h, p.paper)), item(L.rule as string, dE(r, p.paper)), item(L.pair as string, dE(c, h)), note);
+    };
+    for (const i of root.querySelectorAll<HTMLInputElement>('[data-k]')) i.oninput = draw;
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    draw();
+  }
+</script>

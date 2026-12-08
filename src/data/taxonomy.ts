@@ -78,7 +78,7 @@ export const FIELDS: Field[] = [
   {
     id: 'engineering', en: 'Engineering', zh: '工程',
     blurb: { en: 'Machines, structures and the systems that control them.', zh: '机器、结构，以及控制它们的系统。' },
-    disciplines: [d('control', 'Control systems', '控制系统'), d('mechanical', 'Mechanical engineering', '机械'), d('civil', 'Civil engineering & construction', '土木与建筑')],
+    disciplines: [d('control', 'Control systems', '控制系统'), d('electronics', 'Electronics', '电子'), d('mechanical', 'Mechanical engineering', '机械'), d('civil', 'Civil engineering & construction', '土木与建筑')],
   },
   {
     id: 'business', en: 'Business', zh: '商业',

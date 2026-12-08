@@ -1,0 +1,109 @@
+---
+term: debounce
+zh: 防抖
+pos: verb, noun
+discipline: electronics
+aliases: [debouncing, trailing-edge debounce, switch debounce]
+summary: Acting only after the input has been quiet for a set time; ==the wait is added to every result==, so it pays only when the work it saves costs more than the wait.
+lever: [parameter]
+typical: 0 ms for local work; 200–300 ms in common examples for server calls
+family: rate limiting
+visuals: [interactive]
+symptoms:
+  - the search results lag behind my typing
+  - the list only updates once I stop typing
+  - typing fast shows results for a word I already changed
+  - the search box feels sticky even though the data is local
+related: [perceived-latency, optimistic-ui]
+sources:
+  - title: Wikipedia, Switch (contact bounce)
+    url: https://en.wikipedia.org/wiki/Switch
+    note: contact bounce, or chatter, turns one press into a rapidly pulsed current; a pictured switch bounces over 2.6 ms
+  - title: Wikipedia, Keyboard technology (debouncing)
+    url: https://en.wikipedia.org/wiki/Keyboard_technology
+    note: the keyboard controller debounces by filtering brief transitions, so one press is not several keystrokes
+  - title: Lodash documentation, _.debounce
+    url: https://lodash.com/docs/4.17.15#debounce
+    note: delays the call until wait ms after the last call; default wait 0; leading, trailing and maxWait options
+  - title: David Corbacho, “Debouncing and Throttling Explained Through Examples” (CSS-Tricks, 2016)
+    url: https://css-tricks.com/debouncing-throttling-explained-examples/
+    note: debounce groups sequential calls into one, throttle runs at most once every X ms; autocomplete examples wait 200 and 300 ms
+  - title: React documentation, “You Might Not Need an Effect” (Fetching data)
+    url: https://react.dev/learn/you-might-not-need-an-effect
+    note: typing “hello” fast, the “hell” response can arrive after “hello”; fix by ignoring stale responses
+  - title: MDN, AbortController
+    url: https://developer.mozilla.org/en-US/docs/Web/API/AbortController
+    note: abort() cancels a fetch request in flight
+  - title: 'Jakob Nielsen, “Response Times: The 3 Important Limits” (NN/g)'
+    url: https://www.nngroup.com/articles/response-times-3-important-limits/
+    note: 0.1 s is about the limit for the system to feel like it reacts instantaneously
+  - title: Wastebook, step 18c build log (a desktop note app)
+    url: https://github.com/milesradford99/wastebook/blob/main/docs/build-log/18c-look-settings-images.md
+    note: an 80 ms debounce on a local search of under 6 ms; key to results 96–143 ms before, 7 ms median after removing it
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import DebounceDemo from '../../../components/visuals/DebounceDemo.astro';
+
+<Figure n={1} kind="interactive" caption="“hello” typed at a normal pace. Start with the local index and slide the wait to 0. Then switch to the server and untick the guard: the list ends on the wrong word." flush>
+  <DebounceDemo />
+</Figure>
+
+## What it is
+
+A note app searches a year of notes on the user’s own machine. One query takes under 6 ms. Yet the search box feels sticky: results arrive 96 to 143 ms after each key. The cause is one line, an 80 ms debounce in front of the query. Deleting it brings the median down to 7 ms.<Cite n={8} />
+
+To debounce a function is to call it only once its input has gone quiet: each new call restarts a timer, and the work runs when the timer runs out. Lodash’s version “delays invoking func until after wait milliseconds have elapsed since the last time the debounced function was invoked”.<Cite n={3} /> Typing five letters with a debounce sends one request instead of five.<Cite n={4} />
+
+The saving is real, but so is the bill. The work can only start after the wait, so every result reaches the screen at least `wait` milliseconds after the last key. For a request that costs a server real effort, that trade is often worth it. For a filter over data already in memory, the wait is most of the delay the user feels, and it buys nothing: running the query five times costs less than waiting once.
+
+<Callout title="Removing the wait needs a guard">Without a debounce, five requests are in flight at once, and nothing promises they come back in order. If the answer for “hell” lands after the one for “hello”, the list shows results for a word that is no longer in the box. Drop any answer whose query no longer matches the input, or cancel it.<Cite n={5} /><Cite n={6} /></Callout>
+
+## Where the name comes from
+
+The word is borrowed from electronics. When a mechanical switch closes, its metal contacts bounce apart and together several times before they settle, so a single press reaches the circuit as a rapid run of pulses.<Cite n={1} /> A keyboard controller debounces the key by ignoring transitions that are too brief to be a real press, so one press counts as one keystroke.<Cite n={2} />
+
+The analogy has one weak point worth noticing. A bouncing contact is noise: the extra pulses mean nothing. A person typing is not bouncing. Each key is a question they would like answered, and the debounce only exists to protect whatever answers it.
+
+## Numbers
+
+| Case | Wait | Why |
+|---|---|---|
+| Query over local data, under one frame | **0 ms** | Run on every key. The answer arrives inside the 0.1 s that feels instant, and the debounce would be the slowest part.<Cite n={7} /><Cite n={8} /> |
+| Library default | **0 ms** | Lodash’s `wait` defaults to 0.<Cite n={3} /> |
+| Server request per key (autocomplete) | **200–300 ms** in common examples | Saves requests while the user is mid-word. Pair it with cancelling or ignoring stale answers.<Cite n={4} /><Cite n={6} /> |
+| Long bursts of input | `maxWait` | Without a ceiling, someone who never pauses never gets a result; `maxWait` forces a call.<Cite n={3} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="throttle" field="the other rate limiter">Runs at most once every X ms while input keeps coming, instead of waiting for it to stop.<Cite n={4} /> Right for scroll and resize handlers, where you want steady updates during the motion.</Card>
+  <Card term="leading-edge debounce" field="same tool, other end">Runs on the first call, then ignores the rest until the input goes quiet (Lodash’s `leading: true`).<Cite n={3} /> It answers the first key at once but misses the last, so it suits buttons, not search boxes.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **A 300 ms debounce on every search box** — copied from a server example onto a filter over a list already in memory. The search feels slow, and nothing was saved.
+2. **Dropping the debounce without a guard** — five requests race, and a slow early answer overwrites the right one.
+3. **Debouncing the field instead of the work** — the input’s own value is debounced, so the letters themselves appear late. Echo every key at once; debounce only the expensive call behind it.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Time from the last keydown to results painted, local data | <span class="ok">✓</span> median well under 100 ms, with no fixed wait in the path |
+| Delay the response for “hell” so it arrives after “hello” | <span class="ok">✓</span> the list shows results for “hello” |
+| Type five letters quickly against a server endpoint | <span class="ok">✓</span> one or two requests, or earlier ones aborted |
+| Type without pausing for 3 seconds | <span class="ok">✓</span> results still update (a `maxWait`), or the design says why not |
+| Watch the input field itself | <span class="ok">✓</span> every character appears on the frame it is typed |
+
+## Say it to an AI
+
+<Prompt vague="The search box feels laggy.">
+The search runs on a local index and one query takes under 10 ms, so remove the debounce: query on every input event (and on compositionend for IME input). Drop any response whose query no longer equals the text in the box. Measure keydown to results painted and report the median; it must be under 50 ms. Add a test that delays the answer for “hell” until after “hello” and checks that the list shows “hello”. Keep the server suggestions endpoint on a 200 ms trailing debounce with maxWait 1000 ms, and abort the previous request with AbortController when a new one starts.
+</Prompt>
