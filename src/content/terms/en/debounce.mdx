@@ -2,7 +2,7 @@
 term: debounce
 zh: 防抖
 pos: verb, noun
-discipline: electronics
+discipline: web
 aliases: [debouncing, trailing-edge debounce, switch debounce]
 summary: Acting only after the input has been quiet for a set time; ==the wait is added to every result==, so it pays only when the work it saves costs more than the wait.
 lever: [parameter]
@@ -50,7 +50,7 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import DebounceDemo from '../../../components/visuals/DebounceDemo.astro';
 
-<Figure n={1} kind="interactive" caption="“hello” typed at a normal pace. Start with the local index and slide the wait to 0. Then switch to the server and untick the guard: the list ends on the wrong word." flush>
+<Figure n={1} kind="interactive" caption="“hello” typed at a normal pace. Start with the local index and slide the wait to 0. With wait still at 0, switch to the server and untick the guard: the list ends on the wrong word." flush>
   <DebounceDemo />
 </Figure>
 

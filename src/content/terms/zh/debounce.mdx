@@ -18,7 +18,7 @@ import Card from '../../../components/Card.astro';
 import Prompt from '../../../components/Prompt.astro';
 import DebounceDemo from '../../../components/visuals/DebounceDemo.astro';
 
-<Figure n={1} kind="interactive" caption="按正常速度打出 hello。先用本地索引，把等待拖到 0；再切到服务器，取消勾选“丢弃过期响应”，看列表最后停在哪个词上。" flush>
+<Figure n={1} kind="interactive" caption="按正常速度打出 hello。先用本地索引，把等待拖到 0；保持等待为 0，再切到服务器并取消勾选“丢弃过期响应”，看列表最后停在哪个词上。" flush>
   <DebounceDemo />
 </Figure>
 
