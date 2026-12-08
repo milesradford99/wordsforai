@@ -1,0 +1,101 @@
+---
+term: happy talk
+zh: 客套文案
+discipline: interaction-design
+aliases: [introductory filler, section-front fluff, welcome copy]
+summary: Introductory or explanatory copy that welcomes users or narrates what a self-evident screen, slide or section does—==zero new information, pure scan friction==.
+lever: [anti-pattern]
+typical: 0 subtitles or intros that merely restate the heading
+family: interface copy
+visuals: [interactive]
+symptoms:
+  - every page has a subtitle explaining what the heading already says
+  - AI adds a welcome paragraph above every settings panel or card
+  - apps and slides read like a corporate brochure
+  - users skip the copy and miss the one warning buried inside it
+  - obvious AI vibe in UI and deck text
+related: [metadiscourse, information-scent, progressive-disclosure]
+sources:
+  - title: Steve Krug, Don’t Make Me Think (via Jeff Atwood, “Happy Talk Must Die”, Coding Horror, 2004)
+    url: https://blog.codinghorror.com/happy-talk-must-die/
+    note: Krug’s definition of happy talk, the “blah blah blah” test, and the table-of-contents analogy
+  - title: Wikipedia, Happy talk
+    url: https://en.wikipedia.org/wiki/Happy_talk
+    note: coined by US TV news executive Al Primo for Eyewitness News anchor banter; Krug’s web usability adoption
+  - title: 'John Morkes and Jakob Nielsen, “Concise, SCANNABLE, and Objective: How to Write for the Web”, NN/g (1997)'
+    url: https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/
+    note: cutting word count roughly in half improved measured usability by 58%; objective wording improved it by 27%; combined with scannable layout, 124%
+  - title: Jakob Nielsen, “How Users Read on the Web”, NN/g (1997)
+    url: https://www.nngroup.com/articles/how-users-read-on-the-web/
+    note: 79% of test users scanned any new page; only 16% read word by word
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import HappyTalkDemo from '../../../components/visuals/HappyTalkDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch between an app settings screen and a presentation slide, then highlight or cut the happy talk. Notice how the one real warning stands out once the filler is gone." flush>
+  <HappyTalkDemo />
+</Figure>
+
+## What it is
+
+Open an AI-generated settings page and look right under the heading “API keys”. Almost every time, there is a grey subtitle: “Easily manage, configure and monitor your API keys here to power seamless integrations across your workspace.” Open an AI-built slide titled “Q3 revenue” and the subtitle announces: “This slide provides a comprehensive overview of our third-quarter financial performance.”
+
+**Happy talk** is Steve Krug’s name for introductory or explanatory text that welcomes users, congratulates the product, or narrates what a section is about without telling the reader anything the heading and controls do not already make obvious.<Cite n={1} /> Krug compares it to a book publisher printing a paragraph at the top of the table of contents that reads: “This book contains many interesting chapters about X, Y, and Z. We hope you enjoy them.”<Cite n={1} />
+
+It matters because people do not read screens word by word. In Nielsen Norman Group’s reading studies, **79%** of users scanned every new page and only **16%** read word by word.<Cite n={4} /> When Morkes and Nielsen cut a test site’s word count roughly in half, measured usability rose **58%**; removing promotional fluff alone added **27%**, and combining concise, scannable and objective writing lifted usability by **124%**. <Cite n={3} /> Every line of happy talk adds visual noise and trains users to skip the text—which means they also skip the one line that actually warns them a button will delete production data.
+
+AI models generate happy talk by default. They treat every heading, card and slide as a blank slot that needs a polite one-sentence description, and they wrap self-evident controls in tutorial copy so nothing looks “incomplete”.
+
+<Callout title="Not all helper text is happy talk">Keep a line of copy when it states a constraint, a non-obvious consequence, or an exact format (“Revoking a key breaks active integrations immediately”, “Max 10 MB, CSV only”). Cut it when it merely rephrases the title or explains what a standard control does.</Callout>
+
+## Where the name comes from
+
+The phrase began in late-1960s American local television. News executive Al Primo introduced casual banter between anchors on WABC-TV’s Eyewitness News format and called it “happy talk”—sociable chatter between stories that carried no news of its own.<Cite n={2} /> In 2000, Krug borrowed the label in Don’t Make Me Think for the web’s equivalent: small talk that sits between a user and their task.<Cite n={1} /><Cite n={2} />
+
+## Key rules
+
+- **Run the deletion test on every subtitle and intro.** Remove the sentence; if a user can still complete the task and avoid every non-obvious hazard, the sentence is happy talk.
+- **Krug’s “blah blah blah” check.** Read the copy aloud; if your brain starts hearing “blah, blah, blah” by the fourth word (“Welcome to…”, “Use this section to…”, “This slide provides an overview of…”), cut it.<Cite n={1} />
+- **Make the label carry the meaning.** If a section genuinely needs a sentence to explain what it is for, rename the heading or split the screen instead of patching a weak label with a subtitle.
+- **Save space for constraints and consequences.** The only copy that earns its pixels near a control is what the user cannot guess from the UI alone: side effects, limits, permissions, or billing impact.
+
+## Easily confused
+
+<Cards>
+  <Card term="metadiscourse" field="broader linguistic layer">Any language about the text or interface itself—including both self-narration and defensive hedges (“generally”, “results may vary”). Happy talk is the UI and presentation subtype that pads headings and section fronts with polite filler.</Card>
+  <Card term="microcopy" field="useful UI text">Short, functional words that help a user act—button labels, field constraints, error recovery, and irreversible-action warnings. Cutting happy talk makes real microcopy visible.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Card-subtitle symmetry.** Giving every card in a grid a two-line description just so the boxes have equal height, even when the titles are self-explanatory.
+2. **Burying a real warning inside happy talk.** Writing “Here you can easily manage your workspace keys. Note that revoking a key breaks live integrations.” Users stop reading at “Here you can easily” and miss the second sentence.
+3. **Cutting useful constraints along with fluff.** Telling an AI to “use fewer words” often strips out file-size limits, irreversible side effects, or units while leaving vague slogans behind.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| List every subtitle, intro paragraph, and card description on the screen or deck; apply the deletion test to each | <span class="ok">✓</span> every remaining line states a fact, constraint, format, or non-obvious consequence |
+| Search the rendered copy for opener patterns: “Welcome to”, “Use this section to”, “Here you can”, “Easily manage”, “This slide provides an overview” | <span class="no">✕</span> 0 matches |
+| Compare each section heading with the line directly below it | <span class="no">✕</span> the line below does not paraphrase the heading using the same nouns |
+| Check warning and side-effect copy | <span class="ok">✓</span> stands on its own without a preceding warm-up clause |
+
+## Say it to an AI
+
+<Prompt vague="Make the copy shorter and less AI-sounding.">
+Remove all happy talk from this UI and deck. Audit every subtitle, intro paragraph, card description and slide lead using the deletion test: delete any sentence that welcomes the user, praises the feature, or restates what the heading or control already says (no “Welcome to…”, “Use this section to…”, “Easily manage…”, or “This slide provides an overview of…”). Keep a line only if it states a concrete fact, limit, input format, or non-obvious side effect (such as irreversible deletion or billing impact). After editing, list every line you kept and the specific constraint or fact it adds.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="cold open" field="television and film">Starting straight in the action instead of opening with a host explaining what you are about to watch.</Card>
+  <Card term="throat-clearing" field="editing and journalism">Opening sentences that warm up the writer before the real point begins; editors cut the first paragraph and start on the second.</Card>
+</Cards>

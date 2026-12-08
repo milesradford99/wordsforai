@@ -1,0 +1,97 @@
+---
+term: metadiscourse
+zh: 元话语
+discipline: linguistics
+aliases: [metatext, discourse about discourse, signposting and hedging]
+summary: Language that talks about ==the text, interface or author instead of the subject itself==—useful for structure, but AI overloads it with self-narration and defensive hedges.
+lever: [property]
+typical: keep structural signposts; cut self-narration and defensive hedges
+family: clarity and concision
+visuals: [interactive]
+symptoms:
+  - AI writes “In this section, we will…” before saying anything
+  - every claim is wrapped in “it is important to note”, “may”, or “generally”
+  - apps, slides and video scripts narrate their own purpose instead of showing it
+  - copy feels defensive, padded, or unmistakably AI-written
+  - subtitles explain what a feature is for even when the label is obvious
+related: [happy-talk, information-scent]
+sources:
+  - title: Wikipedia, Metadiscourse
+    url: https://en.wikipedia.org/wiki/Metadiscourse
+    note: “discussion about a discussion”; hedges, boosters, attitude markers, transitions; Joseph M. Williams quote from Style
+  - title: 'George Mason University Writing Center, “Hedges: Softening Claims in Academic Writing” (2020)'
+    url: https://writingcenter.gmu.edu/writing-resources/research-based-writing/hedges-softening-claims-in-academic-writing
+    note: categories of hedges (may, could, tend, generally, likely) vs. boosters (certainly, definitely)
+  - title: Douglas E. Ott, “Hedging, Weasel Words, and Truthiness in Scientific Writing”, JSLS 22(4) (2018)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6311890/
+    note: George Lakoff (1972) on hedging as words whose job is to make things fuzzy; how excessive hedging avoids commitment and obscures facts
+  - title: 'John Morkes and Jakob Nielsen, “Concise, SCANNABLE, and Objective: How to Write for the Web”, NN/g (1997)'
+    url: https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/
+    note: cutting word count roughly in half improved measured usability by 58%; objective language without puffery improved it by 27%
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import MetadiscourseDemo from '../../../components/visuals/MetadiscourseDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Inspect a slide paragraph or a video/UI explainer in X-ray mode, then strip the excess metadiscourse. Notice that every concrete fact survives." flush>
+  <MetadiscourseDemo />
+</Figure>
+
+## What it is
+
+Read almost any AI-generated slide, product panel, or video script and you see the same two habits before a single concrete fact appears. First, it narrates what it is doing: “In this section, we will explore…”, “This panel is designed to help you…”. Second, it wraps every claim in caution to sound rigorous and avoid liability: “It is worth noting that…”, “may generally help…”, “results may vary; for reference only”.
+
+Linguists call that entire layer **metadiscourse**: discourse about discourse—the words a writer or speaker uses to refer to the text, the interface, their own intentions, or their confidence, rather than to the subject itself.<Cite n={1} /> Every message has two layers: **propositional content** (what is true in the world: “Redis cut P95 latency from 420 ms to 65 ms”) and **metadiscourse** (commentary about how you are presenting it: “In this slide we will show that, generally speaking, Redis may help reduce latency”).<Cite n={1} />
+
+Joseph M. Williams summed up the trade-off in Style: “Everything you write needs metadiscourse, but too much buries your ideas.”<Cite n={1} /> AI models routinely bury the ideas. Post-training rewards responses that sound polite, structured and hard to falsify, so the model inflates two specific kinds of metadiscourse across apps, decks and scripts: **frame announcements** that explain what an obvious element is for, and **defensive hedges** that soften verified facts into vague possibilities.<Cite n={2} /><Cite n={3} />
+
+<Callout title="Do not cut all metadiscourse">Transitions (“however”, “therefore”), real uncertainty (“in a 20-user sample, conversion rose 4%”), and genuine legal or safety caveats earn their place. The defect is unearned metadiscourse: announcing what the next line already shows, or hedging a deterministic fact.</Callout>
+
+## The four flavours to watch
+
+Linguists and editors group metadiscourse into a small set of recurring devices:<Cite n={1} /><Cite n={2} />
+
+- **Frame announcements** — “In this section we will…”, “Use this panel to…”, “To sum up…”. Necessary in a 20-page report; clutter on a single slide, UI card, or 30-second video.
+- **Hedges** — “may”, “might”, “could”, “generally”, “tends to”, “it is worth noting”, “for reference only”.<Cite n={2} /> Coined as a linguistic term by George Lakoff in 1972 for words “whose job it is to make things more or less fuzzy”.<Cite n={3} /> Essential when evidence is genuinely uncertain; evasive when attached to a known system behaviour.
+- **Boosters and attitude markers** — “clearly”, “obviously”, “importantly”, “seamlessly”.<Cite n={1} /><Cite n={2} /> They tell the audience how to feel instead of showing the evidence.
+- **Structural transitions** — “however”, “therefore”, “first / second”.<Cite n={1} /> The one flavour that usually helps comprehension when kept brief.
+
+## Easily confused
+
+<Cards>
+  <Card term="happy talk" field="UI and deck filler">Polite introductory copy that welcomes users or restates a heading. It is a specific, interface-focused form of unnecessary metadiscourse.</Card>
+  <Card term="hedging" field="one subtype">Softening a claim with cautious qualifiers (“may”, “generally”, “results may vary”). Hedging is one branch of metadiscourse; frame announcements and attitude markers are the others.<Cite n={1} /><Cite n={2} /></Card>
+</Cards>
+
+## Common mistakes
+
+1. **Hedging deterministic behaviour.** Writing “Clicking Export may generate a CSV file” when the code always generates a CSV file. Reserve hedges for genuinely probabilistic outcomes or incomplete data.<Cite n={2} /><Cite n={3} />
+2. **Narrating the medium.** Starting slides with “This slide shows…”, videos with “In this video we will show you…”, or UI panels with “This dashboard allows you to…”. The audience can already see the slide, video, or dashboard.
+3. **Blanket disclaimers on every screen.** Appending “for informational purposes only” to ordinary product metrics trains users to ignore real warnings and slows scanning—cutting filler word count in half improved measured web usability by 58% in Morkes and Nielsen’s study.<Cite n={4} />
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Tag every clause in a screen, slide, or script as propositional (about the subject) or metadiscourse (about the text/UI/author) | <span class="ok">✓</span> every remaining metadiscourse phrase either marks a real logical turn (“however”, “therefore”) or states real uncertainty / legal risk |
+| Scan for self-narration openers (“In this section”, “This slide shows”, “This panel allows you to”, “It is worth noting”) | <span class="no">✕</span> 0 matches in UI copy, slides, or short scripts |
+| Check every hedge (“may”, “might”, “generally”, “tends to”, “results may vary”) against the underlying fact or code | <span class="ok">✓</span> kept only when the outcome is genuinely uncertain, with the condition stated explicitly |
+| Delete all untagged metadiscourse and compare the facts before and after | <span class="ok">✓</span> 100% of facts, numbers, and constraints remain intact |
+
+## Say it to an AI
+
+<Prompt vague="Stop sounding so robotic and overly cautious.">
+Strip excess metadiscourse from this copy (UI labels, slides, and narration). Remove all self-narration and frame announcements (“In this section we will…”, “This slide shows…”, “Use this panel to…”, “It is important to note that…”). Remove defensive hedges (“may”, “might”, “generally”, “for reference only”) wherever the behaviour or metric is deterministic; keep a hedge only when uncertainty is real, and replace vague caution with the exact condition or sample size. Keep brief logical transitions (“however”, “therefore”) only where two ideas contrast or follow causally. After editing, list any hedge you kept and why it is factually required.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="breaking the fourth wall" field="theatre and film">A character stepping out of the story to comment on the play itself. Deliberate in comedy; distracting when every scene stops to explain what the scene is about.</Card>
+  <Card term="redundant comments" field="software engineering">Writing `// increment counter` above `count += 1`—narrating what the code already says instead of explaining a non-obvious constraint.</Card>
+</Cards>

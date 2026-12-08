@@ -1,0 +1,144 @@
+---
+/** Interactive: colour-codes an AI-written paragraph into propositional content, self-narration (frame markers), and defensive hedges, then lets the reader strip the unnecessary metadiscourse to see the facts stay intact. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      slide: 'PPT / 报告',
+      video: '视频 / 界面解说',
+      showAll: '保留原文',
+      xray: '透视分层',
+      strip: '删掉多余元话语',
+      legendProp: '核心事实（命题内容）',
+      legendFrame: '自述与预告（框架标记）',
+      legendHedge: '免责与留余地（模糊限制）',
+      ratio: '元话语占比：{p}%',
+      stripped: '已删去 {p}% 的冗余元话语，核心事实完整保留',
+      scenes: {
+        slide: [
+          ['frame', '在本页内容中，我们将为您全面介绍缓存策略升级后的性能变化。'],
+          ['hedge', '值得注意的是，根据当前的测试环境，'],
+          ['prop', '开启 Redis 缓存后，接口 P95 延迟从 420 ms 降到 65 ms，数据库 CPU 占用下降 60%。'],
+          ['hedge', '一般而言，实际线上效果可能会因业务流量而有所差异，以上数据仅供参考。'],
+        ],
+        video: [
+          ['frame', '欢迎来到导出设置面板，在这里您可以灵活配置项目的导出格式。'],
+          ['frame', '接下来，让我们一起看看导出功能是如何工作的：'],
+          ['prop', '选择 CSV 或 JSON 后点击“导出”，文件会在本地生成，不上传服务器。'],
+          ['hedge', '请注意，在某些情况下，大文件导出可能需要稍等片刻。'],
+        ],
+      },
+    }
+  : {
+      slide: 'Slide / report',
+      video: 'Video / UI explainer',
+      showAll: 'Original',
+      xray: 'X-ray layers',
+      strip: 'Strip excess',
+      legendProp: 'Subject (propositional)',
+      legendFrame: 'Self-narration (frame)',
+      legendHedge: 'Defensive qualifier (hedge)',
+      ratio: 'Metadiscourse share: {p}%',
+      stripped: 'Cut {p}% excess metadiscourse; every fact remains',
+      scenes: {
+        slide: [
+          ['frame', 'In this section, we will provide an overview of how the caching update affects performance. '],
+          ['hedge', 'It is worth noting that, under current test conditions, performance shifted noticeably: '],
+          ['prop', 'Enabling the Redis cache cut P95 API latency from 420 ms to 65 ms and reduced database CPU load by 60%. '],
+          ['hedge', 'Generally speaking, actual results may vary depending on traffic, and these figures are provided for reference only.'],
+        ],
+        video: [
+          ['frame', 'Welcome to the Export panel, designed to help you manage your project downloads. '],
+          ['frame', 'In the next few steps, we will walk you through how export works: '],
+          ['prop', 'Choose CSV or JSON and click Export; the file is generated locally and never leaves your browser. '],
+          ['hedge', 'Please note that in some cases, larger files may take slightly longer to process.'],
+        ],
+      },
+    };
+---
+<div class="md" data-l={JSON.stringify(L)} data-mode="xray" data-scene="slide">
+  <div class="stage">
+    <div class="legend" aria-hidden="true">
+      <span><b class="dot prop"></b>{L.legendProp}</span>
+      <span><b class="dot frame"></b>{L.legendFrame}</span>
+      <span><b class="dot hedge"></b>{L.legendHedge}</span>
+    </div>
+    <p class="sample" data-sample></p>
+    <p class="stat" aria-live="polite" data-stat></p>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group">
+      <button type="button" data-sc="slide" aria-pressed="true">{L.slide}</button>
+      <button type="button" data-sc="video" aria-pressed="false">{L.video}</button>
+    </div>
+    <div class="seg" role="group">
+      <button type="button" data-m="raw" aria-pressed="false">{L.showAll}</button>
+      <button type="button" data-m="xray" aria-pressed="true">{L.xray}</button>
+      <button type="button" data-m="strip" aria-pressed="false">{L.strip}</button>
+    </div>
+  </div></div>
+</div>
+<style>
+  .stage{padding:22px 24px 16px;background:color-mix(in srgb,var(--ink) 4%,var(--bg))}
+  .legend{max-width:520px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mute)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .dot.prop{background:var(--good)}
+  .dot.frame{background:var(--acc)}
+  .dot.hedge{background:var(--field-science-math)}
+  .sample{max-width:520px;margin:0 auto;padding:18px 20px;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-l);font-size:15px;line-height:1.7;color:var(--ink)}
+  .sample :global(span){border-radius:4px;transition:background-color .2s,color .2s}
+  .md[data-mode="xray"] .sample :global(.seg-prop){background:color-mix(in srgb,var(--good) 14%,var(--bg));padding:1px 3px}
+  .md[data-mode="xray"] .sample :global(.seg-frame){background:color-mix(in srgb,var(--acc) 16%,var(--bg));padding:1px 3px;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+  .md[data-mode="xray"] .sample :global(.seg-hedge){background:color-mix(in srgb,var(--field-science-math) 18%,var(--bg));padding:1px 3px;text-decoration:underline;text-decoration-style:dashed;text-decoration-color:var(--field-science-math);text-underline-offset:3px}
+  .md[data-mode="strip"] .sample :global(.seg-frame),
+  .md[data-mode="strip"] .sample :global(.seg-hedge){display:none}
+  .stat{max-width:520px;margin:12px auto 0;font:500 13px/1.4 var(--font-mono);color:var(--mute);text-align:right}
+  .md[data-mode="strip"] .stat{color:var(--good)}
+  @media (prefers-reduced-motion: reduce){.sample :global(span){transition:none}}
+</style>
+<script>
+  const count = (txt: string, isZh: boolean) => {
+    const t = txt.trim();
+    if (!t) return 0;
+    return isZh ? t.replace(/\s+/g, '').length : t.split(/\s+/).length;
+  };
+  for (const root of document.querySelectorAll<HTMLElement>('.md')) {
+    const L = JSON.parse(root.dataset.l!);
+    const isZh = document.documentElement.lang.startsWith('zh');
+    const box = root.querySelector<HTMLElement>('[data-sample]')!;
+    const stat = root.querySelector<HTMLElement>('[data-stat]')!;
+    const render = () => {
+      const sc = root.dataset.scene as 'slide' | 'video';
+      const mode = root.dataset.mode!;
+      const parts: [string, string][] = L.scenes[sc];
+      box.textContent = '';
+      let total = 0, meta = 0;
+      parts.forEach(([kind, text]) => {
+        const s = document.createElement('span');
+        s.className = 'seg-' + kind;
+        s.textContent = text;
+        box.append(s);
+        const n = count(text, isZh);
+        total += n;
+        if (kind !== 'prop') meta += n;
+      });
+      const pct = total ? Math.round((meta / total) * 100) : 0;
+      stat.textContent = (mode === 'strip' ? L.stripped : L.ratio).replace('{p}', String(pct));
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-sc]').forEach((b) => {
+      b.onclick = () => {
+        root.dataset.scene = b.dataset.sc!;
+        root.querySelectorAll('[data-sc]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        render();
+      };
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => {
+      b.onclick = () => {
+        root.dataset.mode = b.dataset.m!;
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        render();
+      };
+    });
+    render();
+  }
+</script>
