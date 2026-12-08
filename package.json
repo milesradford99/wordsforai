@@ -5,11 +5,12 @@
   "description": "Words for AI: a visual, bilingual dictionary of high-leverage terms for asking AI (and yourself) for exactly what you mean.",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-no-italics.mjs && astro build && node scripts/check-raw-markdown.mjs",
+    "build": "node scripts/check-no-italics.mjs && node scripts/check-contrast.mjs && astro build && node scripts/check-raw-markdown.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "check:italics": "node scripts/check-no-italics.mjs",
-    "check:markdown": "node scripts/check-raw-markdown.mjs"
+    "check:markdown": "node scripts/check-raw-markdown.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs --table"
   },
   "engines": {
     "node": ">=22.23.4"

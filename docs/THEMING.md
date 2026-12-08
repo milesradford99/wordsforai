@@ -29,7 +29,18 @@ The whole look of the site lives in one file of CSS custom properties: `src/styl
 | `--field-<id>`, `--field-<id>-tint` | the accent and its pale background for each field (top level of the taxonomy) |
 | `--acc`, `--tint` | set per page from the term’s field; components use these |
 
-Colours use `light-dark(light, dark)`, so each token carries both modes. Text colours must stay ≥ 4.5:1 against `--bg` and against their tint, in both modes; `--on-acc` must be ≥ 4.5:1 against every accent. Canvas-based figures can’t read `light-dark()` directly; they read the computed colour of hidden `.probe` elements, so they follow the theme automatically.
+Colours use `light-dark(light, dark)`, so each token carries both modes, written as two `#rrggbb` values so the build can measure them. Text colours must stay ≥ 4.5:1 against `--bg` and against their tint, in both modes; `--on-acc` must be ≥ 4.5:1 against every accent. Canvas-based figures can’t read `light-dark()` directly; they read the computed colour of hidden `.probe` elements, so they follow the theme automatically.
+
+## House rule: quiet layers are just noticeable
+
+The pale layers (`--soft`, `--hair`, `--sky`, the field tints) are set by how far they sit from the page, measured in ΔE*ab, where about 2.3 is one just-noticeable difference (JND; see the just-noticeable-difference entry). Below one JND a layer is invisible; far above it, every panel and chip turns into a box.
+
+- Each layer is at least one JND from what it sits on: `--soft` and `--hair` from `--bg`, `--hair` from `--soft`, each tint from `--bg` and from `--soft`.
+- A layer is as strong in dark mode as in light, within one JND. Do not copy light-mode values or percentages across: the same step is bigger on a dark page (Weber’s law), so set the dark value by measuring it.
+- Every field’s tint plays the same part, so all tints, in both modes, sit within one JND of each other. The default theme uses ≈ 3 for `--soft`, ≈ 8 for `--hair` and `--sky`, ≈ 7 for the tints; each tint keeps its hand-picked hue and is moved toward or away from `--bg` until it lands there.
+- Hover states change by at least one JND. Use an explicit colour (the breadcrumb hover is the tint half-way to the page), not `filter: brightness()`: a 5% change on a dark colour is under one JND.
+
+`scripts/check-contrast.mjs` runs before every build and checks all of this, plus the text contrast above. `npm run check:contrast` prints every value.
 
 ## House rule: no italics
 
