@@ -2,7 +2,7 @@
 /** Interactive: "hello" typed into a search box, one key at a time. Set the debounce wait, where the search runs (a local index or a server), and whether answers for words no longer in the box are dropped. The timeline shows each key, each request (its wait, then its trip) and what the list shows. */
 const zh = Astro.currentLocale === 'zh';
 const L = zh
-  ? { local: '本地索引（6 ms）', server: '服务器（150–330 ms）', wait: '防抖等待', stale: '丢掉过期的回答', keys: '按键', reqs: '请求', list: '列表显示', sent: '发出请求', last: '最后一键到正确结果', wrong: '最后显示的是“{q}”的结果', none: '还没有结果', ms: 'ms', waiting: '等待' }
+  ? { local: '本地索引（6 ms）', server: '服务器（150–330 ms）', wait: '防抖等待', stale: '丢弃过期响应', keys: '按键', reqs: '请求', list: '列表显示', sent: '发出请求', last: '最后一键到正确结果', wrong: '最后显示的是“{q}”的结果', none: '还没有结果', ms: 'ms', waiting: '等待' }
   : { local: 'Local index (6 ms)', server: 'Server (150–330 ms)', wait: 'Debounce wait', stale: 'Drop answers for old words', keys: 'Keys', reqs: 'Requests', list: 'List shows', sent: 'Requests sent', last: 'Last key to right results', wrong: 'The list ends on results for “{q}”', none: 'no results yet', ms: 'ms', waiting: 'wait' };
 ---
 <div class="db" data-l={JSON.stringify(L)}>

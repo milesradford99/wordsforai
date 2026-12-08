@@ -22,7 +22,7 @@ sources:
     note: the change needed for a difference to be noticeable; Weber’s law (ΔI/I = k); loudness JND about 1 dB; pitch about 0.6%; uses in marketing and pricing
   - title: Wikipedia, Weber–Fechner law
     url: https://en.wikipedia.org/wiki/Weber%E2%80%93Fechner_law
-    note: JND proportional to the starting stimulus; weights need about 5% more to be told apart; Fechner’s Elemente der Psychophysik (1860); brightness sensed roughly logarithmically
+    note: JND proportional to the starting stimulus; weights need about 5% more to be told apart; Fechner’s Elemente der Psychophysik (1860); brightness sensed roughly logarithmically (this article and the JND article disagree on whether Weber or Fechner first stated Weber’s law)
   - title: Wikipedia, Color difference
     url: https://en.wikipedia.org/wiki/Color_difference
     note: ΔE*ab ≈ 2.3 corresponds to a JND (citing Sharma, Digital Color Imaging Handbook, 2003); ΔE formulas were designed so 1.0 would be a JND
@@ -56,13 +56,13 @@ import JndDemo from '../../../components/visuals/JndDemo.astro';
 
 A note app got a new theme, and people said the editor suddenly looked refined. Hardly anything had moved. What changed was the size of its quiet differences. The dividers had been a separately chosen grey, `#d2d2d7`, about 16 ΔE\*ab away from the white page; they became the text colour at 9%, about 6. The background of the line being edited, once tinted with the accent blue, became the text colour at 3.5%: 2.45 ΔE\*ab, just over the threshold of noticing.<Cite n={6} /><Cite n={7} /> You can tell which line you are on without ever seeing a box.
 
-A **just-noticeable difference** (JND) is the amount something must change before a person can tell.<Cite n={1} /> For colour, a ΔE\*ab of about 2.3 is one JND.<Cite n={3} /> That number splits every difference on a screen into two kinds. Below it, nobody sees the difference, so two values meant to be equal may as well be equal. Above it, the difference is seen, and the reader assumes it means something. Interfaces feel heavy when their secondary layers sit many JNDs above the page, and they feel careless when values that should match differ by one or two.
+A **just-noticeable difference** (JND) is the amount something must change before a person can tell.<Cite n={1} /> For colour, a ΔE\*ab of about 2.3 is one JND.<Cite n={3} /> Below that threshold, nobody can tell two values apart, so values meant to match should simply be equal. Above it, the difference is visible and looks intentional. Secondary layers make a UI feel heavy when they sit many JNDs above the page; mismatched greys make it feel careless when they sit one or two JNDs apart by accident.
 
 <Callout title="The same overlay is a different step on a dark page">The text colour at 3.5% is 2.45 ΔE\*ab on white, but white at 3.5% on a near-black page is about 4.0: half again as strong. Weber’s law predicts it: the noticeable step grows with what you start from, so a dark base turns a small absolute change into a big relative one.<Cite n={2} /> Set dark-mode values on their own and measure them; do not copy the light-mode percentages.</Callout>
 
 ## Where the name comes from
 
-Ernst Heinrich Weber found the rule in experiments with lifted weights: the difference you can feel is a fixed fraction of the weight you start from.<Cite n={1} /> A weight has to grow by about 5% before people reliably notice.<Cite n={2} /> Gustav Fechner built psychophysics on it in Elemente der Psychophysik (1860), with the law that sensation grows with the logarithm of the stimulus; the eye senses brightness roughly that way over a moderate range.<Cite n={2} /> The sources disagree on who first stated Weber’s law, Weber or Fechner.<Cite n={1} /><Cite n={2} />
+Ernst Heinrich Weber found the rule in experiments with lifted weights: the difference you can feel is a fixed fraction of the weight you start from.<Cite n={1} /> A weight has to grow by about 5% before people reliably notice.<Cite n={2} /> Gustav Fechner built psychophysics on it in Elemente der Psychophysik (1860), with the law that sensation grows with the logarithm of the stimulus; the eye senses brightness roughly that way over a moderate range.<Cite n={2} />
 
 ## Numbers
 
@@ -79,7 +79,7 @@ Ernst Heinrich Weber found the rule in experiments with lifted weights: the diff
 - **Quiet layers start at one JND, a few steps apart.** A current-line tint around 2.5 ΔE\*ab, hover around 4, hairline dividers around 6 make a ladder: each rung is visible, none competes with the text.
 - **Layers that can touch must differ from each other by a JND too.** In the note app, the hovered line (4.2) and the current line (2.45) differ by only 1.8: when the pointer rests on the line being edited, the two states look the same.
 - **Things meant to match must use the same token.** Two stock greys such as `#e5e7eb` and `#e2e8f0`, side by side, differ by 2.5 ΔE\*ab: a visible difference that means nothing.
-- **Faint is for decoration, not for function.** A text field’s border or a checkbox outline that identifies the control needs 3:1 against its surroundings, however refined a 1.2:1 hairline looks.<Cite n={4} />
+- **Keep faint steps for passive layers, not controls.** A text field’s border or a checkbox outline that identifies the control needs 3:1 against its surroundings, however refined a 1.2:1 hairline looks.<Cite n={4} />
 
 ## Easily confused
 
@@ -90,9 +90,9 @@ Ernst Heinrich Weber found the rule in experiments with lifted weights: the diff
 
 ## Common mistakes
 
-1. **A stock grey border on everything** — `#d1d5db` on white is about 15 ΔE\*ab, six JNDs. Every section turns into a box, and the hierarchy is carried by lines instead of by the content.
+1. **A stock grey border on everything** — `#d1d5db` on white is about 15 ΔE\*ab, six JNDs. Every section gets boxed in, so borders end up doing the grouping that spacing should handle.
 2. **The accent colour for passive states** — tinting the current row or the hover in the brand colour spends the one colour that should mean “act here” on “you are here”.
-3. **Near misses** — greys, radii or paddings from two palettes that differ by just over a JND. Readers can’t name the problem; they only feel it.
+3. **Near misses** — greys, radii or paddings from two palettes that differ by just over a JND. You can’t point to what is wrong at a glance, only that the page feels slightly off.
 4. **Copying light-mode alphas into dark mode** — the same 6% is about 4 ΔE\*ab on white and nearly 7 on near-black.
 
 ## How to check it

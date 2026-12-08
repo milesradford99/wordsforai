@@ -56,7 +56,7 @@ import DebounceDemo from '../../../components/visuals/DebounceDemo.astro';
 
 ## What it is
 
-A note app searches a year of notes on the user’s own machine. One query takes under 6 ms. Yet the search box feels sticky: results arrive 96 to 143 ms after each key. The cause is one line, an 80 ms debounce in front of the query. Deleting it brings the median down to 7 ms.<Cite n={8} />
+Ask for a search box and you almost always get a 200 or 300 ms debounce on the input handler. When the search runs over a local index, that one line is usually the slowest thing on the page. In one desktop note app, searching a year of notes took under 6 ms, yet results landed 96 to 143 ms after each key—all because of an 80 ms debounce sitting in front of the query. Deleting it brought the median down to 7 ms.<Cite n={8} />
 
 To debounce a function is to call it only once its input has gone quiet: each new call restarts a timer, and the work runs when the timer runs out. Lodash’s version “delays invoking func until after wait milliseconds have elapsed since the last time the debounced function was invoked”.<Cite n={3} /> Typing five letters with a debounce sends one request instead of five.<Cite n={4} />
 
