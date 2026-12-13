@@ -1,0 +1,88 @@
+---
+term: modular grid
+zh: 模块化栅格
+discipline: visual-design
+topic: layout
+aliases: [12-column grid, layout grid, Swiss grid, column grid]
+summary: Dividing a page or slide into ==fixed columns, rows, margins and gutters== so every block snaps to integer track spans, keeping margins and spacing locked even when the layout changes from page to page.
+lever: [pattern]
+typical: 12 columns (divisible by 2, 3, 4, and 6), uniform 16–24 px gutters
+family: structural alignment
+visuals: [interactive]
+symptoms:
+  - each slide looks aligned on its own, yet elements jump around when flipping through the deck
+  - the columns feel slightly off-kilter and gaps between cards don't match
+  - switching from a two-column layout to three columns breaks the page margins
+  - asking AI to "align everything neatly" just centres each block independently
+related: [bento-grid, asymmetrical-balance, law-of-proximity, concentric-radius]
+sources:
+  - title: Wikipedia, “Grid (graphic design)”
+    url: https://en.wikipedia.org/wiki/Grid_(graphic_design)
+    note: evolution of the modern typographic and modular grid; Josef Müller-Brockmann's “Grid Systems in Graphic Design”
+  - title: Material Design, “Responsive layout grid”
+    url: https://m2.material.io/design/layout/responsive-layout-grid.html
+    note: columns, gutters and margins; 4-, 8-, and 12-column responsive breakpoints and gutter guidance
+  - title: MDN Web Docs, “Basic concepts of grid layout”
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Basic_concepts
+    note: two-dimensional CSS grid tracks, lines, gutters and spanning cells
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ModularGridDemo from '../../../components/visuals/ModularGridDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch between 2-, 3-, 4-column and 5+7 layouts on the same 12-column grid, then compare against an ungridded slide." flush>
+  <ModularGridDemo />
+</Figure>
+
+## What it is
+
+Ask an AI to build a ten-slide deck or a multi-section landing page and “keep everything aligned,” and each slide comes back tidily arranged on its own—yet flipping from slide 3 to slide 4 makes the outer edges twitch, card widths drift by 12 px, and gaps widen or shrink without reason.
+
+A **modular grid** replaces ad-hoc per-page alignment with one shared coordinate system of **columns, rows, gutters, and margins**.<Cite n={1} /><Cite n={2} /> Every text block, chart, and image must start on a grid line and span an integer number of tracks. Because the underlying tracks never move, a 2-column comparison, a 3-column summary, and a 5 + 7 asymmetric split all share the exact same outer margins and internal rhythm.<Cite n={2} /><Cite n={3} />
+
+<Callout title="Why 12 columns is the default">Twelve is the smallest number divisible by 2, 3, 4, and 6. On one 12-column grid you can place halves (6 + 6), thirds (4 + 4 + 4), quarters (3 × 4), or asymmetric splits (5 + 7, 4 + 8) without recalculating margins or changing gutter widths.<Cite n={2} /></Callout>
+
+## Where the name comes from
+
+Post-war Swiss designers—most famously Josef Müller-Brockmann in “Grid Systems in Graphic Design”—formalised the modular grid out of earlier typographic column layouts so books, posters, and exhibitions could handle varied text and photography under one mathematical discipline.<Cite n={1} /> Modern UI frameworks and CSS Grid inherited the same three-part anatomy: columns, gutters, and margins.<Cite n={2} /><Cite n={3} />
+
+## Numbers
+
+| Element | Typical value | Note |
+|---|---|---|
+| Column count | **12** (desktop / 16:9 slide) | Divides cleanly into 2, 3, 4, and 6; drop to **8** on tablets and **4** on phones.<Cite n={2} /> |
+| Gutter width | **16–24 px** (fixed per breakpoint) | Never as wide as a column, or the layout breaks into disconnected islands.<Cite n={2} /> |
+| Outer margin | **≥ gutter** (often 1.5–2× gutter) | Keeps content clear of the frame edge so internal gaps stay tighter than external margins.<Cite n={2} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="bento grid" field="a specific layout pattern" href="../bento-grid/">A Bento grid is built on top of a modular grid, using unequal cell spans inside one flush outer rectangle to rank items by area.</Card>
+  <Card term="law of proximity" field="grouping by distance" href="../law-of-proximity/">Proximity decides which items belong together; a modular grid keeps the shared skeleton consistent across sections and slides.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Letting gutters swallow columns** — setting gutters nearly as wide as the columns makes a 3-column page look like three unrelated strips.<Cite n={2} />
+2. **Breaking out of the grid for “just one chart”** — nudging one card 18 px wider than its column track breaks the vertical sightline down the whole page.
+3. **Inventing a new grid on every slide** — using a 10-column split on slide 2 and a 12-column split on slide 3 makes titles and left edges jump when presenting.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Overlay the 12-column grid lines on every slide or section | <span class="ok">✓</span> every major container starts and ends on a column line (0 px drift) |
+| Measure every horizontal gap between sibling blocks | <span class="ok">✓</span> all internal gutters share one fixed value (e.g. 16 px or 24 px) |
+| Flip rapidly across consecutive slides or scroll across sections | <span class="ok">✓</span> left and right outer margins remain locked at the exact same x-coordinates |
+| Inspect gutter-to-column ratio | <span class="no">✕</span> gutter width ≥ column width |
+
+## Say it to an AI
+
+<Prompt vague="Align all elements neatly and make the spacing consistent across every slide.">
+Lay out every slide on a shared 12-column modular grid with fixed 48 px outer margins and 20 px gutters. Every text column, card, and chart must snap to integer column spans—use 6 + 6 for comparisons, 4 + 4 + 4 for three-part summaries, and 5 + 7 for text-plus-visual slides. Do not invent custom pixel widths or vary gutter sizes between slides; verify that the left and right outer margins stay at the exact same coordinates across the whole deck.
+</Prompt>

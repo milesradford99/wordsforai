@@ -1,0 +1,80 @@
+---
+term: editorial design
+zh: 杂志编辑风
+discipline: design-styles
+aliases: [magazine layout, editorial layout, print-inspired UI]
+summary: A publication-rooted visual style that pairs ==high-contrast serif headlines, small sans-serif kickers, hairline rules, and generous asymmetric whitespace== around large imagery—replacing boxed cards with reading rhythm.
+lever: [pattern]
+typical: serif display + sans kicker/metadata, 0 rounded card boxes, 1 px rules, 30%+ open whitespace
+family: publication design systems
+visuals: [interactive]
+symptoms:
+  - brand and storytelling slides look like a sterile SaaS dashboard full of boxed cards
+  - the page has nice photos and copy, yet feels cheap or templated
+  - every section has the same rigid layout and flat pacing
+  - asking AI for "magazine quality" just adds a fancy font without fixing the layout
+related: [modular-grid, asymmetrical-balance, swiss-style, measure]
+sources:
+  - title: "Smashing Magazine (Andy Clarke), “Inspired Design Decisions: Ernest Journal” (2019)"
+    url: https://www.smashingmagazine.com/2019/08/inspired-design-decisions-ernest-journal/
+    note: magazine page anatomy (kicker/standfirst, headline, pull quote, caption), serif + sans pairing, accent colours sampled from photography, and controlling reading rhythm across grids
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import EditorialDesignDemo from '../../../components/visuals/EditorialDesignDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Toggle between a generic boxed card layout and an editorial spread built from kicker, serif headline, hairlines, and an anchored image well." flush>
+  <EditorialDesignDemo />
+</Figure>
+
+## What it is
+
+When you ask an AI to build a brand deck, case study, or feature story, it defaults to web-app habits: every paragraph gets wrapped in a rounded card, every heading uses the same geometric sans-serif, and every image sits cramped inside a small thumbnail box. The result reads like a settings panel instead of a story.
+
+**Editorial design** brings the structural anatomy of print magazines and journals to screens and slides.<Cite n={1} /> Rather than trapping content inside cards, it separates roles through distinct typographic voices—a small uppercase sans-serif **kicker** above a generous **serif headline**, a short **standfirst** (lead summary), fine **1 px hairline rules**, large asymmetric **image wells** with quiet **captions**, and deliberate open whitespace that slows the reader down.<Cite n={1} />
+
+<Callout title="Vary the rhythm, lock the foundation">Good magazines never repeat the exact same column split on every spread, yet every page clearly belongs to the same issue. Keep the grid, type roles, and hairline rules constant while varying image scale (full-bleed opener, 2/3 feature photo, quiet text spread) to control reading pace.<Cite n={1} /></Callout>
+
+## Magazine anatomy on slides and screens
+
+Editorial layouts feel effortless because every piece of copy has a named job rather than competing at the same size:<Cite n={1} />
+
+- **Kicker (eyebrow)**: a short, tracked-out uppercase sans-serif label (`02 / FIELD NOTES`) that names the section without stealing the headline’s slot.
+- **Headline**: an expressive, high-contrast serif display face that carries the main claim or story title.
+- **Standfirst (deck)**: one concise lead paragraph bridging the headline and body, styled quieter than the title but larger than running text.
+- **Image well & caption**: large, uncropped or full-bleed photography paired with a small, restrained caption beneath a hairline rule.
+- **Sampled accent colour**: one muted accent colour pulled directly from the hero photograph and echoed in kickers or rules to tie image and type together.<Cite n={1} />
+
+## Easily confused
+
+<Cards>
+  <Card term="Swiss Style" field="rationalist modernist grid" href="../swiss-style/">Swiss Style is objective, geometric, and strictly sans-serif. Editorial design embraces literary warmth, serif contrast, and narrative pacing.</Card>
+  <Card term="bento grid" field="compact feature summary" href="../bento-grid/">Bento packs many independent specs into tight rounded compartments; editorial design gives one story room to breathe across open margins.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Wrapping editorial type inside rounded UI cards** — putting a serif headline inside a white rounded card with a drop shadow immediately breaks the print-spread illusion.
+2. **Using serif everywhere** — setting tiny kickers, metadata, and table labels in a high-contrast display serif hurts legibility; keep small utility text in a clean sans-serif.<Cite n={1} />
+3. **Filling every square inch** — editorial layouts need generous margins (often 25–35% open paper space) to feel unhurried.<Cite n={1} />
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Count rounded card boxes and drop shadows around text blocks | <span class="ok">✓</span> 0 card chrome; separation comes from whitespace and 1 px hairlines |
+| Inspect typographic pairing | <span class="ok">✓</span> clear contrast between serif display headline and clean sans-serif kicker, captions, and metadata |
+| Check image proportion on feature slides | <span class="ok">✓</span> hero imagery occupies ≥ 50% of the spread (or bleeds to the edge) rather than shrinking into a small thumbnail |
+| Check reading measure on body columns | <span class="ok">✓</span> comfortable column width (45–75 Latin chars / ≤ 40 CJK chars) framed by open margins |
+| Check accent colour discipline | <span class="no">✕</span> clashing neon UI colours unrelated to the photography |
+
+## Say it to an AI
+
+<Prompt vague="Make these brand storytelling slides look like a high-end magazine.">
+Restyle these slides in Editorial design: remove all rounded card containers and drop shadows, and build structure from a 12-column grid, 1 px hairline rules, and at least 30% open whitespace. Pair a high-contrast serif display headline with a small tracked uppercase sans-serif kicker above it, a concise standfirst below a thin divider, and a large asymmetric image well (occupying 6–7 columns) with a restrained caption underneath. Sample one muted accent colour from the hero image for kickers and rules.
+</Prompt>

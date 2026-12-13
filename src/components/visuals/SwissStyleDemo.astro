@@ -1,0 +1,133 @@
+---
+/** Interactive: contrasts a generic decorated slide (centred heading, rounded shadow cards, gradient pill) against Swiss Style (strict 12-column grid, flush-left ragged-right sans-serif, extreme display scale contrast, sharp 0px edges, single accent rule). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      gen: '普通模板风',
+      swiss: '瑞士风格',
+      ov: '显示网格线',
+      meta1: '2026 年度报告',
+      meta2: '苏黎世 · 04',
+      title: '客观清晰的版面秩序',
+      lead: '去掉多余圆角、阴影和居中装饰，只靠网格、左对齐无衬线字阶和单一强调色建立层级。',
+      k1: '留存率',
+      v1: '94.2%',
+      k2: '响应时延',
+      v2: '118 ms',
+      rSwiss: '严格网格 · 齐左不齐右 · 无衬线大字号对比 · 0 圆角/阴影 · 单一强调色',
+      rGen: '居中对称 · 圆角投影卡片 · 弱字号对比 · 装饰性元素分散焦点',
+      ok: '结构本身承担视觉张力，信息扫描极快',
+      bad: '视觉噪音多，标题与正文缺乏强对比',
+    }
+  : {
+      gen: 'Generic template',
+      swiss: 'Swiss Style',
+      ov: 'Show grid lines',
+      meta1: 'ANNUAL REPORT 2026',
+      meta2: 'ZURICH · 04',
+      title: 'Clarity through grid order',
+      lead: 'Strip rounded shadows and centred ornament. Let a strict grid, flush-left sans-serif scale, and one accent colour carry the page.',
+      k1: 'Retention',
+      v1: '94.2%',
+      k2: 'Latency',
+      v2: '118 ms',
+      rSwiss: 'Strict grid · Flush-left ragged-right · Sans-serif scale contrast · 0 radius/shadow · 1 accent',
+      rGen: 'Centred headings · Rounded shadow cards · Weak scale contrast · Decorative chrome',
+      ok: 'Grid and typographic scale do all the work with zero ornament',
+      bad: 'Decorative boxes and weak type contrast flatten the hierarchy',
+    };
+---
+<div class="sw" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="slide" data-slide data-mode="swiss" aria-hidden="true">
+      <div class="ov">
+        {Array.from({ length: 6 }).map(() => <span></span>)}
+      </div>
+      <div class="top">
+        <span class="m1">{L.meta1}</span>
+        <span class="m2">{L.meta2}</span>
+      </div>
+      <div class="body">
+        <div class="main">
+          <div class="bar"></div>
+          <strong class="hd">{L.title}</strong>
+        </div>
+        <div class="side">
+          <p class="ld">{L.lead}</p>
+          <div class="stats">
+            <div class="st-item"><span>{L.k1}</span><b>{L.v1}</b></div>
+            <div class="st-item"><span>{L.k2}</span><b>{L.v2}</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="gen" aria-pressed="false">{L.gen}</button>
+        <button type="button" data-m="swiss" aria-pressed="true">{L.swiss}</button>
+      </div>
+      <label class="chk"><input type="checkbox" data-ov checked />{L.ov}</label>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;justify-content:center;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .slide{position:relative;width:100%;max-width:520px;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--hair);padding:18px 22px;display:flex;flex-direction:column;gap:14px;overflow:hidden;box-sizing:border-box;font-family:var(--font-sans)}
+  .ov{position:absolute;inset:0 22px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;pointer-events:none;transition:opacity .2s}
+  .ov span{border-inline:1px dashed color-mix(in srgb,var(--acc) 22%,transparent)}
+  .sw.hide-ov .ov{opacity:0}
+  .top{position:relative;z-index:1;display:flex;justify-content:space-between;font:600 10px/1 var(--font-mono);letter-spacing:.06em;color:var(--mute);padding-bottom:8px;border-bottom:1px solid var(--ink)}
+  .body{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:start}
+  .main{grid-column:1 / span 4;display:flex;flex-direction:column;gap:10px}
+  .bar{width:36px;height:6px;background:var(--acc)}
+  .hd{font:800 1.65rem/1.02 var(--font-sans);letter-spacing:-.035em;color:var(--ink)}
+  .side{grid-column:5 / span 2;display:flex;flex-direction:column;gap:12px}
+  .ld{margin:0;font:400 11px/1.45 var(--font-sans);color:var(--mute)}
+  .stats{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--hair);padding-top:8px}
+  .st-item{display:flex;flex-direction:column;gap:1px}
+  .st-item span{font:500 10px/1.2 var(--font-sans);color:var(--mute)}
+  .st-item b{font:700 15px/1.1 var(--font-sans);color:var(--ink);font-variant-numeric:tabular-nums}
+  /* Generic template mode */
+  .slide[data-mode="gen"]{border-radius:14px}
+  .slide[data-mode="gen"] .top{border-bottom:0;justify-content:center;gap:12px}
+  .slide[data-mode="gen"] .body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+  .slide[data-mode="gen"] .bar{display:none}
+  .slide[data-mode="gen"] .hd{font:600 1.15rem/1.25 var(--font-sans);letter-spacing:0}
+  .slide[data-mode="gen"] .side{align-items:center;width:100%;gap:10px}
+  .slide[data-mode="gen"] .ld{max-width:340px}
+  .slide[data-mode="gen"] .stats{flex-direction:row;border-top:0;padding-top:0;gap:12px;width:100%;justify-content:center}
+  .slide[data-mode="gen"] .st-item{background:color-mix(in srgb,var(--ink) 4%,var(--bg));border:1px solid var(--hair);border-radius:12px;padding:10px 18px;box-shadow:0 6px 14px color-mix(in srgb,var(--ink) 8%,transparent);min-width:110px}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+  @media(prefers-reduced-motion:reduce){.ov{transition:none}}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.sw')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const slide = q('[data-slide]');
+    const draw = (mode: string) => {
+      slide.dataset.mode = mode;
+      const ok = mode === 'swiss';
+      q('[data-r1]').textContent = ok ? L.rSwiss : L.rGen;
+      const st = q('[data-s]');
+      st.textContent = (ok ? '✓ ' : '✕ ') + (ok ? L.ok : L.bad);
+      st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw(b.dataset.m!);
+      };
+    }
+    q('[data-ov]').addEventListener('change', (e) => {
+      root.classList.toggle('hide-ov', !(e.target as HTMLInputElement).checked);
+    });
+    draw('swiss');
+  }
+</script>

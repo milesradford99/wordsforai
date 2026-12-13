@@ -1,0 +1,117 @@
+---
+/** Interactive: compares Skeuomorphic (bevels, glossy gradients, heavy shadows), Pure Flat (zero depth cues, making buttons look like static tags), and Flat 2.0 / Semi-flat (clean 2D planes with subtle signifiers so clickable controls remain unmistakable). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      skeuo: '拟物 3D',
+      flat: '极端扁平',
+      flat2: '现代扁平 (Flat 2.0)',
+      hd: '季度营收总览',
+      badge: '已审计',
+      cta: '导出报告',
+      sec: '查看明细',
+      rSkeuo: '高光渐变 + 立体倒角 + 厚重投影 · 视觉噪音大且缩放发糊',
+      rFlat: '0 渐变/倒角/投影 · 但“已审计”标签和“导出报告”按钮长得太像，可点击性模糊',
+      rFlat2: '干净 2D 纯色面 + 清晰主次按钮与细微层次 · 兼顾清爽与可点击识别',
+      ok: '去掉拟物杂质的同时，保留了足够区分“标签”与“按钮”的视觉信号',
+      badSkeuo: '3D 立体与高光装饰抢走数据注意力，显陈旧',
+      badFlat: '过度扁平抹掉了可点击信号（NN/G 研究显示纯扁平界面点击慢 22%）',
+    }
+  : {
+      skeuo: 'Skeuomorphic',
+      flat: 'Ultra-flat',
+      flat2: 'Flat 2.0 (semi-flat)',
+      hd: 'Quarterly Revenue',
+      badge: 'Audited',
+      cta: 'Export report',
+      sec: 'View details',
+      rSkeuo: 'Glossy gradients + 3D bevels + heavy shadows · high visual noise',
+      rFlat: 'Zero gradients/bevels/shadows · but static badge and primary button look too similar',
+      rFlat2: 'Clean 2D colour planes + unmistakable button signifiers · crisp and usable',
+      ok: 'Strips skeuomorphic noise while keeping interactive controls clearly clickable',
+      badSkeuo: 'Bevels and faux gloss add clutter and age poorly on high-DPI screens',
+      badFlat: 'Flattening away all affordances slows users down (NN/G found 22% slower task time)',
+    };
+---
+<div class="fl" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="card" data-card data-mode="flat2" aria-hidden="true">
+      <div class="row">
+        <strong class="hd">{L.hd}</strong>
+        <span class="badge">{L.badge}</span>
+      </div>
+      <div class="val">$4.82M</div>
+      <div class="acts">
+        <span class="b-pri">{L.cta}</span>
+        <span class="b-sec">{L.sec}</span>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="skeuo" aria-pressed="false">{L.skeuo}</button>
+        <button type="button" data-m="flat" aria-pressed="false">{L.flat}</button>
+        <button type="button" data-m="flat2" aria-pressed="true">{L.flat2}</button>
+      </div>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;justify-content:center;padding:28px 24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .card{width:100%;max-width:360px;background:var(--bg);border:1px solid var(--hair);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .hd{font:650 var(--fs-0)/1.2 var(--font-sans);color:var(--ink)}
+  .badge{font:600 11px/1 var(--font-sans);padding:5px 9px;border-radius:999px;background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+  .val{font:800 2rem/1 var(--font-sans);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .acts{display:flex;gap:10px;align-items:center}
+  .b-pri,.b-sec{font:600 12px/1 var(--font-sans);padding:9px 14px;border-radius:7px;display:inline-flex;align-items:center}
+  .b-pri{background:var(--acc);color:var(--on-acc);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 16%,transparent)}
+  .b-sec{background:transparent;color:var(--ink);border:1px solid var(--hair)}
+  /* Skeuomorphic mode */
+  .card[data-mode="skeuo"]{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 96%,var(--ink)),color-mix(in srgb,var(--bg) 88%,var(--ink)));border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);box-shadow:0 10px 24px color-mix(in srgb,var(--ink) 22%,transparent),inset 0 1px 0 #fff8}
+  .card[data-mode="skeuo"] .badge{background:linear-gradient(180deg,#52c41a,#237804);color:#fff;border:1px solid #135200;box-shadow:inset 0 1px 0 #fff6,0 2px 3px #0003}
+  .card[data-mode="skeuo"] .b-pri{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 78%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 75%,#000));border:1px solid color-mix(in srgb,var(--acc) 60%,#000);box-shadow:inset 0 1px 0 #fff7,0 3px 6px #0004;text-shadow:0 -1px 0 #0004}
+  .card[data-mode="skeuo"] .b-sec{background:linear-gradient(180deg,#fff,#d9d9d9);color:#222;border:1px solid #999;box-shadow:inset 0 1px 0 #fff,0 2px 4px #0003}
+  /* Ultra-flat mode: no border, no shadow, badge & buttons flattened identically */
+  .card[data-mode="flat"]{border:0;border-radius:0;box-shadow:none}
+  .card[data-mode="flat"] .badge{border-radius:0;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);padding:7px 11px}
+  .card[data-mode="flat"] .b-pri{border-radius:0;box-shadow:none;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);padding:7px 11px}
+  .card[data-mode="flat"] .b-sec{border:0;border-radius:0;padding:7px 6px;color:var(--mute)}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.fl')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const card = q('[data-card]');
+    const draw = (mode: string) => {
+      card.dataset.mode = mode;
+      const st = q('[data-s]');
+      if (mode === 'flat2') {
+        q('[data-r1]').textContent = L.rFlat2;
+        st.textContent = '✓ ' + L.ok;
+        st.className = 'st good';
+      } else if (mode === 'skeuo') {
+        q('[data-r1]').textContent = L.rSkeuo;
+        st.textContent = '✕ ' + L.badSkeuo;
+        st.className = 'st bad';
+      } else {
+        q('[data-r1]').textContent = L.rFlat;
+        st.textContent = '✕ ' + L.badFlat;
+        st.className = 'st bad';
+      }
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw(b.dataset.m!);
+      };
+    }
+    draw('flat2');
+  }
+</script>

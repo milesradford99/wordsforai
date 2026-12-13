@@ -1,0 +1,85 @@
+---
+term: bento grid
+zh: 便当盒布局
+discipline: visual-design
+topic: layout
+aliases: [bento box layout, bento UI, bento box grid]
+summary: A bounded rectangular grid of ==unequally sized, flush-fitting tiles== where a card’s area directly encodes its priority, keeping every gap and outer edge locked tight.
+lever: [pattern]
+typical: 3–4 columns, 2–3 rows; hero tile ≥ 2× the area of minor tiles; 1 uniform gap
+family: hierarchy through proportion
+visuals: [interactive]
+symptoms:
+  - four or six feature cards all look the same size, so nothing stands out
+  - bullet lists feel dry, yet a plain card grid looks like a generic template
+  - making one card bigger broke the row alignment and left an awkward empty hole
+  - the summary slide has too many disconnected boxes floating around
+related: [modular-grid, asymmetrical-balance, concentric-radius, data-ink-ratio]
+sources:
+  - title: UX Connections, “The Rise of the Bento Grid in Design” (2025)
+    url: https://www.uxconnections.com/the-rise-of-the-bento-grid-in-design/
+    note: Japanese bento box inspiration, Apple product summary slides and macOS Settings, and hierarchy through varied container sizes
+  - title: MDN Web Docs, “Basic concepts of grid layout”
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Basic_concepts
+    note: CSS Grid spanning cells (grid-column / grid-row) and rectangular grid areas with uniform gap
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import BentoGridDemo from '../../../components/visuals/BentoGridDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Compare equal cards, a tight Bento grid with a 4:1 area ratio, and a broken ragged edge." flush>
+  <BentoGridDemo />
+</Figure>
+
+## What it is
+
+Ask an AI to “turn these four product highlights into cards and emphasize the main one,” and it almost always draws four identical boxes—then slaps a thick coloured border or a “Featured” badge on the first one. Every card still claims the same footprint, so the page reads flat.
+
+A **Bento grid** uses **cell area** to express hierarchy.<Cite n={1} /> Built on a two-dimensional grid, the hero item spans multiple columns and rows (such as 2 × 2), secondary items take medium spans (2 × 1), and supporting facts occupy single 1 × 1 cells.<Cite n={2} /> Every tile shares the same corner radius, padding, and gutter width, and the outer boundary forms one tight, flush rectangle with no missing corners.<Cite n={1} />
+
+<Callout title="Not masonry">A masonry layout packs cards of arbitrary heights into columns, leaving a jagged bottom edge. A Bento grid stays strictly rectangular on all four outer edges—every tile’s dimensions are multiples of the base cell plus gutters.</Callout>
+
+## Where the name comes from
+
+The pattern is named after traditional Japanese bento lunch boxes, which partition a single rectangular container into differently sized compartments—a large section for the main dish and smaller compartments for sides.<Cite n={1} /> Apple popularised the digital form in product keynote summary slides and feature grids, where a dozen hardware specs need to read in a single glance.<Cite n={1} />
+
+## Key rules
+
+- **Area encodes priority**: give the primary tile at least **2× to 4×** the area of a minor tile so the eye lands on it before reading a single word.
+- **One idea per compartment**: each cell holds one metric, visual, or short takeaway—packing three paragraphs into a 1 × 1 cell destroys scannability.
+- **Flush outer silhouette**: the sum of tile spans must fill the grid completely (for example, on a 4 × 2 grid of 8 units: one 2 × 2 hero + one 2 × 1 bar + two 1 × 1 tiles = 8).
+- **Uniform chrome**: every tile shares the same gap, outer corner radius, and quiet surface treatment so variation comes from proportion rather than noisy borders.
+
+## Easily confused
+
+<Cards>
+  <Card term="modular grid" field="underlying scaffold" href="../modular-grid/">A modular grid is the general multi-column coordinate system for an entire deck or site. A Bento grid is a specific summary composition built on top of it.</Card>
+  <Card term="masonry layout" field="variable-height columns">Masonry lets cards grow to any height and leaves uneven horizontal seams; Bento locks both rows and columns so the whole block stays a clean rectangle.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Equal-sized tiles everywhere** — drawing a 2 × 2 or 3 × 2 uniform grid and calling it Bento; without size contrast, the pattern loses its main point.
+2. **Orphan holes in the rectangle** — placing spans that add up to 7 cells on an 8-cell grid leaves an accidental blank corner that looks unfinished.
+3. **Overstuffing small tiles** — cramming a full paragraph, icon, and button into a 1 × 1 compartment forces tiny fonts and breaks vertical rhythm.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Compare the area of the largest tile to the smallest tile | <span class="ok">✓</span> ratio is at least 2:1 (commonly 2:1 to 4:1) |
+| Trace all four outer edges of the grid | <span class="ok">✓</span> one flush rectangle with zero missing corners or jagged overhangs |
+| Measure every horizontal and vertical gap between tiles | <span class="ok">✓</span> identical gap width throughout (single `gap` value) |
+| Count total cell units covered by all spans vs grid capacity (`cols × rows`) | <span class="ok">✓</span> exact match, zero unintentional empty cells |
+| Check border radii across all tiles | <span class="no">✕</span> mixed corner radii or inconsistent inner padding |
+
+## Say it to an AI
+
+<Prompt vague="Put these 4 key points into modern cards and make the first one stand out.">
+Arrange these 4 points as a 4-column × 2-row Bento grid with a single uniform 16 px gap and consistent 16 px card radius: place the primary headline metric in a 2 × 2 hero tile on the left, the secondary highlight in a 2 × 1 tile across the top right, and the two supporting facts in 1 × 1 tiles along the bottom right. Keep every tile to one short label and one focal figure or visual, and verify that all four outer edges form a flush rectangle with no empty cells.
+</Prompt>

@@ -1,0 +1,149 @@
+---
+/** Interactive: contrasts a dense bullet-point slide (45+ words, 1 slide) against a 4-slide Takahashi method sequence (1–3 giant words per slide, stepped through rapidly). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      bullets: '传统要点页',
+      taka: '高桥流（4 页速切）',
+      prev: '上一页',
+      next: '下一页',
+      bTitle: '性能优化项目阶段性总结',
+      bItems: [
+        '我们在本季度重点排查了首页首屏渲染链路中的阻塞脚本问题，并完成了资源分包加载改造。',
+        '通过对核心接口增加缓存策略和减少重复请求，整体页面平均加载耗时从 3.4 秒降至 0.8 秒。',
+        '下一步计划把这套优化方案推广到移动端与低端安卓机型，持续监控线上指标。',
+      ],
+      slides: [
+        { text: '太慢了', accent: false },
+        { text: '3.4 秒', accent: false },
+        { text: '→ 0.8 秒', accent: true },
+        { text: '快了 4 倍', accent: true },
+      ],
+      rTaka: (i: number, n: number, c: number) => `第 ${i}/${n} 页 · 单页仅 ${c} 个字 · 扫视耗时 < 0.5 秒`,
+      rBullets: '单页 110+ 字 · 观众忙着读字，根本顾不上听你讲',
+      ok: '视线 0.5 秒内扫完，注意力立刻回到演讲者身上',
+      bad: '投影变成提词器，听众在“读屏幕”和“听人讲”之间互相打架',
+    }
+  : {
+      bullets: 'Bullet slide',
+      taka: 'Takahashi (4 slides)',
+      prev: 'Prev',
+      next: 'Next',
+      bTitle: 'Q3 Performance Optimization Summary',
+      bItems: [
+        'We audited render-blocking scripts across the main landing pipeline and split vendor bundles.',
+        'Adding edge caching and deduplicating API calls reduced median load time from 3.4 seconds down to 0.8 seconds.',
+        'Next quarter we will roll out the same architecture to mobile devices and monitor field metrics.',
+      ],
+      slides: [
+        { text: 'Too slow', accent: false },
+        { text: '3.4 s', accent: false },
+        { text: '→ 0.8 s', accent: true },
+        { text: '4× faster', accent: true },
+      ],
+      rTaka: (i: number, n: number, w: number) => `Slide ${i} / ${n} · ${w} words · read time < 0.5 s`,
+      rBullets: '46 words on 1 slide · audience reads the wall instead of listening',
+      ok: 'Absorbed in under half a second; attention stays on the speaker',
+      bad: 'Dense sentences compete with spoken words for the same attention',
+    };
+---
+<div class="tk" data-l={JSON.stringify(L)} data-zh={zh ? '1' : '0'}>
+  <div class="stage">
+    <div class="slide" data-slide data-mode="taka" aria-hidden="true">
+      <div class="taka-view" data-tv>
+        <strong class="giant" data-giant></strong>
+        <span class="pg" data-pg></span>
+      </div>
+      <div class="bullet-view" data-bv>
+        <strong class="bt">{L.bTitle}</strong>
+        <ul>
+          {L.bItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="bullets" aria-pressed="false">{L.bullets}</button>
+        <button type="button" data-m="taka" aria-pressed="true">{L.taka}</button>
+      </div>
+      <div class="nav" data-nav>
+        <button type="button" class="nbtn" data-prev>{L.prev}</button>
+        <button type="button" class="nbtn" data-next>{L.next}</button>
+      </div>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;justify-content:center;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .slide{position:relative;width:100%;max-width:520px;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--hair);border-radius:10px;padding:22px 26px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden}
+  .taka-view{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+  .giant{font:800 clamp(2.2rem,7vw,3.8rem)/1.05 var(--font-sans);letter-spacing:-.035em;color:var(--ink);text-align:center}
+  .giant.acc{color:var(--acc)}
+  .pg{position:absolute;bottom:0;right:0;font:600 11px/1 var(--font-mono);color:var(--mute);font-variant-numeric:tabular-nums}
+  .bullet-view{display:none;flex-direction:column;gap:10px;width:100%;height:100%;justify-content:center}
+  .bt{font:700 var(--fs-0)/1.3 var(--font-sans);color:var(--ink)}
+  .bullet-view ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font:400 12px/1.5 var(--font-sans);color:var(--mute)}
+  .slide[data-mode="bullets"] .taka-view{display:none}
+  .slide[data-mode="bullets"] .bullet-view{display:flex}
+  .nav{display:inline-flex;gap:6px}
+  .nbtn{font:500 var(--fs--1)/1 var(--font-sans);border:1px solid var(--hair);background:var(--bg);color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer}
+  .nbtn:disabled{opacity:.4;cursor:not-allowed}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.tk')) {
+    const L = JSON.parse(root.dataset.l!);
+    const isZh = root.dataset.zh === '1';
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const slide = q('[data-slide]');
+    const giant = q('[data-giant]');
+    const pg = q('[data-pg]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    let mode = 'taka';
+    let idx = 0;
+
+    const draw = () => {
+      slide.dataset.mode = mode;
+      const ok = mode === 'taka';
+      prevBtn.disabled = !ok;
+      nextBtn.disabled = !ok;
+
+      if (ok) {
+        const cur = L.slides[idx];
+        giant.textContent = cur.text;
+        giant.className = 'giant' + (cur.accent ? ' acc' : '');
+        pg.textContent = `${idx + 1} / ${L.slides.length}`;
+        const count = isZh ? cur.text.replace(/\s+/g, '').length : cur.text.trim().split(/\s+/).length;
+        q('[data-r1]').textContent = isZh
+          ? `第 ${idx + 1}/${L.slides.length} 页 · 单页仅 ${count} 个字 · 扫视耗时 < 0.5 秒`
+          : `Slide ${idx + 1} / ${L.slides.length} · ${count} words · read time < 0.5 s`;
+        const st = q('[data-s]');
+        st.textContent = '✓ ' + L.ok;
+        st.className = 'st good';
+      } else {
+        q('[data-r1]').textContent = L.rBullets;
+        const st = q('[data-s]');
+        st.textContent = '✕ ' + L.bad;
+        st.className = 'st bad';
+      }
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        mode = b.dataset.m!;
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      };
+    }
+    prevBtn.onclick = () => { idx = (idx - 1 + L.slides.length) % L.slides.length; draw(); };
+    nextBtn.onclick = () => { idx = (idx + 1) % L.slides.length; draw(); };
+    draw();
+  }
+</script>
