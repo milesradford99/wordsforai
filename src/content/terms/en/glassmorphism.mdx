@@ -1,0 +1,85 @@
+---
+term: glassmorphism
+zh: 毛玻璃拟态
+discipline: design-styles
+aliases: [frosted glass UI, acrylic material, glass UI]
+summary: A layered visual style that floats ==translucent, background-blurred panels with a 1 px light-catching border== over a vivid, colourful backdrop so depth is read through what bleeds softly behind the surface.
+lever: [pattern]
+typical: backdrop-filter blur 10–20 px; fill alpha 15%–30%; 1 px translucent white border; vivid backdrop behind
+family: material & depth styles
+visuals: [interactive]
+symptoms:
+  - putting a translucent card on a plain white or grey background makes the glass effect vanish
+  - lowering layer opacity instead of fill opacity kills the background blur completely
+  - text on frosted glass becomes unreadable whenever a bright patch sits behind it
+  - applying glass to every button and menu turns the whole screen muddy
+related: [tonal-elevation, flat-design, notan]
+sources:
+  - title: "Michał Malewicz (Squareblack), “Glassmorphism in user interfaces” (2020 / updated 2021)"
+    url: https://squareblack.com/glassmorphism
+    note: coined the term glassmorphism; four defining traits (background blur, multi-layered floating panels, vivid backdrop, 1 px translucent border), fill vs layer opacity pitfall, and accessibility limits
+  - title: Wikipedia, “Flat design”
+    url: https://en.wikipedia.org/wiki/Flat_design
+    note: evolution from iOS 7 vibrancy and Microsoft Fluent Acrylic to 2020s glassmorphism
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import GlassmorphismDemo from '../../../components/visuals/GlassmorphismDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch between a vivid backdrop and flat grey, then tune blur, fill opacity, and the 1 px light edge to see where glass works and where contrast breaks." flush>
+  <GlassmorphismDemo />
+</Figure>
+
+## What it is
+
+Ask an AI for a “sleek frosted-glass card,” and two things commonly go wrong: either it places the card over a plain white or dark-grey slide where background blur does nothing at all, or it drops the card’s overall `opacity` to `0.2`—which dims the text inside and breaks the frosted effect.
+
+**Glassmorphism** combines four specific ingredients working together:<Cite n={1} /> a **translucent fill** (not transparent text), a **background blur** (`backdrop-filter: blur(...)`), a **vivid, tonally varied backdrop** underneath so soft colour bleeds through, and a **1 px semi-transparent light border** that catches the edge like cut glass.<Cite n={1} /> Used sparingly on floating cards, overlays, or hero panels, it signals vertical layer order without hiding the context underneath.<Cite n={1} />
+
+<Callout title="Lower fill alpha, never layer opacity">In CSS, Figma, and slide tools, lowering the entire object’s `opacity` fades the text and often disables background blur. Keep element opacity at `1` and set translucency only on the background fill (for example `rgba(255, 255, 255, 0.2)` or `rgba(15, 23, 42, 0.25)`).<Cite n={1} /></Callout>
+
+## Where the name comes from
+
+Background blur first reached mass audiences in Apple’s iOS 7 (2013), Microsoft’s Fluent **Acrylic** (2017), and macOS Big Sur (2020).<Cite n={1} /><Cite n={2} /> Designer **Michał Malewicz** coined the name **glassmorphism** in November 2020 to distinguish the frosted-glass layered look from earlier opaque flat design and neumorphism.<Cite n={1} />
+
+## Numbers
+
+| Parameter | Typical range | Note |
+|---|---|---|
+| Backdrop blur | **10–20 px** | Below 8 px, sharp background edges bleed through and fight the text.<Cite n={1} /> |
+| Fill opacity (alpha) | **0.15–0.30** | Applied to the background fill only; raise on light backdrops to protect contrast.<Cite n={1} /> |
+| Edge border | **1 px** at **20%–35% white** | Simulates light catching the glass rim so panels separate from the background.<Cite n={1} /> |
+| Usage scope | **1–2 floating layers** | Reserve for hero cards, toolbars, or overlays—never every button or input.<Cite n={1} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="tonal elevation" field="opaque dark-mode depth" href="../tonal-elevation/">Tonal elevation separates layers using solid, stepped lightness values—reliable on any background and safer for dense data UIs.</Card>
+  <Card term="flat design" field="opaque 2D surfaces" href="../flat-design/">Flat design uses solid opaque planes with no translucency; glassmorphism introduces vertical Z-depth through frosted blur.<Cite n={2} /></Card>
+</Cards>
+
+## Common mistakes
+
+1. **Flat monochrome background behind the glass** — blurring a solid grey rectangle produces the exact same solid grey rectangle; glass needs tonal or colour variation underneath.<Cite n={1} />
+2. **Putting glass on buttons and toggles** — interactive controls need crisp contrast and clear states; keep glass on container surfaces, not small controls.<Cite n={1} />
+3. **Ignoring worst-case contrast** — text might pass 4.5:1 over the dark half of a gradient and fail completely over the bright half; always check text against the brightest spot behind the panel.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Inspect CSS / layer properties | <span class="ok">✓</span> `backdrop-filter: blur(10–20px)` paired with translucent background fill (element `opacity: 1`) and 1 px light border |
+| Measure text contrast over the brightest blurred patch behind the card | <span class="ok">✓</span> ≥ 4.5:1 for body text, ≥ 3:1 for large display headings |
+| Disable `backdrop-filter` (accessibility / reduced transparency fallback) | <span class="ok">✓</span> layout hierarchy and text legibility still hold cleanly |
+| Place glass card over a flat uniform background | <span class="no">✕</span> frosted effect is invisible |
+
+## Say it to an AI
+
+<Prompt vague="Give these dark keynote cards a cool frosted glass Apple look.">
+Style the floating summary card with glassmorphism over a rich, tonally varied dark backdrop (soft colour gradients or blurred photography—not flat grey). Use element opacity 1 with a translucent fill (`rgba(15, 23, 42, 0.25)`), `backdrop-filter: blur(14px) saturate(160%)`, and a `1px solid rgba(255, 255, 255, 0.28)` border. Keep buttons solid and high-contrast, reserve glass strictly for 1–2 floating cards, and verify text meets ≥ 4.5:1 contrast even over the brightest background region.
+</Prompt>

@@ -1,0 +1,81 @@
+---
+term: Takahashi method
+zh: 高桥流
+discipline: design-styles
+aliases: [Takahashi style, keynote giant-type style, headline-only slides]
+summary: A presentation style that puts ==just one to three giant words or a single bold figure on each slide==—zero bullet lists, zero clutter—and advances rapidly in sync with the speaker.
+lever: [pattern]
+typical: 1–3 words (or 1 number) per slide; text fills 40–60% of slide height; 10–20 s per slide
+family: keynote presentation styles
+visuals: [interactive]
+symptoms:
+  - the audience reads the slide silently and tunes out the speaker
+  - AI fills every slide with 5 bullet points and 60+ words of prose
+  - text is unreadable from the back of the room
+  - a keynote or lightning talk feels sluggish because slides stay frozen for 3 minutes
+related: [type-scale, data-ink-ratio, swiss-style]
+sources:
+  - title: Wikipedia, “Takahashi method”
+    url: https://en.wikipedia.org/wiki/Takahashi_method
+    note: invented by Masayoshi Takahashi for RubyConf; giant text-only slides with 1–2 short words, no bullets, rapid pacing, and high readability for CJK and Latin scripts
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import TakahashiMethodDemo from '../../../components/visuals/TakahashiMethodDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Step through 4 rapid Takahashi slides and compare how fast they register against a single dense bullet slide." flush>
+  <TakahashiMethodDemo />
+</Figure>
+
+## What it is
+
+Ask an AI to create a presentation for a live talk, and it almost always outputs a “document on slides”: a title bar followed by five full-sentence bullet points. The moment that slide hits the projector, the audience starts reading ahead and stops listening to you.
+
+The **Takahashi method** eliminates that conflict completely.<Cite n={1} /> Every slide holds only **one keyword, a two-word phrase, or a single focal number**, scaled up to billboard size against a plain, high-contrast background—no bullet points, no sub-paragraphs, no decorative chrome.<Cite n={1} /> Instead of cramming four ideas onto one slide for three minutes, you split them across four slides and click through them in rhythm with your voice.<Cite n={1} />
+
+<Callout title="Built for live speaking, not email hand-outs">A Takahashi deck is a visual punctuation mark for a live speaker, like Steve Jobs’s Apple Keynote moments. It deliberately cannot stand alone as a read-ahead report—keep the detailed prose in your speaker notes or a separate one-page hand-out.</Callout>
+
+## Where the name comes from
+
+Japanese programmer **Masayoshi Takahashi** invented the method for a Ruby conference talk when he avoided bloated presentation software and projected plain, oversized text slides instead.<Cite n={1} /> Inspired by the punchy rhythm of Japanese newspaper headlines, the technique spread quickly across developer conferences and keynotes because it works equally well for Chinese, Japanese, Korean, and Latin scripts.<Cite n={1} />
+
+## Numbers
+
+| Parameter | Typical value | Note |
+|---|---|---|
+| Words per slide | **1–3 words** (or **≤ 8 CJK chars**) | Readable in under 0.5 seconds so the audience immediately looks back at the speaker.<Cite n={1} /> |
+| Text height | **40–60% of slide height** | Legible from the back row of any auditorium or on a tiny livestream window. |
+| Pacing | **10–20 seconds per slide** | More slides in total, each acting as a visual beat rather than a static wall of text.<Cite n={1} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="Apple Keynote style" field="stage presentation sibling">Combines Takahashi-style single-word or single-number impact slides with full-bleed product photography and dark high-contrast backgrounds.</Card>
+  <Card term="consulting deck" field="self-contained report">Consulting decks are designed to be read without a speaker, using full-sentence action titles and dense charts—the exact opposite use case.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Sneaking a subtitle or bullet list underneath the giant word** — adding three small explanation lines destroys the 0.5-second glance speed and drags attention back to the screen.
+2. **Keeping traditional slide counts** — trying to squeeze a 15-minute talk into 8 Takahashi slides leaves one word staring at the room for two minutes; expect 30–60 fast slides instead.<Cite n={1} />
+3. **Sending a Takahashi deck as a standalone report** — without the speaker’s voice, a slide that just says “3.4 s” has zero context; export a separate written summary for email.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Count words or characters on every slide | <span class="ok">✓</span> ≤ 4 English words (or ≤ 8 CJK characters) per slide, zero bullet lists |
+| Shrink the slide to a 200 px thumbnail | <span class="ok">✓</span> the entire message remains effortlessly legible |
+| Time a first-time viewer’s glance at one slide | <span class="ok">✓</span> fully absorbed in < 0.5 seconds |
+| Inspect slide for secondary paragraphs, footnotes, or chrome | <span class="no">✕</span> body paragraphs, multi-item bullet lists, or decorative sidebars |
+
+## Say it to an AI
+
+<Prompt vague="Make this keynote deck super minimal like an Apple launch—less text, bigger impact.">
+Convert this talk outline into a Takahashi method deck: zero bullet lists, zero body paragraphs, and at most 1–3 words (or one key number) per slide, set in giant bold sans-serif filling ~50% of the slide height on a clean high-contrast background. Split every multi-point section into a rapid sequence of 3–5 single-beat slides so each slide reads in under 0.5 seconds, and move all full-sentence explanations into the speaker notes.
+</Prompt>

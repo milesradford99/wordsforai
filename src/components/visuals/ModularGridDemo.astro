@@ -1,0 +1,140 @@
+---
+/** Interactive: one 12-column modular grid holding four different slide layouts (6+6, 4+4+4, 5+7, 3+3+3+3) plus an ad-hoc ungridded layout. Margins and gutters stay locked across every gridded view; toggle the 12-column overlay to see every block snap to column lines. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      m2: '两栏 (6+6)',
+      m3: '三栏 (4+4+4)',
+      ma: '不对称 (5+7)',
+      m4: '四栏 (3×4)',
+      mb: '无栅格',
+      ov: '显示 12 列参考线',
+      title: 'Q3 产品路线图总览',
+      kicker: '02 / 布局结构',
+      a: '核心结论',
+      b: '关键指标',
+      c: '执行计划',
+      d: '风险提示',
+      ok: '边缘严格对齐列线，页边距与槽宽跨页锁死',
+      bad: '各模块宽度随意，页边距和间距彼此错位',
+      meta: (s: string) => `12 列栅格 · 列跨度 ${s} · 槽宽统一 10px`,
+      metaBad: '无统一列线 · 槽宽 6px / 19px / 11px 混用',
+    }
+  : {
+      m2: '2-col (6+6)',
+      m3: '3-col (4+4+4)',
+      ma: 'Asym (5+7)',
+      m4: '4-col (3×4)',
+      mb: 'No grid',
+      ov: 'Show 12-col overlay',
+      title: 'Q3 Product Roadmap Overview',
+      kicker: '02 / STRUCTURE',
+      a: 'Key takeaway',
+      b: 'Core metrics',
+      c: 'Delivery plan',
+      d: 'Open risks',
+      ok: 'Every edge snaps to column lines; margins and gutters stay locked',
+      bad: 'Ad-hoc widths and mismatched gutters drift across slides',
+      meta: (s: string) => `12-col grid · spans ${s} · uniform 10 px gutter`,
+      metaBad: 'No shared tracks · gutters vary (6 px / 19 px / 11 px)',
+    };
+---
+<div class="mg" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="slide" data-slide aria-hidden="true">
+      <div class="overlay" data-ov>
+        {Array.from({ length: 12 }).map(() => <span class="col"></span>)}
+      </div>
+      <div class="hdr">
+        <span class="kicker">{L.kicker}</span>
+        <span class="hd">{L.title}</span>
+      </div>
+      <div class="grid" data-grid data-mode="m3">
+        <div class="blk b1"><b>{L.a}</b><span class="ln"></span><span class="ln s"></span></div>
+        <div class="blk b2"><b>{L.b}</b><span class="ln"></span><span class="ln s"></span></div>
+        <div class="blk b3"><b>{L.c}</b><span class="ln"></span><span class="ln s"></span></div>
+        <div class="blk b4"><b>{L.d}</b><span class="ln"></span><span class="ln s"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="m2" aria-pressed="false">{L.m2}</button>
+        <button type="button" data-m="m3" aria-pressed="true">{L.m3}</button>
+        <button type="button" data-m="ma" aria-pressed="false">{L.ma}</button>
+        <button type="button" data-m="m4" aria-pressed="false">{L.m4}</button>
+        <button type="button" data-m="mb" aria-pressed="false">{L.mb}</button>
+      </div>
+      <label class="chk"><input type="checkbox" data-toggle checked />{L.ov}</label>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;justify-content:center;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .slide{position:relative;width:100%;max-width:520px;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--hair);border-radius:10px;padding:18px 22px;display:flex;flex-direction:column;gap:12px;overflow:hidden;box-sizing:border-box}
+  .overlay{position:absolute;inset:0 22px;display:grid;grid-template-columns:repeat(12,1fr);gap:10px;pointer-events:none;transition:opacity .2s}
+  .overlay .col{background:color-mix(in srgb,var(--acc) 10%,transparent);border-inline:1px dashed color-mix(in srgb,var(--acc) 22%,transparent)}
+  .mg.hide-ov .overlay{opacity:0}
+  .hdr{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
+  .kicker{font:600 10px/1.2 var(--font-mono);letter-spacing:.06em;color:var(--acc)}
+  .hd{font:650 var(--fs-0)/1.25 var(--font-sans);color:var(--ink)}
+  .grid{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+  .blk{background:color-mix(in srgb,var(--ink) 4%,var(--bg));border:1px solid var(--hair);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .blk b{font:600 12px/1.2 var(--font-sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ln{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 14%,transparent);width:85%}
+  .ln.s{width:55%}
+  .grid[data-mode="m2"] .b1{grid-column:1 / span 6}
+  .grid[data-mode="m2"] .b2{grid-column:7 / span 6}
+  .grid[data-mode="m2"] .b3,.grid[data-mode="m2"] .b4{display:none}
+  .grid[data-mode="m3"] .b1{grid-column:1 / span 4}
+  .grid[data-mode="m3"] .b2{grid-column:5 / span 4}
+  .grid[data-mode="m3"] .b3{grid-column:9 / span 4}
+  .grid[data-mode="m3"] .b4{display:none}
+  .grid[data-mode="ma"] .b1{grid-column:1 / span 5}
+  .grid[data-mode="ma"] .b2{grid-column:6 / span 7;background:color-mix(in srgb,var(--acc) 10%,var(--bg));border-color:color-mix(in srgb,var(--acc) 30%,var(--hair))}
+  .grid[data-mode="ma"] .b3,.grid[data-mode="ma"] .b4{display:none}
+  .grid[data-mode="m4"] .b1{grid-column:1 / span 3}
+  .grid[data-mode="m4"] .b2{grid-column:4 / span 3}
+  .grid[data-mode="m4"] .b3{grid-column:7 / span 3}
+  .grid[data-mode="m4"] .b4{grid-column:10 / span 3}
+  .grid[data-mode="mb"]{display:flex;gap:0;align-items:stretch}
+  .grid[data-mode="mb"] .b1{width:35%;margin-left:7px;margin-right:6px}
+  .grid[data-mode="mb"] .b2{width:28%;margin-right:19px}
+  .grid[data-mode="mb"] .b3{width:29%;margin-right:11px}
+  .grid[data-mode="mb"] .b4{display:none}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+  @media(prefers-reduced-motion:reduce){.overlay{transition:none}}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.mg')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const grid = q('[data-grid]');
+    const spans: Record<string, string> = { m2: '6 + 6', m3: '4 + 4 + 4', ma: '5 + 7', m4: '3 + 3 + 3 + 3' };
+    const draw = (mode: string) => {
+      grid.dataset.mode = mode;
+      const ok = mode !== 'mb';
+      q('[data-r1]').textContent = ok
+        ? (root.dataset.l!.includes('列跨度') ? `12 列栅格 · 列跨度 ${spans[mode]} · 槽宽统一 10px` : `12-col grid · spans ${spans[mode]} · uniform 10 px gutter`)
+        : L.metaBad;
+      const st = q('[data-s]');
+      st.textContent = (ok ? '✓ ' : '✕ ') + (ok ? L.ok : L.bad);
+      st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw(b.dataset.m!);
+      };
+    }
+    q('[data-toggle]').addEventListener('change', (e) => {
+      root.classList.toggle('hide-ov', !(e.target as HTMLInputElement).checked);
+    });
+    draw('m3');
+  }
+</script>

@@ -1,0 +1,106 @@
+---
+/** Interactive: compares a generic card layout against Editorial design (kicker + high-contrast serif headline + standfirst + hairline rules + asymmetric media well with caption, zero card boxes). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      card: '普通卡片风',
+      ed: '杂志编辑风',
+      kicker: '专题报道 · 第 14 期',
+      title: '用版面节奏讲好品牌故事',
+      standfirst: '去掉套在每段字外面的圆角卡片框，用衬线大标题、细分割线、不对称留白和大画幅配图建立书刊质感。',
+      cap: '图 01 — 留白与细线代替边框，视线自然从眉题流向主图与正文。',
+      rEd: '无衬线眉题 + 衬线主标题 + 导语 + 1px 细线 + 非对称大图与图注（0 卡片框）',
+      rCard: '所有内容装进圆角卡片 · 字体单一 · 缺少导语与图注层级',
+      ok: '阅读节奏舒缓有呼吸感，像翻阅精印杂志跨页',
+      bad: '像后台仪表盘卡片，缺乏叙事感与文化质感',
+    }
+  : {
+      card: 'Generic cards',
+      ed: 'Editorial design',
+      kicker: 'FEATURE · ISSUE 14',
+      title: 'Pacing a story with type and space',
+      standfirst: 'Drop the rounded card chrome around every paragraph. Pair a high-contrast serif headline with a small sans kicker, fine rules, and an anchored image well.',
+      cap: 'Fig. 01 — Hairlines and open margins replace card borders so the eye moves cleanly from headline to photo.',
+      rEd: 'Sans kicker + Serif headline + Standfirst + 1 px hairlines + Asymmetric photo well & caption (0 cards)',
+      rCard: 'Boxed rounded cards · Single flat sans style · No kicker/standfirst/caption hierarchy',
+      ok: 'Calm magazine rhythm with clear typographic hierarchy and breathing room',
+      bad: 'Reads like a generic SaaS widget rather than an editorial spread',
+    };
+---
+<div class="ed" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="spread" data-spread data-mode="ed" aria-hidden="true">
+      <div class="col-t">
+        <span class="kicker">{L.kicker}</span>
+        <strong class="hd">{L.title}</strong>
+        <div class="rule"></div>
+        <p class="sf">{L.standfirst}</p>
+      </div>
+      <div class="col-m">
+        <div class="photo">
+          <div class="shape s1"></div>
+          <div class="shape s2"></div>
+        </div>
+        <span class="cap">{L.cap}</span>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="card" aria-pressed="false">{L.card}</button>
+        <button type="button" data-m="ed" aria-pressed="true">{L.ed}</button>
+      </div>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;justify-content:center;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .spread{width:100%;max-width:520px;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--hair);padding:20px 24px;display:grid;grid-template-columns:5fr 7fr;gap:22px;box-sizing:border-box;align-items:stretch}
+  .col-t{display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .kicker{font:600 9.5px/1.2 var(--font-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+  .hd{font:700 1.45rem/1.15 Georgia,"Noto Serif SC","Songti SC",serif;letter-spacing:-.015em;color:var(--ink)}
+  .rule{height:1px;width:100%;background:var(--hair)}
+  .sf{margin:0;font:400 11.5px/1.55 var(--font-sans);color:var(--mute)}
+  .col-m{display:flex;flex-direction:column;gap:8px;justify-content:center}
+  .photo{position:relative;flex:1;min-height:130px;background:color-mix(in srgb,var(--ink) 7%,var(--bg));border:1px solid var(--hair);overflow:hidden}
+  .shape{position:absolute;border-radius:50%}
+  .s1{width:110px;height:110px;background:color-mix(in srgb,var(--acc) 26%,transparent);top:18px;right:24px}
+  .s2{width:150px;height:70px;border-radius:0;background:color-mix(in srgb,var(--ink) 14%,transparent);bottom:0;left:0;right:0;width:100%}
+  .cap{font:400 10px/1.35 var(--font-sans);color:var(--mute);border-top:1px solid var(--hair);padding-top:6px}
+  /* Generic card mode */
+  .spread[data-mode="card"]{grid-template-columns:1fr 1fr;gap:14px;border-radius:12px}
+  .spread[data-mode="card"] .col-t,.spread[data-mode="card"] .col-m{background:color-mix(in srgb,var(--ink) 3%,var(--bg));border:1px solid var(--hair);border-radius:12px;padding:14px;justify-content:flex-start}
+  .spread[data-mode="card"] .kicker{display:none}
+  .spread[data-mode="card"] .hd{font:650 1rem/1.3 var(--font-sans);letter-spacing:0}
+  .spread[data-mode="card"] .rule{display:none}
+  .spread[data-mode="card"] .photo{border-radius:8px;min-height:110px}
+  .spread[data-mode="card"] .cap{border-top:0;padding-top:2px}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ed')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const spread = q('[data-spread]');
+    const draw = (mode: string) => {
+      spread.dataset.mode = mode;
+      const ok = mode === 'ed';
+      q('[data-r1]').textContent = ok ? L.rEd : L.rCard;
+      const st = q('[data-s]');
+      st.textContent = (ok ? '✓ ' : '✕ ') + (ok ? L.ok : L.bad);
+      st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw(b.dataset.m!);
+      };
+    }
+    draw('ed');
+  }
+</script>

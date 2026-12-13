@@ -1,0 +1,85 @@
+---
+term: Swiss Style
+zh: 瑞士国际主义风格
+discipline: design-styles
+aliases: [International Typographic Style, Swiss graphic design, Swiss school]
+summary: A modernist design system built on ==mathematical grids, asymmetric layouts, flush-left sans-serif typography, and zero decorative ornament==, where scale and whitespace carry the entire hierarchy.
+lever: [pattern]
+typical: 12-column grid, 1 sans-serif family, flush-left ragged-right, 0 px shadows/radius, 1 accent colour
+family: rationalist design systems
+visuals: [interactive]
+symptoms:
+  - AI slides look cluttered with rounded shadow cards, icons, and decorative gradients
+  - asking for "clean and modern" still produces centred corporate templates
+  - typography feels timid and lacks crisp authority
+  - the layout needs to look rational and disciplined without looking empty
+related: [modular-grid, asymmetrical-balance, type-scale, data-ink-ratio]
+sources:
+  - title: Wikipedia, “International Typographic Style”
+    url: https://en.wikipedia.org/wiki/International_Typographic_Style
+    note: hallmarks of the style—mathematical grid, asymmetric layout, flush-left ragged-right sans-serifs (Helvetica, Univers, Akzidenz-Grotesk), and objective photography
+  - title: Wikipedia, “Grid (graphic design)”
+    url: https://en.wikipedia.org/wiki/Grid_(graphic_design)
+    note: post-war Swiss modular grid formalised by Josef Müller-Brockmann, Max Bill, and Emil Ruder
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SwissStyleDemo from '../../../components/visuals/SwissStyleDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch between a generic centred template and Swiss Style, then toggle the grid lines to see how every element locks to tracks." flush>
+  <SwissStyleDemo />
+</Figure>
+
+## What it is
+
+Tell an AI to make a slide or web page look “clean, rational, and high-end,” and it still reaches for centred titles, soft drop shadows, rounded white cards, and pastel badges. Removing a few borders rarely fixes that look, because the underlying grammar is still decorative.
+
+**Swiss Style** (closely tied to the **International Typographic Style**) is not a mood adjective—it is a strict structural system developed in mid-20th-century Switzerland.<Cite n={1} /> Every layout starts from a mathematical modular grid, sets all text **flush left, ragged right** in a single neutral sans-serif family (such as Helvetica, Univers, or Akzidenz-Grotesk), replaces illustrations with objective photography or stark geometric forms, and relies on **extreme typographic scale contrast** rather than boxes or shadows to organise information.<Cite n={1} /><Cite n={2} />
+
+<Callout title="Scale replaces ornament">When you strip away card borders, gradients, and drop shadows, timid 1.2× heading jumps collapse into a flat wall of text. Swiss layouts work because display type is dramatically larger and heavier than body copy, anchored by crisp 1 px rules and generous asymmetric whitespace.</Callout>
+
+## Where the name comes from
+
+Growing out of 1920s Constructivism, De Stijl, and the Bauhaus, the movement crystallised in the 1950s at the design schools of Zurich and Basel under Ernst Keller, Max Bill, Emil Ruder, and Josef Müller-Brockmann.<Cite n={1} /> Its goal was objective, universal communication across languages and borders—fittingly, its most famous typeface, **Helvetica** (1957), takes its name from the Latin word for Switzerland.<Cite n={1} />
+
+## Structural rules
+
+- **Strict mathematical grid**: every headline, rule, photo, and caption snaps to shared column lines.<Cite n={1} /><Cite n={2} />
+- **Flush-left, ragged-right**: avoid centred paragraphs and justified rivers; a crisp left edge lets the eye scan down the grid line.<Cite n={1} />
+- **One neutral sans-serif family**: vary weight and dramatic size steps rather than mixing decorative display fonts.<Cite n={1} />
+- **Zero decorative chrome**: sharp 0 px corners (no pill cards or soft drop shadows), flat surfaces, and at most **one** high-contrast accent colour (traditionally red) against black, white, and neutral grey.
+- **Asymmetric balance**: leave open, intentional whitespace to counterbalance large type or photography.<Cite n={1} />
+
+## Easily confused
+
+<Cards>
+  <Card term="minimalism" field="aesthetic reduction">Minimalism often strips away content and structure until almost nothing remains. Swiss Style can hold dense schedules, tables, and multi-column data cleanly through strict grid order.</Card>
+  <Card term="editorial design" field="magazine typography" href="../editorial-design/">Editorial design pairs expressive serif headlines with warm paper rhythm and narrative pacing; Swiss Style insists on objective sans-serif clarity and geometric discipline.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Keeping rounded cards and drop shadows** — calling a standard SaaS card grid “Swiss” just because it uses Helvetica and a red dot misses the core rule: structure comes from the grid and hairlines, not boxed containers.
+2. **Centring the hero headline** — bilateral centring immediately breaks the asymmetric tension that defines the style.<Cite n={1} />
+3. **Under-scaling the display type** — if the headline is only 24 px next to 16 px body text, removing borders makes the page look unfinished rather than deliberate.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Inspect text alignment across headings and body blocks | <span class="ok">✓</span> flush-left, ragged-right aligned to shared grid columns (no centred body blocks) |
+| Check font families used on the page or deck | <span class="ok">✓</span> 1 neutral sans-serif family (optionally 1 monospace for metadata), zero script or serif display mixes |
+| Inspect surface decoration | <span class="ok">✓</span> 0 drop shadows, 0 decorative gradients, sharp 0 px corners, 1 px rules where division is needed |
+| Measure display-to-body size ratio | <span class="ok">✓</span> display headline ≥ 2.5× body size with tight line-height (0.95–1.1) |
+| Count accent hues | <span class="no">✕</span> more than 1 accent hue competing with black/white/grey |
+
+## Say it to an AI
+
+<Prompt vague="Make this presentation look super clean, modern, and rational.">
+Design this deck in strict Swiss Style (International Typographic Style): lock every element to a 12-column modular grid with flush-left, ragged-right alignment and asymmetric layouts. Use one neutral grotesque sans-serif family (such as Inter or Helvetica) with dramatic size contrast (display headlines ≥ 3× body size, tight 1.0 line-height), sharp 0 px corners, zero drop shadows or rounded cards, 1 px hairline rules for metadata headers, and a monochrome palette with a single red accent colour.
+</Prompt>

@@ -50,7 +50,9 @@ export const FIELDS: Field[] = [
       // Words coined by painters go under Media & arts › Painting, even when the check also applies to UI.
       d('visual-design', 'Visual design', '视觉设计', [
         t('typography', 'Typography', '字体排印'),
+        t('layout', 'Layout & composition', '布局与构图'),
       ]),
+      d('design-styles', 'Design styles', '设计风格'),
       d('accessibility', 'Accessibility', '无障碍'),
     ],
   },

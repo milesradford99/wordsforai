@@ -1,0 +1,86 @@
+---
+term: asymmetrical balance
+zh: 不对称平衡
+discipline: visual-design
+topic: layout
+aliases: [informal balance, dynamic balance, visual weight balance]
+summary: Counterbalancing ==different elements of unequal size or density== around a central axis—like a heavier weight sitting closer to a seesaw’s fulcrum—so a layout feels both dynamic and stable.
+lever: [principle]
+typical: wider light text block (40–50%) balanced by a denser visual anchor positioned to equalise torque
+family: compositional equilibrium
+visuals: [interactive]
+symptoms:
+  - every slide is centred top-to-bottom and looks stiff like a default template
+  - breaking symmetry made the page look lopsided or heavy on one side
+  - a dark chart on the right overpowers the light bullet list on the left
+  - the layout feels top-heavy or seems to tilt toward one corner
+related: [modular-grid, notan, optical-alignment, bento-grid]
+sources:
+  - title: "Smashing Magazine, “Design Principles: Compositional, Symmetrical And Asymmetrical Balance” (2015 / updated 2017)"
+    url: https://www.smashingmagazine.com/2015/06/design-principles-compositional-balance-symmetry-asymmetry/
+    note: seesaw fulcrum analogy, visual weight vs visual direction, and asymmetrical vs symmetrical balance
+  - title: Gershoni & Hochstein, “Measuring pictorial balance perception at first glance” (Perception / PMC, 2011)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3485800/
+    note: Rudolf Arnheim's lever-axis framework of pictorial balance; visual weight driven by size, colour, contrast and location
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import AsymmetricalBalanceDemo from '../../../components/visuals/AsymmetricalBalanceDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Slide the heavy visual block toward or away from the centre axis to feel how distance changes visual torque." flush>
+  <AsymmetricalBalanceDemo />
+</Figure>
+
+## What it is
+
+Tell an AI to make a clean slide or hero section, and its safest reflex is bilateral symmetry: centred heading, centred subtitle, centred graphic. That works for a wedding invitation, yet across a twenty-slide deck it quickly feels rigid and predictable. Tell it “stop centring everything,” and it swings to the other extreme—pushing a dense dark chart to the far right while leaving a whisper-thin text column stranded on the left, so the whole frame feels like it is tipping over.
+
+**Asymmetrical balance** (also called informal balance) achieves equilibrium without mirroring.<Cite n={1} /> Instead of placing identical shapes on both sides of the centre line, you balance **visual weight × distance from the fulcrum**, exactly like two people of different weights balancing on a seesaw.<Cite n={1} /><Cite n={2} /> A large, airy text block on the left can counterbalance a smaller, darker, high-contrast visual element on the right—provided the heavier element sits closer to the centre or is offset by active whitespace.<Cite n={1} />
+
+<Callout title="What creates visual weight">Area is only one factor. Darker value, higher colour saturation, sharper contrast, denser texture, and greater distance from the frame’s centre all make an element feel heavier—even when its bounding box is smaller.<Cite n={2} /></Callout>
+
+## Key rules
+
+- **Use the lever rule**: a visually heavy block (dark photo, saturated chart, solid accent card) carries more torque the farther it sits from the centre axis. Pull it slightly inward, or give the opposite side wider area or a secondary anchor (such as a bold statistic or kicker).<Cite n={1} />
+- **Anchor on an asymmetric grid split**: on a 12-column modular grid, splits like **5 + 7** or **4 + 8** create natural asymmetry while keeping edges disciplined.
+- **Let whitespace act as counterweight**: empty space is not “missing content”; a wide, calm margin on one side can balance a dense cluster on the other when the cluster is contained cleanly.<Cite n={1} />
+- **Watch vertical gravity**: elements near the top edge feel heavier than identical elements near the bottom, so placing a dark block high in one corner makes a slide feel top-heavy.<Cite n={2} />
+
+## Easily confused
+
+<Cards>
+  <Card term="imbalance" field="accidental tilt">Asymmetry does not mean unbalanced. If one corner hijacks the eye and the rest of the frame feels abandoned, the composition has tipped rather than balanced.<Cite n={1} /></Card>
+  <Card term="notan" field="value structure" href="../notan/">Notan tests whether dark and light masses form connected, readable shapes overall; asymmetrical balance tests whether the visual torque on either side of the axis feels stable.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Treating area as the only weight** — putting a 50%-width dark photograph next to a 50%-width light-grey paragraph; geometrically equal, visually 80/20 right-heavy.
+2. **Pushing the heaviest block to the outer edge** — parking a saturated chart flush against the far right margin maximises its lever arm and tips the slide.
+3. **Breaking symmetry everywhere at once** — tilting every card, varying margins, and scattering micro-elements destroys the fulcrum so the eye has no anchor.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Blur the slide (or convert to greyscale) and locate the visual centre of mass | <span class="ok">✓</span> perceived centre of mass sits near the frame’s horizontal midpoint rather than pinned to one edge |
+| Compare left and right halves on a split slide | <span class="ok">✓</span> different forms (e.g. text column vs visual card) feel equally grounded without mirroring |
+| Pair a dark/saturated visual with a light text block | <span class="ok">✓</span> the lighter text side has larger area, bolder headline weight, or wider breathing room to offset the darker mass |
+| Heavy dark block sits in one outer corner with thin text on the opposite edge | <span class="no">✕</span> frame tilts visually toward the dark corner |
+
+## Say it to an AI
+
+<Prompt vague="Stop centring everything—make the slide layout feel more dynamic and designer-made.">
+Replace the centred layout with asymmetrical balance on a 12-column grid (5 columns left, 7 columns right). Put the headline, takeaway copy, and one bold anchor metric on the left in light open space, and balance it with a compact high-contrast chart card on the right—do not push a dark full-height block all the way to the right edge while leaving the left side thin. Check the slide in blurred greyscale so left and right halves carry comparable visual weight without mirroring each other.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="static equilibrium" field="physics">A lever balances when mass × distance is equal on both sides of the fulcrum—a small heavy object close to the pivot balances a larger light object further out.</Card>
+</Cards>

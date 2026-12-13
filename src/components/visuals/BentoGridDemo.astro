@@ -1,0 +1,136 @@
+---
+/** Interactive: compares a uniform card grid, a Bento grid (asymmetric spans inside a flush outer rectangle), and a ragged masonry layout. Shows how cell area ratio establishes hierarchy while keeping gutters and outer edges locked. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      uniform: '等大卡片',
+      bento: '便当盒网格',
+      ragged: '参差不齐',
+      hero: '核心亮点',
+      heroVal: '3.2×',
+      heroSub: '响应提速',
+      m1: '电池续航',
+      m1v: '18h',
+      m2: '机身重量',
+      m2v: '1.2 kg',
+      m3: '安全芯片',
+      m3v: '端到端加密',
+      rUniform: '最大 / 最小面积比 = 1 : 1 · 外轮廓齐平 · 没有视觉主次',
+      rBento: '最大 / 最小面积比 = 4 : 1 · 外轮廓严格齐平 · 槽宽与圆角统一',
+      rRagged: '面积有大小 · 但外轮廓参差缺角、间距不统一',
+      ok: '面积跨度自然拉开主次，外框如便当盒般严丝合缝',
+      badUniform: '四张卡权重完全相同，第一眼抓不到重点',
+      badRagged: '右边和底边出现缺口，整体显得零散',
+    }
+  : {
+      uniform: 'Uniform cards',
+      bento: 'Bento grid',
+      ragged: 'Ragged edge',
+      hero: 'Hero feature',
+      heroVal: '3.2×',
+      heroSub: 'Faster inference',
+      m1: 'Battery',
+      m1v: '18 h',
+      m2: 'Weight',
+      m2v: '1.2 kg',
+      m3: 'Security',
+      m3v: 'Hardware enclave',
+      rUniform: 'Area ratio (max : min) = 1 : 1 · outer edge flush · no hierarchy',
+      rBento: 'Area ratio (max : min) = 4 : 1 · outer edge flush · uniform gutter & radius',
+      rRagged: 'Varied sizes · but jagged outer boundary and uneven gaps',
+      ok: 'Cell spans establish clear hierarchy inside one flush outer rectangle',
+      badUniform: 'Every card carries equal weight; nothing leads the eye',
+      badRagged: 'Missing corner and uneven gutters break the container silhouette',
+    };
+---
+<div class="bg" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="box" data-box data-mode="bento" aria-hidden="true">
+      <div class="cell c1">
+        <span class="tag">{L.hero}</span>
+        <strong class="big">{L.heroVal}</strong>
+        <span class="sub">{L.heroSub}</span>
+      </div>
+      <div class="cell c2">
+        <span class="tag">{L.m1}</span>
+        <strong>{L.m1v}</strong>
+      </div>
+      <div class="cell c3">
+        <span class="tag">{L.m2}</span>
+        <strong>{L.m2v}</strong>
+      </div>
+      <div class="cell c4">
+        <span class="tag">{L.m3}</span>
+        <strong>{L.m3v}</strong>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="uniform" aria-pressed="false">{L.uniform}</button>
+        <button type="button" data-m="bento" aria-pressed="true">{L.bento}</button>
+        <button type="button" data-m="ragged" aria-pressed="false">{L.ragged}</button>
+      </div>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;justify-content:center;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .box{width:100%;max-width:480px;display:grid;gap:10px;grid-template-columns:repeat(4,1fr);grid-auto-rows:84px}
+  .cell{background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;box-sizing:border-box}
+  .tag{font:600 11px/1.2 var(--font-sans);color:var(--mute)}
+  .cell strong{font:700 var(--fs-1)/1.1 var(--font-sans);color:var(--ink);font-variant-numeric:tabular-nums}
+  .cell .sub{font:500 12px/1.2 var(--font-sans);color:var(--mute)}
+  .box[data-mode="bento"] .c1{grid-column:1 / span 2;grid-row:1 / span 2;background:color-mix(in srgb,var(--acc) 10%,var(--bg));border-color:color-mix(in srgb,var(--acc) 30%,var(--hair))}
+  .box[data-mode="bento"] .c1 .big{font-size:2.1rem;color:var(--acc)}
+  .box[data-mode="bento"] .c2{grid-column:3 / span 2;grid-row:1}
+  .box[data-mode="bento"] .c3{grid-column:3 / span 1;grid-row:2}
+  .box[data-mode="bento"] .c4{grid-column:4 / span 1;grid-row:2}
+  .box[data-mode="bento"] .c4 strong{font-size:13px}
+  .box[data-mode="uniform"]{grid-template-columns:repeat(2,1fr);grid-auto-rows:84px}
+  .box[data-mode="uniform"] .c1 .big{font-size:var(--fs-1)}
+  .box[data-mode="uniform"] .c1 .sub{display:none}
+  .box[data-mode="ragged"]{grid-template-columns:repeat(4,1fr);grid-auto-rows:84px;gap:14px 6px}
+  .box[data-mode="ragged"] .c1{grid-column:1 / span 2;grid-row:1 / span 2;background:color-mix(in srgb,var(--acc) 10%,var(--bg));border-color:color-mix(in srgb,var(--acc) 30%,var(--hair))}
+  .box[data-mode="ragged"] .c1 .big{font-size:2.1rem;color:var(--acc)}
+  .box[data-mode="ragged"] .c2{grid-column:3 / span 2;grid-row:1}
+  .box[data-mode="ragged"] .c3{grid-column:3 / span 1;grid-row:2;height:56px}
+  .box[data-mode="ragged"] .c4{display:none}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.bg')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const box = q('[data-box]');
+    const draw = (mode: string) => {
+      box.dataset.mode = mode;
+      const st = q('[data-s]');
+      if (mode === 'bento') {
+        q('[data-r1]').textContent = L.rBento;
+        st.textContent = '✓ ' + L.ok;
+        st.className = 'st good';
+      } else if (mode === 'uniform') {
+        q('[data-r1]').textContent = L.rUniform;
+        st.textContent = '✕ ' + L.badUniform;
+        st.className = 'st bad';
+      } else {
+        q('[data-r1]').textContent = L.rRagged;
+        st.textContent = '✕ ' + L.badRagged;
+        st.className = 'st bad';
+      }
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw(b.dataset.m!);
+      };
+    }
+    draw('bento');
+  }
+</script>

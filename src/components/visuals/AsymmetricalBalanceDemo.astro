@@ -1,0 +1,165 @@
+---
+/** Interactive: demonstrates asymmetrical balance via visual lever physics (visual weight × distance from the central axis). Users can switch presets or slide the heavy visual anchor closer to or further from the centre to tip or level the balance beam. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      sym: '对称居中',
+      unbal: '失衡（右侧过重）',
+      asym: '不对称平衡',
+      slider: '右侧视觉锚点距中心距离',
+      title: '用视觉重量平衡版面',
+      body: '左侧用较大面积的浅色文字与留白，右侧用更紧凑的高对比深色色块，靠力臂调节让两侧重心持平。',
+      stat: '42%',
+      statLbl: '留存提升',
+      leftM: '左侧力矩',
+      rightM: '右侧力矩',
+      okAsym: '形态不对称，但左右视觉力矩平衡',
+      okSym: '左右完全对称（稳重但偏呆板）',
+      badRight: '右侧视觉重量过大且偏外，画面向右倾倒',
+      badLeft: '重块贴得太近，画面反而向左偏',
+    }
+  : {
+      sym: 'Symmetrical',
+      unbal: 'Unbalanced',
+      asym: 'Asymmetrical balance',
+      slider: 'Heavy block distance from centre',
+      title: 'Counterbalance visual weight',
+      body: 'A wider, lighter text column on the left balances a smaller, darker visual block pulled closer to the fulcrum on the right.',
+      stat: '42%',
+      statLbl: 'Retention lift',
+      leftM: 'Left moment',
+      rightM: 'Right moment',
+      okAsym: 'Different shapes, equal visual torque around the centre',
+      okSym: 'Mirrored weights (stable, but static)',
+      badRight: 'Heavy block sits too far right; the frame tips',
+      badLeft: 'Heavy block sits too close; the frame leans left',
+    };
+---
+<div class="ab" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="canvas" data-canvas aria-hidden="true">
+      <div class="axis"></div>
+      <div class="left" data-left>
+        <strong class="hd">{L.title}</strong>
+        <p class="bd">{L.body}</p>
+        <div class="bars"><span></span><span class="s"></span></div>
+      </div>
+      <div class="right" data-right>
+        <div class="mass" data-mass>
+          <strong>{L.stat}</strong>
+          <span>{L.statLbl}</span>
+        </div>
+      </div>
+    </div>
+    <div class="beam-wrap" aria-hidden="true">
+      <div class="beam" data-beam></div>
+      <div class="fulcrum"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="sym" aria-pressed="false">{L.sym}</button>
+        <button type="button" data-m="unbal" aria-pressed="false">{L.unbal}</button>
+        <button type="button" data-m="asym" aria-pressed="true">{L.asym}</button>
+      </div>
+      <label class="rng">
+        <span>{L.slider}</span>
+        <input type="range" min="14" max="86" value="44" data-dist />
+      </label>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .canvas{position:relative;width:100%;max-width:500px;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--hair);border-radius:10px;overflow:hidden;box-sizing:border-box}
+  .axis{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:1px dashed color-mix(in srgb,var(--ink) 22%,transparent);pointer-events:none}
+  .left{position:absolute;left:24px;top:50%;transform:translateY(-50%);width:42%;display:flex;flex-direction:column;gap:8px;transition:all .2s}
+  .hd{font:700 var(--fs-0)/1.25 var(--font-sans);color:var(--ink)}
+  .bd{margin:0;font:400 12px/1.45 var(--font-sans);color:var(--mute)}
+  .bars{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+  .bars span{height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);width:88%}
+  .bars span.s{width:60%}
+  .right{position:absolute;left:50%;right:18px;top:0;bottom:0;pointer-events:none}
+  .mass{position:absolute;top:50%;transform:translate(-50%,-50%);width:112px;height:112px;border-radius:12px;background:var(--acc);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:left .15s,width .2s,height .2s}
+  .mass strong{font:700 1.6rem/1 var(--font-sans);font-variant-numeric:tabular-nums}
+  .mass span{font:500 11px/1.2 var(--font-sans);opacity:.9}
+  .canvas[data-mode="sym"] .left{left:50%;top:32%;transform:translate(-50%,-50%);width:74%;align-items:center;text-align:center}
+  .canvas[data-mode="sym"] .bars{display:none}
+  .canvas[data-mode="sym"] .right{left:0;right:0}
+  .canvas[data-mode="sym"] .mass{top:72%;left:50%!important;width:160px;height:56px;flex-direction:row;gap:10px}
+  .beam-wrap{display:flex;flex-direction:column;align-items:center;width:220px}
+  .beam{width:100%;height:4px;border-radius:2px;background:var(--ink);transition:transform .2s}
+  .fulcrum{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:10px solid var(--mute);margin-top:2px}
+  .rng{display:flex;flex-direction:column;gap:4px;color:var(--mute);min-width:180px}
+  .rng input{accent-color:var(--acc);margin:0}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;flex-basis:100%}
+  .cnt b{color:var(--ink)}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+  @media(prefers-reduced-motion:reduce){.left,.mass,.beam{transition:none}}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ab')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const canvas = q('[data-canvas]');
+    const mass = q('[data-mass]');
+    const beam = q('[data-beam]');
+    const slider = root.querySelector<HTMLInputElement>('[data-dist]')!;
+    let mode = 'asym';
+
+    const draw = () => {
+      canvas.dataset.mode = mode;
+      const dist = Number(slider.value);
+      mass.style.left = `${dist}%`;
+      slider.disabled = mode === 'sym';
+
+      if (mode === 'sym') {
+        beam.style.transform = 'rotate(0deg)';
+        q('[data-r1]').innerHTML = `${L.leftM} <b>50</b> · ${L.rightM} <b>50</b>`;
+        const st = q('[data-s]');
+        st.textContent = '✓ ' + L.okSym;
+        st.className = 'st good';
+        return;
+      }
+
+      // Left column has wider area (lower density) at fixed centroid; right block has higher density × adjustable lever arm
+      const leftTorque = 44;
+      const rightTorque = Math.round(dist * 1.0);
+      const diff = rightTorque - leftTorque;
+      const deg = Math.max(-14, Math.min(14, diff * 0.35));
+      beam.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+      q('[data-r1]').innerHTML = `${L.leftM} <b>${leftTorque}</b> · ${L.rightM} <b>${rightTorque}</b>`;
+      const st = q('[data-s]');
+      if (Math.abs(diff) <= 8) {
+        st.textContent = '✓ ' + L.okAsym;
+        st.className = 'st good';
+      } else if (diff > 8) {
+        st.textContent = '✕ ' + L.badRight;
+        st.className = 'st bad';
+      } else {
+        st.textContent = '✕ ' + L.badLeft;
+        st.className = 'st bad';
+      }
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        mode = b.dataset.m!;
+        if (mode === 'asym') slider.value = '44';
+        if (mode === 'unbal') slider.value = '82';
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      };
+    }
+    slider.addEventListener('input', () => {
+      mode = Math.abs(Number(slider.value) - 44) <= 8 ? 'asym' : 'unbal';
+      root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.m === mode)));
+      draw();
+    });
+    draw();
+  }
+</script>

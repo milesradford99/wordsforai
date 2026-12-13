@@ -1,0 +1,83 @@
+---
+term: neo-brutalism
+zh: 新粗野主义
+discipline: design-styles
+aliases: [neubrutalism, neobrutalism, Gumroad style]
+summary: A high-contrast graphic style defined by ==thick solid dark borders, zero-blur hard offset shadows, flat saturated colour fills, and chunky typography==—making every structural boundary unmistakably visible.
+lever: [pattern]
+typical: 2–3 px solid black border; 4–6 px hard shadow (0 px blur); 0–4 px corners; 2–3 flat bold colours
+family: expressive high-contrast styles
+visuals: [interactive]
+symptoms:
+  - AI output looks like the same soft, pastel, rounded SaaS template as every other site
+  - asking for "bold and edgy" produces dark neon cyber gradients instead of crisp graphic punch
+  - cards and buttons feel overly polite and forgettable on indie, creative, or launch decks
+  - trying to make a raw brutalist look accidentally destroys layout order and readability
+related: [bauhaus, flat-design, swiss-style, modular-grid]
+sources:
+  - title: "Nielsen Norman Group, “Neobrutalism: Definition and Best Practices” (2025)"
+    url: https://www.nngroup.com/articles/neobrutalism/
+    note: defining traits (thick borders, stark 0-blur solid offset shadows, bright high-contrast colours, bold typography), Gumroad & Figma examples, and usability/palette limits (2–3 bold colours, 24–32 px padding)
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import NeoBrutalismDemo from '../../../components/visuals/NeoBrutalismDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Compare a polite Soft SaaS card against Neo-brutalism—hover or press the button to feel the zero-blur offset shadow." flush>
+  <NeoBrutalismDemo />
+</Figure>
+
+## What it is
+
+Tell an AI to design a memorable launch deck or product page and “make it stand out,” and it usually adds glowing dark-mode gradients or oversized rounded cards that look identical to every other startup template.
+
+**Neo-brutalism** (also spelled **neubrutalism**) rejects soft polish completely.<Cite n={1} /> Every card, badge, and button gets a **thick solid dark outline** (2–3 px `#111`), a **stark, unblurred offset drop shadow** (`4px 4px 0 #111`—zero blur), **flat high-saturation colour fills** (no gradients), **sharp or barely rounded corners** (0–4 px), and **chunky grotesque or monospace headings**.<Cite n={1} /> Popularised by brands like Gumroad and Figma, it pairs the raw honesty of brutalism with modern grid order and cheerful high-contrast colour.<Cite n={1} />
+
+<Callout title="Bold boundaries still need breathing room">Thick borders and bright fills raise visual density fast. Nielsen Norman Group recommends capping the palette at **2–3 bold colours** on a calm cream or white base and using generous **24–32 px padding** so the layout stays scannable rather than overwhelming.<Cite n={1} /></Callout>
+
+## Where the name comes from
+
+The name descends from mid-century **Brutalist architecture** (*béton brut*, raw unfinished concrete) and early raw-HTML “web brutalism.”<Cite n={1} /> Adding **neo-** marks the 2020s digital revival that keeps stark, unpolished structural lines while restoring grid discipline, bright flat palettes, and clear usability.<Cite n={1} />
+
+## Numbers
+
+| Element | Typical value | Note |
+|---|---|---|
+| Border stroke | **2–3 px solid `#111`** | Consistent stroke weight across cards, badges, and buttons.<Cite n={1} /> |
+| Hard offset shadow | **`4px 4px 0 #111`** (up to 6 px) | Blur radius must be **0 px**; buttons translate into their shadow on hover/press.<Cite n={1} /> |
+| Corner radius | **0–4 px** | Sharp or near-sharp corners; never soft 20 px pills. |
+| Palette & padding | **2–3 bold hues** · **24–32 px** padding | Keeps high-contrast surfaces legible and prevents visual overload.<Cite n={1} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="raw web brutalism" field="anti-design precursor">Raw brutalism deliberately looks unstyled or broken (bare HTML, default blue links, chaotic tables). Neo-brutalism uses strict grids, intentional colour, and clear UX.<Cite n={1} /></Card>
+  <Card term="Bauhaus" field="modernist geometric ancestor" href="../bauhaus/">Bauhaus uses flat unshaded primary shapes without outlines or offset shadows; neo-brutalism wraps every component in thick black borders and hard shadows.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Adding blur to the shadow** — even `4px 4px 6px #111` breaks the crisp graphic print feel; blur must stay strictly `0`.
+2. **Pairing bright hues with poor text contrast** — white text on bright yellow or cyan fails WCAG contrast; keep text pure dark ink (`#111`) on bright pastel/saturated fills.<Cite n={1} />
+3. **Making every block shout** — using five neon colours on one slide leaves no focal point; leave the page background neutral cream/white and cap accents at 2–3 hues.<Cite n={1} />
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Inspect every box shadow value | <span class="ok">✓</span> solid dark colour with `0px` blur radius (e.g. `4px 4px 0 #111`) |
+| Check borders and gradients | <span class="ok">✓</span> uniform 2–3 px solid dark outlines; 0 gradients |
+| Measure text contrast on coloured fills | <span class="ok">✓</span> ≥ 4.5:1 (dark ink on bright fills, or high-contrast white on deep fills) |
+| Count distinct saturated accent colours on one slide or screen | <span class="ok">✓</span> ≤ 3 bold hues against a neutral cream or white canvas |
+| Inspect shadow blur or pastel soft borders | <span class="no">✕</span> blurred drop shadows or 1 px faint grey borders |
+
+## Say it to an AI
+
+<Prompt vague="Make this launch deck look bold, edgy, and completely different from generic SaaS templates.">
+Style this layout in Neo-brutalism: use a warm cream background (`#fff8e7`) with `#111` ink and at most 2 flat saturated accent fills (zero gradients). Give every card and button a uniform `2.5px solid #111` border, sharp `2px` corners, and a zero-blur hard offset shadow (`5px 5px 0 #111`), with buttons translating into their shadow on hover/active. Pair chunky bold grotesque headings with clean readable body copy, generous 24–32 px padding, and verify ≥ 4.5:1 text contrast on every coloured fill.
+</Prompt>

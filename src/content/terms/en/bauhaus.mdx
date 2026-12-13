@@ -1,0 +1,84 @@
+---
+term: Bauhaus
+zh: 包豪斯风格
+discipline: design-styles
+aliases: [Bauhaus style, Bauhaus graphic design, modernist geometric style]
+summary: A foundational modernist design language built from ==basic geometric primitives (circle, triangle, square), primary colours (red, yellow, blue) with black and white, geometric sans-serif type, and zero ornament==.
+lever: [pattern]
+typical: red/yellow/blue + black/white; circle, triangle & square primitives; geometric sans; 0 gradients or shadows
+family: modernist design systems
+visuals: [interactive]
+symptoms:
+  - AI produces generic gradient decks when asked for something "artistic and modern"
+  - decorative illustrations clutter the slide instead of reinforcing structure
+  - brand or poster slides need bold geometric impact without looking childish
+  - asking for "minimal geometric" yields bland grey boxes with no visual anchor
+related: [swiss-style, modular-grid, asymmetrical-balance]
+sources:
+  - title: Wikipedia, “Bauhaus”
+    url: https://en.wikipedia.org/wiki/Bauhaus
+    note: founded by Walter Gropius (1919–1933); harmony of form and function, absence of ornamentation, simple geometric forms
+  - title: Wikipedia, “International Typographic Style”
+    url: https://en.wikipedia.org/wiki/International_Typographic_Style
+    note: Bauhaus principles of geometric purity, absence of ornament, and "form follows function" as direct precursor to Swiss Style
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import BauhausDemo from '../../../components/visuals/BauhausDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Compare a generic gradient-and-shadow slide against a Bauhaus composition driven by primary colour blocks and geometric primitives." flush>
+  <BauhausDemo />
+</Figure>
+
+## What it is
+
+Ask an AI for a “modern geometric presentation,” and it usually adds soft purple gradients, translucent floating blobs, and rounded cards. None of those carry the crisp architectural punch of real geometric modernism.
+
+**Bauhaus** reduces every visual decision to elementary building blocks: **basic geometric primitives** (circles, triangles, squares, and thick structural bars), a disciplined palette of **primary red, yellow, and blue** anchored by black and off-white, **geometric sans-serif typography**, and asymmetric layouts built around the principle that **form follows function**.<Cite n={1} /><Cite n={2} /> Every shape does structural work—framing a focal area, dividing sections, or directing the eye—with zero decorative textures, bevels, or soft drop shadows.<Cite n={1} />
+
+<Callout title="Restraint makes primary colours work">Using red, yellow, and blue at equal saturation across the whole slide looks like a toy box. Keep 70%+ of the canvas clean off-white or black, and let one or two crisp geometric primitives carry the primary accents.</Callout>
+
+## Where the name comes from
+
+Founded by architect Walter Gropius in Weimar in 1919 (and later operating in Dessau and Berlin until 1933), the **Staatliches Bauhaus** (literally “building house”) united fine art, industrial craft, architecture, and typography.<Cite n={1} /> Faculty such as Wassily Kandinsky, Paul Klee, László Moholy-Nagy, and Herbert Bayer turned elementary shape and colour theory into a visual grammar that still underpins modern graphic design.<Cite n={1} />
+
+## Structural rules
+
+- **Elementary geometry**: construct visual anchors from circles, triangles, rectangles, and solid rules—no organic blobs or hand-drawn flourishes.<Cite n={1} />
+- **Primary palette + high-contrast ink**: black and off-white/cream as the base, punctuated by flat red, yellow, and blue (never muddy pastels or multi-stop gradients).
+- **Geometric sans-serif type**: circular-bowl sans-serifs (such as Futura or Avant Garde) set bold and tight, often paired with strong vertical or diagonal rules.
+- **Flat, unshaded surfaces**: 0 drop shadows, 0 glossy reflections, crisp edges throughout.<Cite n={1} />
+
+## Easily confused
+
+<Cards>
+  <Card term="Swiss Style" field="post-war grid descendant" href="../swiss-style/">Swiss Style grew directly out of Bauhaus, replacing expressive primary-colour geometry with ultra-objective photography, strict 12-column grids, and usually a single accent colour.</Card>
+  <Card term="neo-brutalism" field="raw outlined web style" href="../neo-brutalism/">Neo-brutalism wraps every box in thick black strokes and hard offset drop shadows; Bauhaus uses pure flat overlapping geometry without offset shadows.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Turning the slide into a circus of shapes** — scattering twelve circles and triangles across every corner leaves no breathing room for the message.
+2. **Adding gradients or soft shadows to geometric shapes** — the instant a flat Bauhaus circle gets a drop shadow, it turns into generic PowerPoint clipart.
+3. **Putting yellow text on white** — primary yellow fails contrast for text; reserve yellow for solid geometric fills with black ink on top.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Audit the colour palette | <span class="ok">✓</span> off-white/black base + flat primary red, yellow, and/or blue only (0 gradients) |
+| Inspect graphic elements | <span class="ok">✓</span> built strictly from circles, triangles, squares, and solid rules |
+| Check shadows and surface effects | <span class="ok">✓</span> 0 drop shadows, 0 blur, 0 decorative textures |
+| Check text contrast on coloured shapes | <span class="ok">✓</span> ≥ 4.5:1 (e.g. black ink on yellow, white ink on dark blue or red) |
+| Measure neutral background share | <span class="no">✕</span> primary fills cover > 50% of the canvas so the slide feels loud |
+
+## Say it to an AI
+
+<Prompt vague="Give this deck an artistic, bold geometric look.">
+Style this presentation in classic Bauhaus graphic design: use an off-white background with black ink and flat primary accents (red, yellow, blue) kept under 25% of the canvas area. Build all visual anchors from clean geometric primitives (circles, triangles, squares, and thick black rules) paired with bold geometric sans-serif headings in an asymmetric layout. Use zero gradients, zero drop shadows, and ensure every text-on-colour pair meets ≥ 4.5:1 contrast.
+</Prompt>

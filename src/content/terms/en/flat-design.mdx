@@ -1,0 +1,80 @@
+---
+term: flat design
+zh: 扁平化设计
+discipline: design-styles
+aliases: [flat UI, flat 2.0, semi-flat design, Metro style]
+summary: A 2D visual language that strips away ==3D bevels, glossy gradients, and realistic textures== in favour of crisp colour planes, vector icons, and clear typography—while preserving subtle signifiers so buttons still look clickable.
+lever: [pattern]
+typical: 0 bevels or realistic textures; crisp 2D colour planes; subtle elevation or borders on interactive controls (Flat 2.0)
+family: digital interface styles
+visuals: [interactive]
+symptoms:
+  - slides and charts look dated with 3D extruded bars, bevels, and heavy drop shadows
+  - AI adds faux-glossy buttons or overly ornate clip-art icons
+  - conversely, making everything ultra-flat makes buttons indistinguishable from static labels
+  - icons and graphics blur or look heavy when scaled across screen sizes
+related: [data-ink-ratio, swiss-style, signifier, tonal-elevation]
+sources:
+  - title: Wikipedia, “Flat design”
+    url: https://en.wikipedia.org/wiki/Flat_design
+    note: definition vs skeuomorphism; history from Swiss Style to Microsoft Metro, Apple iOS 7, and Material Design; 2017 NN/G usability finding (22% slower on pure flat UIs)
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import FlatDesignDemo from '../../../components/visuals/FlatDesignDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Compare Skeuomorphic 3D chrome, Ultra-flat (where buttons blur into static tags), and Flat 2.0." flush>
+  <FlatDesignDemo />
+</Figure>
+
+## What it is
+
+Default office templates and older UI mockups often try to look “polished” by simulating physical depth everywhere—3D pie charts, bevelled rectangles, glossy button highlights, and heavy drop shadows. All that simulated lighting adds visual noise without adding a single bit of information.
+
+**Flat design** strips away skeuomorphic 3D decoration in favour of clean two-dimensional shapes, solid colour planes, crisp vector icons, and strong typographic hierarchy.<Cite n={1} /> Influenced directly by Swiss Style and Bauhaus, it scales sharply at any screen resolution and lets data and copy take centre stage.<Cite n={1} />
+
+<Callout title="Avoid ultra-flat on interactive UI">When flat design removes every border, fill contrast, and elevation cue from buttons, users can no longer tell what is clickable. A 2017 Nielsen Norman Group study found that users were **22% slower** on average with purely flat interfaces.<Cite n={1} /> Modern **Flat 2.0 (semi-flat)** keeps 2D surfaces clean while using clear solid fills, borders, or subtle shadows as click signifiers.</Callout>
+
+## Where the name comes from
+
+After a decade of realistic skeuomorphism (leather calendars, glossy glass buttons), Microsoft’s Zune and Windows Phone **Metro** (2010), Apple’s **iOS 7** (2013), and Google’s **Material Design** (2014) pushed mainstream software into flat and semi-flat 2D languages.<Cite n={1} />
+
+## Key rules
+
+- **Zero faux 3D**: remove 3D chart extrusions, embossed bevels, glossy top-half gradients, and realistic paper/metal textures.<Cite n={1} />
+- **Clean 2D separation**: separate sections with solid colour contrast, whitespace, or quiet 1 px hairlines instead of heavy drop shadows.
+- **Crisp vector iconography**: use simple, uniform-stroke 2D vector icons rather than shaded 3D illustrations.
+- **Keep signifiers on controls**: in interactive apps (unlike static slides), buttons must stay visually distinct from passive badges via solid accent fills, clear borders, or subtle elevation.<Cite n={1} />
+
+## Easily confused
+
+<Cards>
+  <Card term="data-ink ratio" field="information efficiency metric" href="../data-ink-ratio/">Data-ink ratio is a metric for erasing non-data decoration from charts and tables; flat design is the broader 2D visual language across slides, icons, and interfaces.</Card>
+  <Card term="glassmorphism" field="translucent layered style" href="../glassmorphism/">Glassmorphism adds frosted backdrop blur and floating Z-depth over vivid backgrounds, moving away from opaque flat planes.<Cite n={1} /></Card>
+</Cards>
+
+## Common mistakes
+
+1. **Making buttons look identical to status pills** — removing borders and contrast differences turns every interactive control into a guessing game.<Cite n={1} />
+2. **Leaving 3D effects inside charts** — flattening the slide background while leaving 3D bevelled bar charts looks inconsistent and dated.
+3. **Confusing flat with colourless** — flat design relies on crisp, deliberate colour contrast and typography to replace the hierarchy that shadows used to provide.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Audit charts, cards, and icons for 3D effects | <span class="ok">✓</span> 0 bevels, 0 glossy gradients, 0 3D chart extrusions, 0 photorealistic surface textures |
+| Inspect icon set | <span class="ok">✓</span> flat 2D vector shapes with consistent stroke weight |
+| Compare clickable buttons against static badges (in interactive UI) | <span class="ok">✓</span> unmistakable visual distinction (solid fill, clear border, or subtle shadow) |
+| Check whether every surface blends together without depth | <span class="no">✕</span> buttons and static labels share identical flat styling |
+
+## Say it to an AI
+
+<Prompt vague="Remove the outdated 10-year-old template look and make the charts and UI look modern.">
+Redesign these slides and charts in clean Flat 2.0 design: eliminate all 3D chart effects, embossed bevels, glossy button gradients, and heavy black drop shadows. Use crisp 2D solid colour planes, uniform flat vector icons, and typographic scale to separate hierarchy—and for any interactive controls, keep clear button signifiers (solid accent fill or distinct border) so clickable elements never blend into static tags.
+</Prompt>

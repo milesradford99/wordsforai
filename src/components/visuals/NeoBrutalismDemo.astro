@@ -1,0 +1,92 @@
+---
+/** Interactive: compares a Soft SaaS card (subtle hairlines, blurred shadow, rounded pill) against Neo-brutalism (thick solid black border, zero-blur hard offset shadow, high-contrast flat fills, sharp corners, press-into-shadow tactile button). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      soft: '柔和 SaaS 风',
+      nb: '新粗野主义',
+      tag: 'NEW RELEASE',
+      title: '把结构直接画在明面上',
+      body: '粗黑实线边框 + 0 模糊硬偏移阴影 + 高饱和纯色平铺，不靠柔光渐变讨好眼球。',
+      btn: '按住体验硬阴影',
+      rNb: '2.5px 实黑边框 · 5px 5px 0 硬阴影（0 模糊） · 高饱和平铺色 · 直角/微圆角',
+      rSoft: '1px 淡灰边框 · 大半径柔光阴影 · 浅色温和按钮，和大多数网页长一个样',
+      ok: '辨识度极强，按钮边界与状态反馈毫不含糊',
+      bad: '安全温和，但容易和千篇一律的模板融为一体',
+    }
+  : {
+      soft: 'Soft SaaS',
+      nb: 'Neo-brutalism',
+      tag: 'NEW RELEASE',
+      title: 'Make structure unmistakably visible',
+      body: 'Thick solid outlines, zero-blur offset shadows, and flat saturated fills—no gradients or soft polish.',
+      btn: 'Press button',
+      rNb: '2.5 px solid black border · 5px 5px 0 hard shadow (0 blur) · flat saturated fill · sharp corners',
+      rSoft: '1 px pale border · blurred drop shadow · muted pill button indistinguishable from generic templates',
+      ok: 'Unmistakable boundaries and tactile press-into-shadow interaction',
+      bad: 'Polite and safe, but blends into every generic SaaS template',
+    };
+---
+<div class="nb" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="card" data-card data-mode="nb">
+      <span class="tag">{L.tag}</span>
+      <strong class="hd">{L.title}</strong>
+      <p class="bd">{L.body}</p>
+      <button type="button" class="act">{L.btn}</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="soft" aria-pressed="false">{L.soft}</button>
+        <button type="button" data-m="nb" aria-pressed="true">{L.nb}</button>
+      </div>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;justify-content:center;padding:28px 24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .card{width:100%;max-width:360px;background:#fff8e7;color:#111;border:2.5px solid #111;border-radius:2px;box-shadow:6px 6px 0 #111;padding:18px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;box-sizing:border-box}
+  .tag{font:800 10px/1 var(--font-mono);letter-spacing:.06em;padding:4px 8px;background:#ffe14d;color:#111;border:2px solid #111}
+  .hd{font:800 var(--fs-1)/1.15 var(--font-sans);letter-spacing:-.02em;color:#111}
+  .bd{margin:0;font:500 12.5px/1.5 var(--font-sans);color:#222}
+  .act{font:800 12px/1 var(--font-sans);padding:10px 16px;background:#ff7ab6;color:#111;border:2.5px solid #111;border-radius:2px;box-shadow:4px 4px 0 #111;cursor:pointer;transition:transform .08s,box-shadow .08s}
+  .act:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
+  .act:active{transform:translate(4px,4px);box-shadow:0 0 0 #111}
+  /* Soft SaaS mode */
+  .card[data-mode="soft"]{background:var(--bg);color:var(--ink);border:1px solid var(--hair);border-radius:14px;box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 8%,transparent)}
+  .card[data-mode="soft"] .tag{background:var(--tint);color:var(--acc);border:0;border-radius:999px;font-weight:600}
+  .card[data-mode="soft"] .hd{color:var(--ink);font-weight:650}
+  .card[data-mode="soft"] .bd{color:var(--mute);font-weight:400}
+  .card[data-mode="soft"] .act{background:var(--acc);color:var(--on-acc);border:0;border-radius:999px;box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 30%,transparent);font-weight:600}
+  .card[data-mode="soft"] .act:hover,.card[data-mode="soft"] .act:active{transform:none;box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 30%,transparent)}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+  @media(prefers-reduced-motion:reduce){.act{transition:none}}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.nb')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const card = q('[data-card]');
+    const draw = (mode: string) => {
+      card.dataset.mode = mode;
+      const ok = mode === 'nb';
+      q('[data-r1]').textContent = ok ? L.rNb : L.rSoft;
+      const st = q('[data-s]');
+      st.textContent = (ok ? '✓ ' : '✕ ') + (ok ? L.ok : L.bad);
+      st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw(b.dataset.m!);
+      };
+    }
+    draw('nb');
+  }
+</script>

@@ -1,0 +1,137 @@
+---
+/** Interactive: frosted-glass panel over either a vivid colour-blob background or a flat grey background, with live controls for backdrop blur (px), fill opacity (%), and the 1 px light-catching border. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      vivid: '多彩明暗背景',
+      flat: '纯灰单色背景',
+      blur: '背景模糊',
+      alpha: '填充不透明度',
+      edge: '1px 高光细边',
+      kicker: 'SPATIAL CARD',
+      title: '磨砂玻璃层次',
+      body: '半透明填充 + 背景模糊 + 1px 亮色细边，让前景浮在多彩背景之上而不挡死底层语境。',
+      ok: '磨砂质感清晰且文字对比度安全',
+      badFlat: '底层没有色彩或明暗变化，毛玻璃效果完全看不出来',
+      badBlur: '模糊值过低，底层图形边缘直接干扰文字阅读',
+      badAlpha: '填充透明度过高，明亮背景会穿透降低文字对比度',
+    }
+  : {
+      vivid: 'Vivid backdrop',
+      flat: 'Flat grey backdrop',
+      blur: 'Backdrop blur',
+      alpha: 'Fill opacity',
+      edge: '1 px light edge',
+      kicker: 'SPATIAL CARD',
+      title: 'Frosted glass layer',
+      body: 'Translucent fill, background blur, and a 1 px light-catching border separate layers without hiding context.',
+      ok: 'Frosted depth is clearly visible while text stays legible',
+      badFlat: 'On a flat monochrome backdrop, background blur is invisible',
+      badBlur: 'Blur is too low—sharp background shapes interfere with text',
+      badAlpha: 'Fill opacity is too low to protect text contrast across bright spots',
+    };
+---
+<div class="gl" data-l={JSON.stringify(L)}>
+  <div class="stage" data-stage data-bg="vivid">
+    <div class="orb o1" aria-hidden="true"></div>
+    <div class="orb o2" aria-hidden="true"></div>
+    <div class="orb o3" aria-hidden="true"></div>
+    <div class="pane" data-pane aria-hidden="true">
+      <span class="kicker">{L.kicker}</span>
+      <strong class="hd">{L.title}</strong>
+      <p class="bd">{L.body}</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="vivid" aria-pressed="true">{L.vivid}</button>
+        <button type="button" data-m="flat" aria-pressed="false">{L.flat}</button>
+      </div>
+      <label class="rng">
+        <span>{L.blur}: <b data-bv>14px</b></span>
+        <input type="range" min="0" max="28" value="14" data-blur />
+      </label>
+      <label class="rng">
+        <span>{L.alpha}: <b data-av>22%</b></span>
+        <input type="range" min="4" max="60" value="22" data-alpha />
+      </label>
+      <label class="chk"><input type="checkbox" data-edge checked />{L.edge}</label>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{position:relative;display:flex;justify-content:center;align-items:center;padding:34px 24px;min-height:210px;overflow:hidden;background:#0f172a}
+  .orb{position:absolute;border-radius:50%;pointer-events:none}
+  .o1{width:170px;height:170px;background:#ec4899;top:-30px;left:18%;opacity:.85}
+  .o2{width:190px;height:190px;background:#3b82f6;bottom:-45px;right:16%;opacity:.85}
+  .o3{width:110px;height:110px;background:#f59e0b;top:24%;left:46%;opacity:.78}
+  .stage[data-bg="flat"]{background:#334155}
+  .stage[data-bg="flat"] .orb{display:none}
+  .pane{position:relative;z-index:1;width:100%;max-width:340px;border-radius:16px;padding:18px 20px;color:#fff;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.28);box-sizing:border-box}
+  .kicker{font:700 10px/1 var(--font-mono);letter-spacing:.1em;opacity:.85}
+  .hd{font:700 var(--fs-1)/1.2 var(--font-sans)}
+  .bd{margin:0;font:400 12px/1.5 var(--font-sans);opacity:.92}
+  .rng{display:flex;flex-direction:column;gap:4px;color:var(--mute);min-width:130px;font-variant-numeric:tabular-nums}
+  .rng b{color:var(--ink)}
+  .rng input{accent-color:var(--acc);margin:0}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.gl')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const stage = q('[data-stage]');
+    const pane = q('[data-pane]');
+    const blurIn = root.querySelector<HTMLInputElement>('[data-blur]')!;
+    const alphaIn = root.querySelector<HTMLInputElement>('[data-alpha]')!;
+    const edgeIn = root.querySelector<HTMLInputElement>('[data-edge]')!;
+    let bg = 'vivid';
+
+    const draw = () => {
+      stage.dataset.bg = bg;
+      const blur = Number(blurIn.value);
+      const alpha = Number(alphaIn.value);
+      const hasEdge = edgeIn.checked;
+      q('[data-bv]').textContent = `${blur}px`;
+      q('[data-av]').textContent = `${alpha}%`;
+
+      pane.style.background = `rgba(15, 23, 42, ${(alpha / 100).toFixed(2)})`;
+      pane.style.backdropFilter = `blur(${blur}px) saturate(160%)`;
+      (pane.style as any).webkitBackdropFilter = `blur(${blur}px) saturate(160%)`;
+      pane.style.border = hasEdge ? '1px solid rgba(255, 255, 255, 0.32)' : '1px solid transparent';
+
+      q('[data-r1]').textContent = `backdrop-filter: blur(${blur}px) · fill alpha ${(alpha / 100).toFixed(2)} · border ${hasEdge ? '1px light' : 'none'}`;
+      const st = q('[data-s]');
+      if (bg === 'flat') {
+        st.textContent = '✕ ' + L.badFlat;
+        st.className = 'st bad';
+      } else if (blur < 8) {
+        st.textContent = '✕ ' + L.badBlur;
+        st.className = 'st bad';
+      } else if (alpha < 15) {
+        st.textContent = '✕ ' + L.badAlpha;
+        st.className = 'st bad';
+      } else {
+        st.textContent = '✓ ' + L.ok;
+        st.className = 'st good';
+      }
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        bg = b.dataset.m!;
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      };
+    }
+    blurIn.addEventListener('input', draw);
+    alphaIn.addEventListener('input', draw);
+    edgeIn.addEventListener('change', draw);
+    draw();
+  }
+</script>

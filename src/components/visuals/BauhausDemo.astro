@@ -1,0 +1,97 @@
+---
+/** Interactive: contrasts a generic decorated slide against Bauhaus graphic design (primary red/yellow/blue + black/white, basic geometric primitives—circle, triangle, rectangle—bold geometric sans-serif, asymmetric grid, zero gradients or shadows). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      gen: '普通装饰风',
+      bh: '包豪斯风格',
+      tag: 'WEIMAR · 1919',
+      title: '形式追随功能',
+      sub: '红黄蓝三原色 + 圆、方、三角基础几何形 + 几何无衬线字体，去掉一切多余装饰。',
+      rBh: '红黄蓝三原色 + 黑白 · 圆/方/三角基础几何 · 几何无衬线 · 0 阴影/渐变',
+      rGen: '柔光渐变底 + 圆角阴影卡 + 居中装饰图标，缺乏鲜明几何张力',
+      ok: '几何原形与三原色直接构建视觉焦点，醒目且克制',
+      bad: '过渡柔和、缺少结构骨感，容易淹没在常规模板里',
+    }
+  : {
+      gen: 'Generic decorated',
+      bh: 'Bauhaus',
+      tag: 'WEIMAR · 1919',
+      title: 'Form follows function',
+      sub: 'Primary red, yellow, and blue paired with circles, triangles, and rectangles—zero decorative ornament.',
+      rBh: 'Primary red/yellow/blue + black/white · Basic geometric primitives · Geometric sans · 0 shadows',
+      rGen: 'Soft gradient backdrop · Rounded shadow card · Centred generic composition',
+      ok: 'Pure geometry and primary colour blocks create instant structural tension',
+      bad: 'Soft gradients and rounded chrome dilute the geometric clarity',
+    };
+---
+<div class="bh" data-l={JSON.stringify(L)}>
+  <div class="stage">
+    <div class="slide" data-slide data-mode="bh" aria-hidden="true">
+      <div class="geo">
+        <span class="circ"></span>
+        <span class="sq"></span>
+        <span class="tri"></span>
+        <span class="bar"></span>
+      </div>
+      <div class="copy">
+        <span class="tag">{L.tag}</span>
+        <strong class="hd">{L.title}</strong>
+        <p class="sub">{L.sub}</p>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="gen" aria-pressed="false">{L.gen}</button>
+        <button type="button" data-m="bh" aria-pressed="true">{L.bh}</button>
+      </div>
+      <p class="cnt" aria-live="polite"><span data-r1></span><span class="st" data-s></span></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage{display:flex;justify-content:center;padding:24px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .slide{position:relative;width:100%;max-width:520px;aspect-ratio:16/9;background:var(--bg);border:2px solid var(--ink);padding:20px 24px;display:grid;grid-template-columns:5fr 7fr;gap:18px;box-sizing:border-box;overflow:hidden}
+  .geo{position:relative;display:flex;align-items:center;justify-content:center}
+  .circ{position:absolute;width:86px;height:86px;border-radius:50%;background:#d92d20;top:14px;left:8px}
+  .sq{position:absolute;width:72px;height:72px;background:#1d4ed8;bottom:14px;right:12px}
+  .tri{position:absolute;width:0;height:0;border-left:38px solid transparent;border-right:38px solid transparent;border-bottom:66px solid #eab308;bottom:26px;left:28px}
+  .bar{position:absolute;width:8px;height:100%;background:var(--ink);right:0;top:0}
+  .copy{display:flex;flex-direction:column;justify-content:center;gap:10px;padding-left:6px}
+  .tag{font:700 10px/1 var(--font-mono);letter-spacing:.12em;color:var(--ink)}
+  .hd{font:800 1.65rem/1.05 var(--font-sans);letter-spacing:-.03em;color:var(--ink)}
+  .sub{margin:0;font:400 12px/1.5 var(--font-sans);color:var(--mute)}
+  /* Generic mode */
+  .slide[data-mode="gen"]{border:1px solid var(--hair);border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 10%,var(--bg)),var(--bg))}
+  .slide[data-mode="gen"] .geo{display:none}
+  .slide[data-mode="gen"] .copy{padding:18px 22px;background:var(--bg);border:1px solid var(--hair);border-radius:12px;box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 10%,transparent);text-align:center;align-items:center;max-width:340px}
+  .slide[data-mode="gen"] .hd{font:600 1.2rem/1.25 var(--font-sans);letter-spacing:0}
+  .cnt{margin:0;color:var(--mute);display:flex;flex-direction:column;gap:2px;flex-basis:100%}
+  .st{font-weight:600}.st.good{color:var(--good)}.st.bad{color:var(--acc)}
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.bh')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const slide = q('[data-slide]');
+    const draw = (mode: string) => {
+      slide.dataset.mode = mode;
+      const ok = mode === 'bh';
+      q('[data-r1]').textContent = ok ? L.rBh : L.rGen;
+      const st = q('[data-s]');
+      st.textContent = (ok ? '✓ ' : '✕ ') + (ok ? L.ok : L.bad);
+      st.className = 'st ' + (ok ? 'good' : 'bad');
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) {
+      b.onclick = () => {
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw(b.dataset.m!);
+      };
+    }
+    draw('bh');
+  }
+</script>
