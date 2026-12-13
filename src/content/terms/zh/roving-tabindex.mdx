@@ -1,0 +1,67 @@
+---
+pos: 名词
+aliases: [roving tab index]
+summary: 在复合组件（列表、工具栏、标签页）内部管理键盘焦点：==始终只让当前激活的那一项持有 `tabindex="0"`==（整个组件只占 1 个 Tab 停靠点），方向键在内部同步移动 `tabindex="0"` 与真实焦点。
+typical: 每个复合组件只占 1 次 Tab
+family: 键盘焦点管理
+symptoms:
+  - 列表有五十条，按 Tab 要敲五十次才能跳到下一个区域
+  - 方向键能挪动高亮框，按回车却触发了别处的按钮
+  - Tab 切出去再切回列表，每次都重置回第一行
+  - 读屏器根本不播报方向键移到的那一行
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RovingTabindexDemo from '../../../components/visuals/RovingTabindexDemo.astro';
+
+<Figure n={1} kind="interactive" caption="先点“列表前按钮”，再用 Tab 和 ↑/↓（或 j/k）亲自试一遍，对比 1 次 Tab 和 5 次 Tab 的手感差异。" flush>
+  <RovingTabindexDemo />
+</Figure>
+
+## 这是什么
+
+让 AI 写一个像 Linear 那样支持键盘操作的任务列表、侧边栏或工具栏，结果通常掉进两个坑之一：要么给每一行都放 `<button>` 或 `tabindex="0"`，导致按 `Tab` 跨过一个 50 行的列表得连敲 50 下；要么只在 React state 里维护一个 `activeIndex` 画个高亮框，真实 DOM 焦点纹丝不动，读屏器、回车键和滚动入视全跟着失效。
+
+**漫游 Tab 索引（roving tabindex）**是 WAI-ARIA 定义的标准焦点模式：整个复合组件在页面 `Tab` 序列里只占**一个**停靠点——当前激活项设 `tabindex="0"`，同级其他项一律设 `tabindex="-1"`。<Cite n={1} /> 用户按方向键（或 `j`/`k`、`Home`/`End`）时，代码把旧项改成 `-1`、新项改成 `0`，并调用 `.focus()` 移动真实焦点。<Cite n={1} /> 等用户 `Tab` 离开再 `Shift+Tab` 回来，焦点自动落回刚才停住的那一行。<Cite n={3} />
+
+<Callout title="为什么是 `-1` 而不是直接删掉 `tabindex`">`tabindex="-1"` 会把元素移出顺序 `Tab` 键导航，但仍允许脚本通过 `element.focus()` 把焦点移过去，也支持鼠标点击聚焦；彻底删掉属性会让非原生交互元素无法获得焦点。<Cite n={2} /></Callout>
+
+## 实现要点
+
+1. **初始化**：默认激活项（通常是首项）设 `tabindex="0"`，其余同级项全部设 `tabindex="-1"`。<Cite n={1} />
+2. **内部移动**：监听 `ArrowDown`/`ArrowUp`（横向组件用左右键，外加 `Home`/`End`），把旧项改为 `-1`、目标项改为 `0` 并调用 `target.focus()`。<Cite n={1} />
+3. **鼠标点击同步**：用户用鼠标点选某一项时，同样把 `tabindex="0"` 同步迁过去，避免键鼠混用时焦点错位。
+4. **删除或筛选兜底**：如果当前持有 `tabindex="0"` 的那一项被删除或过滤掉，立刻把 `tabindex="0"` 交给相邻项，否则整个组件会彻底从键盘导航里消失。
+
+## 容易混淆
+
+<Cards>
+  <Card term="aria-activedescendant" field="替代 ARIA 模式">把真实焦点留在外层容器（如带搜索框的下拉组合框）上，用 `aria-activedescendant` 指向高亮项 ID。适合边打字边选的场景；普通列表、工具栏和标签页用漫游 Tab 索引更简单，而且浏览器会自动把焦点项滚入视口。<Cite n={1} /></Card>
+  <Card term="focus trap" field="焦点陷阱 · 模态框">把 `Tab` 键锁在打开的弹窗内部，防止焦点逃到背后页面。漫游 Tab 索引管的是组件*内部*导航，且允许按一次 `Tab` 顺畅离开。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **只改 `tabindex="0"` 忘了调用 `.focus()`**——这只改了“下次 Tab 停在哪”，当前焦点根本没动。
+2. **筛选或删除后组件里一个 `tabindex="0"` 都不剩**——键盘用户再也进不去这个列表。
+3. **在输入框里也拦截 `j`/`k`**——如果顺手加了 Vim 风格快捷键，必须判断焦点不在 `<input>`、`<textarea>` 或 `contenteditable` 内再触发。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 检查 `widget.querySelectorAll('[tabindex="0"]').length` | <span class="ok">✓</span> 恒等于 `1`，其余同级项均为 `tabindex="-1"` |
+| 从 20 行列表前的按钮连续按两次 `Tab` | <span class="ok">✓</span> 第 1 次进入列表，第 2 次直接跳到列表后的元素 |
+| 在列表内连按两次 `ArrowDown` | <span class="ok">✓</span> `document.activeElement` 落到第 3 项且其 `tabindex="0"` |
+| `Tab` 离开列表后再 `Shift+Tab` 返回 | <span class="ok">✓</span> 焦点回到第 3 项，而不是重置到第 1 项 |
+| 删除当前激活的那一行 | <span class="ok">✓</span> 相邻行立刻接管 `tabindex="0"`，列表仍可被 Tab 抵达 |
+
+## 怎么对 AI 说
+
+<Prompt vague="让这个任务列表支持上下键和键盘导航。">
+按 W3C WAI-ARIA APG 为任务列表实现漫游 Tab 索引（roving tabindex）：始终只让当前激活行保持 `tabindex="0"`，其余行全部设 `tabindex="-1"`，使整个列表只占 1 个 Tab 停靠点。监听 `ArrowUp`、`ArrowDown`、`Home`、`End`（非输入状态下兼容 `j`/`k`），同步迁移 `tabindex="0"` 并调用 `.focus()`。鼠标点击时也要更新 `tabindex="0"`；当激活行被删除或过滤时自动移交给相邻行，并补一条自动化测试验证 Tab 切出再 Shift+Tab 返回时焦点记忆不丢失。
+</Prompt>

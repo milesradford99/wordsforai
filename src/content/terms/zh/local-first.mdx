@@ -1,0 +1,72 @@
+---
+pos: 名词
+aliases: [local-first software]
+summary: 把==用户设备上的持久化本地存储当作读写主数据源==，所有交互先在本地瞬间完成，再由同步引擎在后台与服务端及其他设备收敛。
+typical: 本地读写 < 50 ms，断网刷新不丢数据
+family: 客户端状态与同步
+symptoms:
+  - 网速挺快，切页面和搜列表还是动不动就转圈
+  - 高铁或酒店 Wi-Fi 一抖，编辑直接报错卡死
+  - 断网时顺手刷新了页面，刚写的东西全没了
+  - 每个功能都要手写一遍 loading、缓存和重试逻辑
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LocalFirstDemo from '../../../components/visuals/LocalFirstDemo.astro';
+
+<Figure n={1} kind="interactive" caption="切到“断网”，点“+ 新建任务”，再点“模拟刷新页面”，对比本地优先与服务端优先谁能留住数据。" flush>
+  <LocalFirstDemo />
+</Figure>
+
+## 这是什么
+
+绝大多数 Web 应用只是远程数据库的一扇薄窗口。哪怕你给某个按钮加了乐观更新，换个视图、筛选列表或刷新页面依然要等网络来回——一旦断网，整个应用当场罢工。
+
+**本地优先（local-first）**由 Martin Kleppmann 与 Ink & Switch 研究团队在 2019 年提出，把数据流彻底倒过来：<Cite n={1} /> 应用先把工作区数据持久化在本地数据库（如 IndexedDB 或 SQLite），所有查询、搜索和修改都直接读写本地，在毫秒级完成且不转圈；后台同步引擎负责把变更队列通过增量推送给服务端，并合并协作者发来的更新。<Cite n={1} /><Cite n={2} />
+
+<Callout title="Linear 为什么在浏览器里像原生软件">Linear 的同步引擎会把活跃工作区缓存在本地，所有操作先改本地存储再经 WebSocket 异步同步——50 ms 以内的响应速度因此成为架构默认属性，而不是给每个接口单独做优化。<Cite n={2} /></Callout>
+
+## 落地要点
+
+- **UI 只读本地存储**：组件直接订阅本地数据库，不再散落零碎的 `fetch()` 请求与转圈态。
+- **持久化变更队列**：未同步的修改必须落盘到 IndexedDB / SQLite，不能只放在内存里，否则关标签页或离线刷新立刻丢失。
+- **可确定的冲突合并**：断网期间两人改了同一条记录的不同字段，重连时要按字段增量合并（如字段级 LWW、OT 或 CRDT），不能整条对象互相覆盖。
+- **可见的同步状态**：让用户一眼分辨哪些修改还在本地排队、哪些已确认落库。
+
+## 容易混淆
+
+<Cards>
+  <Card term="optimistic UI" field="乐观更新">只提前改了内存里的界面状态来掩盖单次接口延迟。断网刷新或切到没缓存的页面照样失败或转圈；本地优先则是所有读写都以持久化本地库为主。</Card>
+  <Card term="read-your-writes" field="读己之写">确保用户向分布式后端写入后，下一次读取能看到自己的最新结果。本地优先在本机天然满足读己之写，因为界面直接读本地库。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **只缓存在内存里**——把数据存在 React state 或请求缓存中，一离线刷新全清零。
+2. **重连时整条对象覆盖提交**——发完整 JSON 而不是字段级 delta，会把同事在你断网期间改的其他字段无声抹掉。
+3. **忘了本地库版本迁移**——用户的 IndexedDB / SQLite 会跨版本长期存活，不写好 schema 迁移逻辑会让老用户升级后直接打不开本地库。
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| DevTools 切到 Offline，新建、编辑并搜索任务 | <span class="ok">✓</span> 全部操作在 `< 50 ms` 内完成，无报错弹窗和转圈 |
+| 保持 Offline 状态刷新整个页面 | <span class="ok">✓</span> 刚才离线新建和修改的数据依然完整呈现 |
+| 恢复网络连接 | <span class="ok">✓</span> 待同步队列自动冲刷并与服务端一致 |
+| 本机离线改字段 A，另一端同时在线改同一条记录的字段 B | <span class="ok">✓</span> 重连同步后字段 A 与字段 B 的修改都被保留 |
+
+## 怎么对 AI 说
+
+<Prompt vague="把这个应用做快一点，最好断网也能用。">
+按本地优先（local-first）架构改造任务列表：用 IndexedDB 持久化工作区数据和待同步变更队列，所有列表读取、搜索和编辑都直接命中本地存储（控制在 50 ms 内，不弹 loading）。后台同步引擎携带幂等键按字段级增量（delta）推送队列，并合并服务端推送而不覆盖无关字段。界面上给出轻量的同步状态提示，并补一条测试验证在 DevTools Offline 状态下新建任务后刷新页面不丢失、恢复联网自动完成同步。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="Git" field="版本控制">提交、切分支、查历史全部在本地仓库瞬间完成，`git push` 和 `git pull` 只是与远端同步的独立步骤。</Card>
+</Cards>

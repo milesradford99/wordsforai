@@ -1,0 +1,158 @@
+---
+/** Interactive: compare HSL fixed-lightness pills against OKLCH fixed-lightness pills across 6 hues, with live WCAG contrast ratio and greyscale check. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      hsl: 'HSL（L 固定）',
+      oklch: 'OKLCH（L 固定）',
+      light: '亮度 L',
+      gray: '转灰度检验',
+      pass: '达标',
+      fail: '不足',
+      hslNote: '同样标着 L 相同，黄绿亮得刺眼、白字发虚，蓝色却暗得多——数值骗了眼睛。',
+      oklchNote: '跨 6 个色相，感知明度和白字对比度几乎齐平，换主题或加新状态不用逐个手调。',
+      labels: ['阻断', '待处理', '已完成', '评审中', '进行中', '已归档'],
+    }
+  : {
+      hsl: 'HSL (fixed L)',
+      oklch: 'OKLCH (fixed L)',
+      light: 'Lightness L',
+      gray: 'Check in greyscale',
+      pass: 'PASS',
+      fail: 'FAIL',
+      hslNote: 'Same numeric L, wildly different brightness: yellow washes out white text while blue stays dark.',
+      oklchNote: 'Across all 6 hues, perceived lightness and contrast stay tightly aligned without per-hue tweaking.',
+      labels: ['Blocked', 'Pending', 'Done', 'Review', 'Active', 'Archived'],
+    };
+---
+<div class="pu" data-l={JSON.stringify(L)}>
+  <div class="stage-box" data-box>
+    <div class="grid" data-grid></div>
+    <div class="grad-wrap">
+      <div class="grad" data-grad></div>
+    </div>
+  </div>
+  <div class="panel">
+    <p class="note" data-note></p>
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="hsl" aria-pressed="true">{L.hsl}</button>
+        <button type="button" data-m="oklch" aria-pressed="false">{L.oklch}</button>
+      </div>
+      <div class="rng">
+        <label>{L.light}<output data-lv></output></label>
+        <input data-lv-in type="range" min="38" max="68" step="2" value="50" aria-label={L.light} />
+      </div>
+      <label class="chk"><input type="checkbox" data-g />{L.gray}</label>
+    </div>
+  </div>
+</div>
+<style>
+  .stage-box{padding:20px;border-bottom:1px solid var(--hair);background:var(--bg);transition:filter .15s}
+  .stage-box.gray{filter:grayscale(100%)}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .grid :global(.chip){border-radius:var(--radius-m);padding:14px 12px;color:#fff;display:flex;flex-direction:column;gap:6px;min-height:76px;justify-content:space-between}
+  .grid :global(.chip-top){display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:600;font-size:14px}
+  .grid :global(.chip-meta){display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:12px;font-variant-numeric:tabular-nums;opacity:.92}
+  .grid :global(.badge){font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.35);color:#fff}
+  .grid :global(.badge.bad){background:rgba(0,0,0,.68);text-decoration:underline}
+  .grad-wrap{margin-top:14px}
+  .grad{height:16px;border-radius:999px;border:1px solid var(--hair)}
+  .note{margin:0 0 12px;font-size:13px;color:var(--mute)}
+  @media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+  // Convert linear sRGB channel to relative luminance component
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const relLum = (r: number, g: number, b: number) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const contrastWhite = (r: number, g: number, b: number) => (1.0 + 0.05) / (relLum(r, g, b) + 0.05);
+
+  const hslToRgb = (h: number, s: number, l: number): [number, number, number] => {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) [r, g, b] = [c, x, 0];
+    else if (h < 120) [r, g, b] = [x, c, 0];
+    else if (h < 180) [r, g, b] = [0, c, x];
+    else if (h < 240) [r, g, b] = [0, x, c];
+    else if (h < 300) [r, g, b] = [x, 0, c];
+    else [r, g, b] = [c, 0, x];
+    return [r + m, g + m, b + m];
+  };
+
+  // Björn Ottosson's Oklab -> linear sRGB -> sRGB
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+  const toSrgb = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+  const oklchToRgb = (L: number, C: number, Hdeg: number): [number, number, number] => {
+    const hr = (Hdeg * Math.PI) / 180;
+    const a = C * Math.cos(hr), b = C * Math.sin(hr);
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    const r = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+    const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+    const bl = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+    return [toSrgb(clamp01(r)), toSrgb(clamp01(g)), toSrgb(clamp01(bl))];
+  };
+
+  const toHex = (rgb: [number, number, number]) =>
+    '#' + rgb.map((v) => Math.round(clamp01(v) * 255).toString(16).padStart(2, '0')).join('');
+
+  for (const root of document.querySelectorAll<HTMLElement>('.pu')) {
+    const L = JSON.parse(root.dataset.l!);
+    const box = root.querySelector('[data-box]')!;
+    const grid = root.querySelector('[data-grid]')!;
+    const grad = root.querySelector<HTMLElement>('[data-grad]')!;
+    const note = root.querySelector('[data-note]')!;
+    const lvIn = root.querySelector<HTMLInputElement>('[data-lv-in]')!;
+    const lvOut = root.querySelector('[data-lv]')!;
+    const gIn = root.querySelector<HTMLInputElement>('[data-g]')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-m]')];
+    let mode: 'hsl' | 'oklch' = 'hsl';
+
+    const hslHues = [0, 52, 138, 188, 224, 275];
+    const oklchHues = [25, 85, 145, 200, 255, 305];
+
+    const render = () => {
+      const val = +lvIn.value;
+      lvOut.textContent = mode === 'hsl' ? `${val}%` : (val / 100).toFixed(2);
+      note.textContent = mode === 'hsl' ? L.hslNote : L.oklchNote;
+      box.classList.toggle('gray', gIn.checked);
+      grid.textContent = '';
+
+      const swatches: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        const rgb = mode === 'hsl'
+          ? hslToRgb(hslHues[i], 0.78, val / 100)
+          : oklchToRgb(val / 100, 0.13, oklchHues[i]);
+        const hex = toHex(rgb);
+        swatches.push(hex);
+        const cr = contrastWhite(rgb[0], rgb[1], rgb[2]);
+        const ok = cr >= 4.5;
+
+        const el = document.createElement('div');
+        el.className = 'chip';
+        el.style.background = hex;
+        el.innerHTML =
+          `<div class="chip-top"><span></span><span class="badge ${ok ? '' : 'bad'}">${ok ? L.pass : L.fail}</span></div>` +
+          `<div class="chip-meta"><span>${cr.toFixed(1)}:1</span><span>${mode === 'hsl' ? `H ${hslHues[i]}°` : `H ${oklchHues[i]}°`}</span></div>`;
+        el.querySelector('.chip-top span')!.textContent = L.labels[i];
+        grid.append(el);
+      }
+      // Show a blue-to-yellow gradient in the active space
+      grad.style.background = mode === 'hsl'
+        ? `linear-gradient(90deg, ${swatches[4]}, ${swatches[1]})`
+        : `linear-gradient(90deg in oklch, oklch(${(val / 100).toFixed(2)} 0.13 255), oklch(${(val / 100).toFixed(2)} 0.13 85))`;
+    };
+
+    btns.forEach((b) => (b.onclick = () => {
+      mode = b.dataset.m as 'hsl' | 'oklch';
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    }));
+    lvIn.oninput = gIn.onchange = render;
+    render();
+  }
+</script>

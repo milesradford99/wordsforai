@@ -1,0 +1,83 @@
+---
+term: roving tabindex
+zh: 漫游 Tab 索引
+discipline: accessibility
+aliases: [roving tab index]
+summary: Managing keyboard focus inside a composite widget so ==exactly one item has `tabindex="0"`== (one Tab stop for the whole widget) while arrow keys move both `tabindex="0"` and DOM focus among siblings.
+lever: [pattern]
+typical: 1 Tab stop per composite widget
+family: keyboard focus management
+visuals: [interactive]
+symptoms:
+  - I have to press Tab fifty times to get past a list or toolbar
+  - arrow keys highlight rows visually, but pressing Enter activates the wrong thing
+  - tabbing back into a list always resets to the first item
+  - screen readers don’t announce the item I moved to with arrow keys
+related: [signifier, progressive-disclosure]
+sources:
+  - title: W3C WAI-ARIA Authoring Practices Guide, “Developing a Keyboard Interface”
+    url: https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
+    note: algorithm for managing focus within composite components using a roving tabindex
+  - title: W3C WAI-ARIA APG, “Radio Group Example Using Roving tabindex”
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/radio/examples/radio/
+    note: single tabindex="0" moving with focus; all siblings tabindex="-1"
+  - title: W3C WAI-ARIA APG, “Toolbar Example”
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/examples/toolbar/
+    note: tabbing back into the toolbar returns focus to the last active control
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RovingTabindexDemo from '../../../components/visuals/RovingTabindexDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Click “Before list”, then press Tab and ↑/↓ (or j/k). Compare 1 Tab stop against 5." flush>
+  <RovingTabindexDemo />
+</Figure>
+
+## What it is
+
+Ask an AI to build a keyboard-friendly issue list, sidebar, tab bar, or toolbar, and it almost always falls into one of two traps. Either it renders every row as a focusable `<button>` or `tabindex="0"`—forcing anyone using `Tab` to hammer the key fifty times to cross a 50-item list—or it tracks an `activeIndex` in component state and draws a highlight ring without moving real DOM focus, leaving screen readers, `Enter`, and `Space` stranded elsewhere.
+
+**Roving tabindex** is the WAI-ARIA pattern that makes composite widgets behave like native desktop apps (and tools like Linear). The entire list, menu, or toolbar occupies **one** stop in the page’s `Tab` sequence: its currently active item carries `tabindex="0"` and every other item carries `tabindex="-1"`.<Cite n={1} /> Pressing an arrow key (or `j`/`k`, `Home`/`End`) swaps `tabindex="-1"` onto the old item, puts `tabindex="0"` on the new item, and calls `.focus()` on it.<Cite n={1} /> When you `Tab` away and `Shift+Tab` back, focus lands right where you left off.<Cite n={3} />
+
+<Callout title="Why `-1` instead of removing `tabindex`">`tabindex="-1"` removes an element from the sequential `Tab` order while keeping it programmatically focusable via `element.focus()` and clickable by mouse. Removing `tabindex` altogether makes a non-interactive element unfocusable.<Cite n={2} /></Callout>
+
+## The algorithm
+
+1. **Initialise**: set `tabindex="0"` on the initially active (or first) item; set `tabindex="-1"` on every sibling.<Cite n={1} />
+2. **Navigate**: on `ArrowDown`/`ArrowUp` (or `ArrowLeft`/`ArrowRight` for horizontal bars, plus `Home`/`End`), compute the target item, flip the old item to `tabindex="-1"`, set the target to `tabindex="0"`, and call `target.focus()`.<Cite n={1} />
+3. **Click sync**: if the user clicks an item with a mouse, update `tabindex="0"` to that item too so subsequent `Tab` navigation stays in sync.
+4. **Survive deletion**: if the item holding `tabindex="0"` is removed from the list, immediately assign `tabindex="0"` to its neighbour—otherwise the whole widget becomes unreachable by keyboard.
+
+## Easily confused
+
+<Cards>
+  <Card term="aria-activedescendant" field="alternative ARIA pattern">Keeps real DOM focus on the container (such as a combobox input) and points `aria-activedescendant` at the highlighted option’s ID. Better when the user must keep typing while navigating; roving tabindex is simpler for lists, toolbars, and tabs—and browsers automatically scroll the focused item into view.<Cite n={1} /></Card>
+  <Card term="focus trap" field="modals & dialogs">Confines `Tab` inside an open modal so focus cannot escape to the page behind it. Roving tabindex manages navigation *within* a composite widget and lets `Tab` exit cleanly in one press.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Forgetting to call `.focus()`** — updating `tabindex="0"` alone moves the *future* Tab stop, not the *current* focus.
+2. **Leaving zero `tabindex="0"` items after filtering or deleting** — the widget vanishes from the Tab order completely.
+3. **Hijacking `j`/`k` while an input has focus** — if you add Vim-style shortcuts alongside arrow keys, ignore them when focus is inside an `<input>`, `<textarea>`, or `contenteditable` element.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Query `widget.querySelectorAll('[tabindex="0"]').length` | <span class="ok">✓</span> equals `1` at all times; all other items have `tabindex="-1"` |
+| Press `Tab` from the element before a 20-item list, then `Tab` again | <span class="ok">✓</span> first `Tab` enters the list; second `Tab` moves to the element *after* the list |
+| Press `ArrowDown` twice inside the list | <span class="ok">✓</span> `document.activeElement` is item 3 and its `tabindex` is `"0"` |
+| `Tab` out of the list, then `Shift+Tab` back | <span class="ok">✓</span> focus returns to item 3, not item 1 |
+| Delete the currently active item | <span class="ok">✓</span> an adjacent item receives `tabindex="0"` so the list stays Tab-reachable |
+
+## Say it to an AI
+
+<Prompt vague="Make the issue list keyboard-navigable with arrow keys.">
+Implement roving tabindex on the issue list (following W3C WAI-ARIA APG): keep `tabindex="0"` on exactly one active row and `tabindex="-1"` on all other rows so the entire list is a single Tab stop. Handle `ArrowUp`, `ArrowDown`, `Home`, and `End` (and `j`/`k` when not typing in an input) to move `tabindex="0"` and call `.focus()` on the newly active row. Keep `tabindex="0"` synced on mouse click, reassign it to a neighbour if the active row is deleted or filtered out, and verify with a test that tabbing out and `Shift+Tab` back restores focus to the last active row.
+</Prompt>

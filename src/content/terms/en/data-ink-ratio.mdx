@@ -1,0 +1,89 @@
+---
+term: data-ink ratio
+zh: 数据墨水比
+discipline: visual-design
+aliases: [non-data ink, chartjunk, data-pixel ratio]
+summary: The share of a display’s ink or pixels ==spent showing actual data rather than borders, boxes, gridlines, and decorative chrome==—maximising it keeps dense interfaces calm without deleting information.
+lever: [metric]
+typical: erase non-data ink until removing more loses information
+family: signal-to-noise in displays
+visuals: [interactive]
+symptoms:
+  - the dashboard feels crowded even though it only shows a few fields
+  - cards are nested inside cards with heavy borders and shadows
+  - asking AI to make a screen “cleaner” makes it delete useful columns
+  - every row repeats labels like “Status:” and “Priority:” over and over
+related: [tonal-elevation, law-of-proximity, tabular-figures, progressive-disclosure]
+sources:
+  - title: Edward R. Tufte, “The Visual Display of Quantitative Information” (1983)
+    url: https://www.edwardtufte.com/book/the-visual-display-of-quantitative-information/
+    note: introduced data-ink ratio, non-data ink, and chartjunk
+  - title: "Publications Office of the EU, “Chart junk and data ink: origins”"
+    url: https://data.europa.eu/apps/data-visualisation-guide/chart-junk-and-data-ink-origins
+    note: definition of data-ink ratio and erasing non-data ink
+  - title: Linear, “A calmer interface for a product in motion” (2026)
+    url: https://linear.app/now/behind-the-latest-design-refresh
+    note: “structure should be felt not seen” — softening borders, trimming icons, and keeping density without noise
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import DataInkDemo from '../../../components/visuals/DataInkDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Step from Heavy chrome to High data-ink ratio: all 15 data fields stay on screen while 22 decorative elements disappear." flush>
+  <DataInkDemo />
+</Figure>
+
+## What it is
+
+Tell an AI “this issue list looks too busy, make it cleaner,” and it usually deletes half your columns and balloons the row padding. The screen looks emptier, yet the tool just became worse at its job.
+
+In *The Visual Display of Quantitative Information* (1983), Edward Tufte named the real metric behind that feeling: **data-ink ratio**—the proportion of ink (or pixels) devoted to non-redundant data compared to everything else drawn on the graphic.<Cite n={1} /><Cite n={2} /> Heavy outer boxes, nested card borders, drop shadows, coloured icon tiles, thick gridlines, and repeated `Status:` prefixes are all **non-data ink**. Erasing them lets a dense productivity UI—like Linear’s issue lists or a financial table—hold *more* information while feeling noticeably calmer.<Cite n={3} />
+
+<Callout title="Structure should be felt, not seen">Linear’s 2026 design refresh applied the same rule to application chrome: softening dividing lines, removing coloured backgrounds behind team icons, and shrinking redundant visual treatments so data stands forward without losing density.<Cite n={3} /></Callout>
+
+## The erase test
+
+Tufte’s rule is operational: pick any border, box, background fill, icon, or label and ask what happens if you erase it.<Cite n={2} />
+
+- **Nothing changes in meaning** → it is non-data ink; remove it or soften it to a whisper.
+- **Alignment or grouping breaks** → replace the heavy border with spacing (law of proximity) or a subtle hairline divider instead of a full box.
+- **A data value becomes ambiguous** → keep it; never sacrifice legibility for minimalism.
+
+## Easily confused
+
+<Cards>
+  <Card term="minimalism" field="aesthetic style">Often removes features or content to create generous empty space. High data-ink ratio is compatible with very *high* information density—it strips decoration, not data.</Card>
+  <Card term="progressive disclosure" field="interaction design">Hides secondary controls or details until needed. Data-ink ratio governs how cleanly the *visible* data is rendered right now.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Card-inside-card nesting** — wrapping a bordered list inside a bordered panel inside a shaded page section triples the border ink without adding a single bit of data.
+2. **Repeating column keys on every row** — writing `Status: In progress` and `Priority: High` on 50 consecutive rows burns half the horizontal budget on static words. Put the key in a column header or let the value’s position and shape speak for itself.
+3. **Erasing helpful structure** — stripping *every* divider and hover state from a wide 12-column table makes rows hard to scan across. Keep quiet 1 px hairlines or subtle row hover where scanning genuinely needs a rail.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Run the erase test on borders, shadows, and icon backgrounds | <span class="ok">✓</span> zero decorative boxes whose removal loses no information |
+| Count nested bordered containers around a single list or table | <span class="ok">✓</span> ≤ 1 structural container; no cards nested inside cards |
+| Scan a 10-row list for repeated static prefixes (`Status:`, `Owner:`) | <span class="ok">✓</span> key names appear once in headers (or are implicit), not repeated on every row |
+| Compare data fields before and after cleanup | <span class="ok">✓</span> 100% of required data fields remain visible at equal or higher density |
+
+## Say it to an AI
+
+<Prompt vague="The dashboard and issue list look cluttered—make them cleaner.">
+Raise the data-ink ratio of this issue list without removing any data columns: eliminate card-inside-card borders and drop shadows, remove coloured background tiles behind status icons, and strip repeated static prefixes like “Status:” and “Priority:” from individual rows (keep them in column headers or rely on column alignment). Use spacing and a single low-contrast 1 px hairline between rows so structure is felt rather than shouted, and confirm that all existing data fields remain visible.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="signal-to-noise ratio" field="electrical engineering">Measures useful information power against background interference; boosting it clarifies the message without shrinking the bandwidth.</Card>
+</Cards>
