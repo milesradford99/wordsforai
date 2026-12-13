@@ -1,0 +1,92 @@
+---
+term: tonal elevation
+zh: 色阶高度
+discipline: visual-design
+aliases: [surface elevation, elevation overlay, dark-mode elevation]
+summary: Separating stacked surfaces in dark interfaces by ==stepping surface lightness upward with each layer==, instead of relying on dark drop shadows that vanish against dark backgrounds.
+lever: [pattern]
+typical: +3% to +6% lightness per tier
+family: depth and hierarchy
+visuals: [interactive]
+symptoms:
+  - dark mode looks flat and cards blend into the background
+  - popovers and modals are hard to tell apart from the page behind them
+  - dark mode has too many harsh grey borders everywhere
+  - drop shadows disappeared after switching to dark theme
+related: [perceptual-uniformity, data-ink-ratio, notan]
+sources:
+  - title: Material Design, “Dark theme — Elevation”
+    url: https://m2.material.io/design/color/dark-theme.html
+    note: higher surfaces in dark themes become lighter via semi-transparent elevation overlays
+  - title: Linear, “How we redesigned the Linear UI (part II)” (2024)
+    url: https://linear.app/now/how-we-redesigned-the-linear-ui
+    note: LCH surface elevation tiers (background, foreground, panels, dialogs, modals) and reducing blue chrome tint
+  - title: Linear, “A calmer interface for a product in motion” (2026)
+    url: https://linear.app/now/behind-the-latest-design-refresh
+    note: dimming the navigation sidebar so the main work canvas takes visual precedence
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import TonalElevationDemo from '../../../components/visuals/TonalElevationDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Compare dark-mode shadows, heavy borders, and tonal elevation—then drag the lightness step to see when layers separate." flush>
+  <TonalElevationDemo />
+</Figure>
+
+## What it is
+
+In a light theme, a card floats off a white page because it casts a dark shadow. Ask an AI to add a dark mode and it usually inverts the background to `#121212` while keeping the same `box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)`. A black shadow on a near-black canvas is invisible, so cards, sidebars, dropdowns, and modals collapse into one flat sheet.
+
+The AI’s second instinct is to outline every box with a bright `#444` border, which solves separation at the cost of turning the screen into a wireframe. **Tonal elevation** uses a simpler physical cue: in a dark space lit from above, a surface closer to you catches more light. Each step up in the stack—recessed sidebar, main canvas, card, floating modal—gets measurably lighter, with hairline borders kept whisper-quiet.<Cite n={1} /><Cite n={2} />
+
+<Callout title="Dim the chrome, lift the work">Elevation isn’t only for modals. Linear’s 2026 refresh deliberately stepped its navigation sidebar a few notches dimmer than the main canvas so navigation recedes once you reach your destination.<Cite n={3} /></Callout>
+
+## Surface ladder
+
+| Tier | Typical dark-mode role | Lightness direction |
+|---|---|---|
+| Tier 0 (recessed) | App shell, sidebar, inset wells | Darkest (`L ≈ 8–10%`) |
+| Tier 1 (base) | Main work canvas | Base (`+2–4%`) |
+| Tier 2 (raised) | Cards, active rows, grouped panels | Lighter (`+4–8%`) |
+| Tier 3 (floating) | Popovers, command menus, modals | Lightest (`+8–14%`) + subtle hairline |
+
+Keep neutral chroma very low. A slight blue tint looks harmless on one panel, but repeated across sidebars, headers, cards, and modals it accumulates into a washed-out cast—something Linear specifically stripped back in its 2024 redesign.<Cite n={2} />
+
+## Easily confused
+
+<Cards>
+  <Card term="shadow elevation" field="light themes">Uses blurred cast shadows to signal depth. Works cleanly on bright surfaces and busy photos, but loses contrast on dark UI backgrounds.<Cite n={1} /></Card>
+  <Card term="glassmorphism" field="visual style">Uses translucency and backdrop blur over colourful backgrounds. A stylistic choice, whereas tonal elevation is a readability mechanism for stacked opaque surfaces.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Inverting the light palette directly** — pure `#000000` canvas with `#111111` cards leaves almost no headroom for recessed wells and makes text glare too harsh. Start near `#0d0e11`–`#141518`.
+2. **Overshooting the step** — jumping +15% lightness per tier turns modals into washed-out grey boxes and breaks text contrast on the highest layer.
+3. **Leaving dark shadows as the only cue on popovers** — if a dropdown sits over a list of identical brightness, users can’t find its edge. Always pair tonal lift with a subtle `rgba(255, 255, 255, 0.08–0.12)` inner or outer hairline.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Inspect surface lightness from sidebar → canvas → card → modal | <span class="ok">✓</span> lightness increases monotonically by ~3–6% per tier |
+| Temporarily disable `box-shadow` on a dark-mode modal | <span class="ok">✓</span> modal boundaries still read clearly against the canvas behind it |
+| Measure body text on the *highest* (lightest) dark-mode tier | <span class="ok">✓</span> still passes ≥ 4.5:1 WCAG contrast |
+| Check border opacity on cards and dividers | <span class="ok">✓</span> low-contrast hairlines (≤ 12% white opacity), no harsh `#555` grids |
+
+## Say it to an AI
+
+<Prompt vague="Make the dark mode look more layered and less flat.">
+Use tonal elevation for dark mode instead of relying on drop shadows or heavy borders: define 4 neutral surface tokens in OKLCH with low chroma (≤ 0.01) stepping upward in lightness by 0.03–0.05 per tier—recessed sidebar darkest (`L ≈ 0.16`), main canvas (`0.19`), cards (`0.23`), and popovers/modals lightest (`0.27`). Pair elevated surfaces with a subtle 1 px hairline (`rgba(255,255,255,0.08)`), keep primary text contrast ≥ 4.5:1 even on the lightest modal tier, and verify the hierarchy still reads with `box-shadow` removed.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="aerial perspective" field="painting">Distant objects shift toward the atmosphere’s tone while nearer planes stay distinct; tonal elevation uses a calibrated brightness ladder to assign planes along the z-axis.</Card>
+</Cards>

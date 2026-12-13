@@ -1,0 +1,87 @@
+---
+term: perceptual uniformity
+zh: 感知均匀性
+discipline: visual-design
+aliases: [perceptually uniform color space, OKLCH, LCH]
+summary: A colour space where ==equal numerical steps produce equal perceived changes in lightness== across every hue, so contrast stays predictable when you rotate colour.
+lever: [property]
+typical: OKLCH / LCH (fixed L across hues)
+family: colour models
+visuals: [interactive]
+symptoms:
+  - yellow badges are unreadable while blue ones look fine at the same lightness
+  - gradients between two bright colours turn muddy grey in the middle
+  - every new status colour has to be hand-tweaked for contrast
+  - dark and light themes drift unevenly when generated from a base hue
+related: [notan, tonal-elevation, just-noticeable-difference]
+sources:
+  - title: Björn Ottosson, “A perceptual color space for image processing” (Oklab, 2020)
+    url: https://bottosson.github.io/posts/oklab/
+    note: introduces Oklab and OKLCH for uniform lightness and hue linearity
+  - title: Linear, “How we redesigned the Linear UI (part II)” (2024)
+    url: https://linear.app/now/how-we-redesigned-the-linear-ui
+    note: replaced 98 hand-tuned HSL theme variables with 3 LCH inputs (base, accent, contrast)
+  - title: W3C, Understanding SC 1.4.3 Contrast (Minimum)
+    url: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+    note: 4.5:1 for normal text, 3:1 for large text
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import PerceptualUniformityDemo from '../../../components/visuals/PerceptualUniformityDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch between HSL and OKLCH at the same lightness L, then toggle greyscale to see why HSL breaks contrast." flush>
+  <PerceptualUniformityDemo />
+</Figure>
+
+## What it is
+
+Ask an AI for six status badges at “the same lightness” and it usually reaches for HSL: `hsl(52 78% 50%)` for warning, `hsl(224 78% 50%)` for active, `hsl(0 78% 50%)` for blocked. Every pill says `50%` lightness in CSS, yet the yellow badge washes out white text to barely 1.7:1 contrast while the blue badge sits comfortably above 5:1.
+
+HSL’s `L` is not human lightness—it is a geometric average of raw RGB channels. Human vision is far more sensitive to green and yellow light than to blue, so a red, a yellow, and a blue with identical HSL lightness look wildly different in brightness. A **perceptually uniform colour space**—such as CIELCH or Björn Ottosson’s **OKLCH**—maps coordinates to human perception instead, so holding `L` constant keeps perceived brightness and contrast tightly aligned as you sweep across hues.<Cite n={1} />
+
+<Callout title="Why Linear dropped 98 hand-tuned tokens for 3">In its 2024 UI redesign, Linear moved both its default themes and custom theme generator from HSL to LCH. Because lightness stayed predictable across hues, each theme only needed three inputs—base colour, accent colour, and contrast—instead of 98 manually adjusted variables.<Cite n={2} /></Callout>
+
+## Why it works in UI palettes
+
+- **One lightness tier, every hue**: status pills, chart series, and avatar backgrounds share one `L` value (for example `oklch(0.54 0.14 H)` for white text) and all pass 4.5:1 without per-hue hand-tuning.<Cite n={3} />
+- **Clean gradients**: interpolating between complementary hues in sRGB or HSL cuts through a muddy grey midpoint; interpolating in `oklch` or `oklab` preserves brightness and chroma along the ramp.<Cite n={1} />
+- **Parametric theming**: dark mode, light mode, and high-contrast themes become arithmetic transforms on `L` and `C` rather than separate palettes.
+
+## Easily confused
+
+<Cards>
+  <Card term="notan" field="composition">Tests whether the light and dark masses of a layout or image hold together. Perceptual uniformity is the coordinate system that lets you control those lightness values accurately by number.</Card>
+  <Card term="wide gamut (Display P3)" field="colour range">Describes how vivid a display’s colours can get. OKLCH can express P3 colours, but its main UI payoff is predictable lightness inside ordinary sRGB too.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Setting high chroma `C` blindly** — pure yellow and deep blue have different maximum chroma inside sRGB. If you ask for `oklch(0.55 0.25 H)` across all hues, out-of-gamut colours get clipped by the browser and shift hue or lightness unexpectedly. Keep UI chroma moderate (`0.10–0.16`) or clamp per hue.
+2. **Mixing HSL tokens into an OKLCH system** — generating surfaces in OKLCH while leaving status badges in HSL brings back the uneven-contrast problem.
+3. **Assuming identical `L` guarantees identical WCAG ratio** — OKLCH is a very close approximation, not identical to WCAG’s sRGB luminance formula. Always verify the tightest hue against 4.5:1.<Cite n={3} />
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Generate 6 status hues at fixed `L` against white text | <span class="ok">✓</span> every hue meets ≥ 4.5:1 contrast without per-hue lightness overrides |
+| Convert the status strip to greyscale | <span class="ok">✓</span> all 6 chips appear nearly the same shade of grey, with no bright yellow outlier |
+| Draw a gradient from blue to yellow in the palette’s space | <span class="ok">✓</span> no dark grey dead zone in the middle |
+| Inspect CSS tokens for theme colours | <span class="ok">✓</span> defined in `oklch()` or `lch()` (or generated from them), not fixed-L `hsl()` |
+
+## Say it to an AI
+
+<Prompt vague="Make all the status badge colours look equally bright and readable.">
+Define the status badge and chart palette in a perceptually uniform colour space (OKLCH) instead of HSL: hold lightness L constant (e.g. `oklch(0.52 0.13 H)` for white text on dark badges, or `oklch(0.92 0.04 H)` for tinted surfaces) and vary only hue H across the 6 states. Keep chroma within sRGB gamut so browsers don’t clip or shift hues, use `in oklch` for gradients, and verify that every hue meets at least 4.5:1 WCAG contrast against its text colour.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="LUFS loudness normalisation" field="audio engineering">Measures perceived loudness rather than raw decibel peaks, so a quiet acoustic track and a compressed pop track play at the same apparent volume.</Card>
+</Cards>

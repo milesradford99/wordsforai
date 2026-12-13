@@ -1,0 +1,158 @@
+---
+/** Interactive: compare dark-mode surface hierarchy with shadows only, heavy borders, and tonal elevation (stepped surface lightness). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      shadow: '只靠阴影',
+      border: '粗硬边框',
+      tonal: '色阶高度',
+      step: '每级亮度差',
+      sidebar: '侧边栏',
+      canvas: '主画布',
+      card: '卡片',
+      modal: '浮层弹窗',
+      cmd: '分配负责人…',
+      a1: '林悦 · 正在处理',
+      a2: '陈明 · 空闲',
+      noteShadow: '黑色阴影在深底上几乎消失，弹窗和底板糊成一片。',
+      noteBorder: '靠高对比边框硬抠层级，元素一多就满屏线条噪点。',
+      noteTonal: '越靠近用户的表面越亮（每级递增亮度），无需重阴影或亮边框也能一眼分层。',
+    }
+  : {
+      shadow: 'Shadows only',
+      border: 'Heavy borders',
+      tonal: 'Tonal elevation',
+      step: 'Step per tier',
+      sidebar: 'Sidebar',
+      canvas: 'Canvas',
+      card: 'Card',
+      modal: 'Modal',
+      cmd: 'Assign issue to…',
+      a1: 'Maya · In progress',
+      a2: 'Devon · Available',
+      noteShadow: 'Dark drop shadows disappear on a dark canvas—the modal and cards blur into one flat sheet.',
+      noteBorder: 'Bright 1 px borders separate surfaces, but every nested panel multiplies visual noise.',
+      noteTonal: 'Higher surfaces step up in lightness—hierarchy reads immediately without heavy shadows or harsh lines.',
+    };
+---
+<div class="te" data-l={JSON.stringify(L)}>
+  <div class="scene" data-scene>
+    <div class="app" data-app>
+      <aside class="side" data-t0>
+        <div class="lbl">{L.sidebar} <b data-l0></b></div>
+        <span class="bar"></span><span class="bar w70"></span><span class="bar w50"></span>
+      </aside>
+      <main class="main" data-t1>
+        <div class="lbl">{L.canvas} <b data-l1></b></div>
+        <div class="card" data-t2>
+          <div class="lbl">{L.card} <b data-l2></b></div>
+          <span class="bar w80"></span><span class="bar w50"></span>
+        </div>
+        <div class="modal" data-t3>
+          <div class="lbl">{L.modal} <b data-l3></b></div>
+          <div class="m-title">{L.cmd}</div>
+          <div class="m-row">{L.a1}</div>
+          <div class="m-row">{L.a2}</div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="panel">
+    <p class="note" data-note></p>
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="shadow" aria-pressed="false">{L.shadow}</button>
+        <button type="button" data-m="border" aria-pressed="false">{L.border}</button>
+        <button type="button" data-m="tonal" aria-pressed="true">{L.tonal}</button>
+      </div>
+      <div class="rng" data-step-wrap>
+        <label>{L.step}<output data-sv></output></label>
+        <input data-s type="range" min="0" max="8" step="1" value="4" aria-label={L.step} />
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  .scene{padding:20px;border-bottom:1px solid var(--hair);background:#0c0d0f}
+  .app{display:grid;grid-template-columns:132px minmax(0,1fr);min-height:220px;border-radius:var(--radius-m);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+  .side{padding:14px 12px;display:flex;flex-direction:column;gap:9px;transition:background .15s,border-color .15s}
+  .main{position:relative;padding:14px 16px;display:flex;flex-direction:column;gap:12px;transition:background .15s}
+  .card{border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:background .15s,box-shadow .15s,border-color .15s}
+  .modal{position:absolute;right:18px;bottom:16px;width:min(230px,82%);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;transition:background .15s,box-shadow .15s,border-color .15s}
+  .lbl{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-family:var(--font-mono);color:rgba(255,255,255,.52);font-variant-numeric:tabular-nums}
+  .lbl b{font-weight:600;color:rgba(255,255,255,.78)}
+  .bar{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.14)}
+  .w80{width:80%}.w70{width:70%}.w50{width:50%}
+  .m-title{font-size:13px;font-weight:600;color:rgba(255,255,255,.92)}
+  .m-row{font-size:12px;color:rgba(255,255,255,.72);padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.05)}
+  .note{margin:0 0 12px;font-size:13px;color:var(--mute)}
+  @media(max-width:540px){.app{grid-template-columns:1fr}.side{display:none}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.te')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const t0 = q('[data-t0]'), t1 = q('[data-t1]'), t2 = q('[data-t2]'), t3 = q('[data-t3]');
+    const outs = [q('[data-l0]'), q('[data-l1]'), q('[data-l2]'), q('[data-l3]')];
+    const sIn = q<HTMLInputElement>('[data-s]'), sv = q('[data-sv]'), stepWrap = q('[data-step-wrap]');
+    const note = q('[data-note]');
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-m]')];
+    let mode: 'shadow' | 'border' | 'tonal' = 'tonal';
+
+    const grey = (pct: number) => `hsl(225 8% ${pct}%)`;
+
+    const render = () => {
+      const step = +sIn.value;
+      sv.textContent = `+${step}%`;
+      stepWrap.style.opacity = mode === 'tonal' ? '1' : '0.45';
+      sIn.disabled = mode !== 'tonal';
+
+      const base = 9;
+      let levels: number[];
+      if (mode === 'tonal') {
+        levels = [base, base + Math.round(step * 0.7), base + step * 2, base + step * 3];
+        note.textContent = L.noteTonal;
+      } else if (mode === 'shadow') {
+        levels = [base + 1, base + 1, base + 1, base + 1];
+        note.textContent = L.noteShadow;
+      } else {
+        levels = [base + 1, base + 1, base + 1, base + 1];
+        note.textContent = L.noteBorder;
+      }
+
+      const els = [t0, t1, t2, t3];
+      els.forEach((el, i) => {
+        el.style.background = grey(levels[i]);
+        outs[i].textContent = `L ${levels[i]}%`;
+      });
+
+      if (mode === 'shadow') {
+        t0.style.borderRight = '1px solid transparent';
+        t2.style.border = '1px solid transparent';
+        t3.style.border = '1px solid transparent';
+        t2.style.boxShadow = '0 4px 12px rgba(0,0,0,.55)';
+        t3.style.boxShadow = '0 12px 28px rgba(0,0,0,.75)';
+      } else if (mode === 'border') {
+        t0.style.borderRight = '1px solid #5a606c';
+        t2.style.border = '1px solid #5a606c';
+        t3.style.border = '1px solid #7c8494';
+        t2.style.boxShadow = 'none';
+        t3.style.boxShadow = 'none';
+      } else {
+        t0.style.borderRight = '1px solid rgba(255,255,255,.06)';
+        t2.style.border = '1px solid rgba(255,255,255,.07)';
+        t3.style.border = '1px solid rgba(255,255,255,.12)';
+        t2.style.boxShadow = 'none';
+        t3.style.boxShadow = '0 10px 24px rgba(0,0,0,.45)';
+      }
+    };
+
+    btns.forEach((b) => (b.onclick = () => {
+      mode = b.dataset.m as 'shadow' | 'border' | 'tonal';
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    }));
+    sIn.oninput = render;
+    render();
+  }
+</script>

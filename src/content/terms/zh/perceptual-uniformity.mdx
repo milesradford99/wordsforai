@@ -1,0 +1,71 @@
+---
+pos: 名词
+aliases: [perceptually uniform color space, OKLCH, LCH, 感知均匀色彩空间]
+summary: 在色彩空间里，==数值上相等的亮度步进，在不同色相下人眼看起来也一样亮==——旋转色相时对比度不会突然崩掉。
+typical: OKLCH / LCH（跨色相固定 L）
+family: 色彩模型
+symptoms:
+  - 明明 HSL 亮度都设成 50%，黄色标签白字看不清，蓝色却很清晰
+  - 两个鲜艳颜色做渐变，中间发灰发脏
+  - 每新增一种状态色都得重新手调对比度
+  - 同一套算法生成的明暗主题，不同主色观感忽亮忽暗
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import PerceptualUniformityDemo from '../../../components/visuals/PerceptualUniformityDemo.astro';
+
+<Figure n={1} kind="interactive" caption="在相同亮度 L 下切换 HSL 与 OKLCH，再勾选“转灰度检验”，看 HSL 为什么会骗过眼睛。" flush>
+  <PerceptualUniformityDemo />
+</Figure>
+
+## 这是什么
+
+让 AI 生成六个“同样亮”的状态标签，它十有八九会写 HSL：`hsl(52 78% 50%)` 当警告黄、`hsl(224 78% 50%)` 当进行蓝、`hsl(0 78% 50%)` 当阻断红。代码里每个亮度都写着 `50%`，结果黄底白字对比度跌到不到 2:1、几乎糊成一片，蓝底白字却轻松过 5:1。
+
+问题出在 HSL 的 `L` 根本不是人眼看到的明度，它只是 RGB 通道的几何均值。人眼对黄绿光远比蓝光敏感，所以数值相同的黄和蓝在视觉上明暗悬殊。**感知均匀性（perceptual uniformity）**指的就是把坐标对齐到人眼视觉——像 CIELCH 或 Björn Ottosson 提出的 **OKLCH**，只要固定 `L`，不管怎么旋转色相 `H`，所有颜色的视觉明度和文字对比度都紧紧对齐。<Cite n={1} />
+
+<Callout title="Linear 为什么能把 98 个变量缩成 3 个">Linear 在 2024 年 UI 改版中，把默认明暗主题和自定义主题生成器全部从 HSL 迁到 LCH。正因为跨色相明度可预测，每套主题只需定义三个输入——底色、强调色、对比度——就能算出全部界面变量，彻底告别 98 个手调 token。<Cite n={2} /></Callout>
+
+## 落地要点
+
+- **一套亮度打通所有色相**：状态标签、图表序列、头像底色共用同一个 `L`（例如白字深底用 `oklch(0.52 0.13 H)`），新增状态不用逐个微调就能稳过 4.5:1。<Cite n={3} />
+- **渐变不再发灰**：在 sRGB 或 HSL 里做蓝到黄的渐变，中段会塌成一团灰褐色；改用 `in oklch` 插值，过渡明亮干净。<Cite n={1} />
+- **主题参数化**：浅色、暗色和高对比度无障碍主题，可以直接写成对 `L` 和 `C` 的算术映射，而不是维护三套互相漂移的手工色板。
+
+## 容易混淆
+
+<Cards>
+  <Card term="notan" field="浓淡构图">检验整张画面或界面的黑白大关系立不立得住；感知均匀性则是让你能用数字精确控制这些明度阶梯的坐标系。</Card>
+  <Card term="wide gamut (Display P3)" field="广色域">说的是屏幕能显示多鲜艳的颜色。OKLCH 确实支持 P3，但它在普通 sRGB 屏幕上的核心价值是“明度不撒谎”。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **盲目把彩度 `C` 拉太高**——不同色相在 sRGB 里的最大彩度不一样，如果全色相硬写 `oklch(0.55 0.25 H)`，超出色域的颜色会被浏览器强行裁切，反而导致偏色或明度跳变。UI 色板建议把 `C` 控制在 `0.10–0.16` 或按色相钳制。
+2. **表面用 OKLCH、状态色仍留着 HSL**——一混用，状态标签对比度不齐的老毛病立刻回来。
+3. **以为 `L` 相等就等于 WCAG 比值完全相等**——OKLCH 非常接近人眼亮度，但和 WCAG 的 sRGB 相对亮度公式仍有细微差异，上线前仍需对最接近阈值的色相跑一次 4.5:1 检查。<Cite n={3} />
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 固定 `L` 生成 6 种状态色配白字 | <span class="ok">✓</span> 全部色相无需单独改 `L`，均满足 ≥ 4.5:1 对比度 |
+| 将整排状态标签转为灰度图 | <span class="ok">✓</span> 6 个色块灰度接近，不出现突兀发白的黄色块 |
+| 在蓝到黄之间绘制渐变条 | <span class="ok">✓</span> 中段无明显发灰发脏的暗区 |
+| 检查 CSS 主题 token 定义 | <span class="ok">✓</span> 使用 `oklch()` / `lch()`（或由其生成），而非固定 `L` 的 `hsl()` |
+
+## 怎么对 AI 说
+
+<Prompt vague="把这几个状态标签调得一样亮、白字都看得清。">
+用感知均匀色彩空间（OKLCH）替代 HSL 来定义状态标签和图表色板：保持亮度 L 固定（例如白字深底标签用 `oklch(0.52 0.13 H)`，浅色底块用 `oklch(0.92 0.04 H)`），跨 6 个状态只改变色相 H。把彩度 C 控制在 sRGB 安全范围内避免浏览器色域裁切，渐变使用 `in oklch` 插值，并逐一核对每个色相与文字的 WCAG 对比度都达到 4.5:1 以上。
+</Prompt>
+
+## 跨领域联想
+
+<Cards>
+  <Card term="LUFS 响度标准化" field="音频工程">按人耳感知响度而不是波形峰值分贝来统一音量，避免安静的民谣和重压缩流行歌切歌时突然震耳。</Card>
+</Cards>

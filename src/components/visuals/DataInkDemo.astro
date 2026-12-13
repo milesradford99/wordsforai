@@ -1,0 +1,103 @@
+---
+/** Interactive: progressively strip non-data ink (heavy boxes, nested borders, icon fills, redundant labels) from a dense issue list while keeping 100% of data intact. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      heavy: '重装饰（低数据墨水比）',
+      trimmed: '去冗余边框',
+      clean: '高数据墨水比',
+      dataLbl: '保留数据字段',
+      chromeLbl: '非数据装饰元素',
+      stPrefix: '状态：',
+      prPrefix: '优先级：',
+      rows: [
+        { id: 'LIN-204', title: 'LCH 主题对比度校准', st: '进行中', pr: '高', owner: '林悦' },
+        { id: 'LIN-205', title: '离线队列断网重连', st: '待评审', pr: '中', owner: '陈明' },
+        { id: 'LIN-206', title: '侧边栏键盘焦点恢复', st: '已完成', pr: '低', owner: '苏安' },
+      ],
+    }
+  : {
+      heavy: 'Heavy chrome (low ratio)',
+      trimmed: 'Borders trimmed',
+      clean: 'High data-ink ratio',
+      dataLbl: 'Data fields shown',
+      chromeLbl: 'Non-data chrome elements',
+      stPrefix: 'Status: ',
+      prPrefix: 'Priority: ',
+      rows: [
+        { id: 'LIN-204', title: 'Calibrate LCH theme contrast', st: 'In progress', pr: 'High', owner: 'Maya' },
+        { id: 'LIN-205', title: 'Flush offline queue on reconnect', st: 'In review', pr: 'Med', owner: 'Devon' },
+        { id: 'LIN-206', title: 'Restore sidebar focus on close', st: 'Done', pr: 'Low', owner: 'Sora' },
+      ],
+    };
+---
+<div class="di" data-l={JSON.stringify(L)} data-lvl="0">
+  <div class="board">
+    <div class="stats">
+      <span>{L.dataLbl}: <b>15 / 15</b></span>
+      <span>{L.chromeLbl}: <b data-chrome>24</b></span>
+    </div>
+    <div class="wrap" data-wrap>
+      {L.rows.map((r) => (
+        <div class="item">
+          <span class="ico" aria-hidden="true">●</span>
+          <span class="id">{r.id}</span>
+          <span class="ttl">{r.title}</span>
+          <span class="pill"><span class="pre">{L.stPrefix}</span>{r.st}</span>
+          <span class="pill"><span class="pre">{L.prPrefix}</span>{r.pr}</span>
+          <span class="own">{r.owner}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-v="0" aria-pressed="true">{L.heavy}</button>
+        <button type="button" data-v="1" aria-pressed="false">{L.trimmed}</button>
+        <button type="button" data-v="2" aria-pressed="false">{L.clean}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  .board{padding:18px 20px;border-bottom:1px solid var(--hair);display:flex;flex-direction:column;gap:12px}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .stats b{font-family:var(--font-mono);color:var(--ink)}
+  .wrap{display:flex;flex-direction:column;gap:10px;padding:12px;border:2px solid var(--ink);border-radius:var(--radius-m);background:var(--tint);transition:all .18s}
+  .item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1.5px solid var(--mute);border-radius:8px;background:var(--bg);box-shadow:0 3px 8px rgba(0,0,0,.12);font-size:13px;transition:all .18s}
+  .ico{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--acc);color:var(--bg);font-size:10px;transition:all .18s}
+  .id{font-family:var(--font-mono);font-size:12px;color:var(--mute);padding:2px 6px;border:1px solid var(--hair);border-radius:4px}
+  .ttl{font-weight:600;color:var(--ink);flex:1;min-width:150px}
+  .pill{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--mute);background:var(--tint);color:var(--ink)}
+  .pre{font-style:normal;color:var(--mute)}
+  .own{font-size:12px;color:var(--mute);padding:2px 7px;border-radius:4px;border:1px solid var(--hair)}
+
+  /* Level 1: trimmed boxes & shadows */
+  .di[data-lvl="1"] .wrap{border:1px solid var(--hair);background:var(--bg);padding:6px;gap:4px}
+  .di[data-lvl="1"] .item{border:1px solid var(--hair);box-shadow:none;padding:8px 10px}
+  .di[data-lvl="1"] .ico{background:transparent;color:var(--acc);width:14px;height:14px}
+  .di[data-lvl="1"] .id,.di[data-lvl="1"] .own{border-color:transparent;padding:0}
+
+  /* Level 2: high data-ink ratio */
+  .di[data-lvl="2"] .wrap{border:0;background:transparent;padding:0;gap:0}
+  .di[data-lvl="2"] .item{border:0;border-bottom:1px solid var(--hair);border-radius:0;box-shadow:none;padding:9px 4px;background:transparent}
+  .di[data-lvl="2"] .item:last-child{border-bottom:0}
+  .di[data-lvl="2"] .ico{background:transparent;color:var(--acc);width:12px;height:12px}
+  .di[data-lvl="2"] .id,.di[data-lvl="2"] .own{border:0;padding:0}
+  .di[data-lvl="2"] .pill{border:0;background:transparent;padding:0;color:var(--mute)}
+  .di[data-lvl="2"] .pre{display:none}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.di')) {
+    const chromeEl = root.querySelector('[data-chrome]')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-v]')];
+    const counts = ['24', '9', '2'];
+    btns.forEach((b) => (b.onclick = () => {
+      const v = b.dataset.v!;
+      root.dataset.lvl = v;
+      chromeEl.textContent = counts[+v];
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+  }
+</script>

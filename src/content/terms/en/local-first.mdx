@@ -1,0 +1,85 @@
+---
+term: local-first
+zh: 本地优先
+discipline: distributed-systems
+aliases: [local-first software]
+summary: Treating a ==durable local store on the user’s device as the primary source of truth== for reads and writes, while a background sync engine replicates changes across devices and the server.
+lever: [pattern]
+typical: < 50 ms local reads & writes, full offline survival
+family: client-side state and sync
+visuals: [interactive]
+symptoms:
+  - switching views or searching still shows a loading spinner even on fast Wi-Fi
+  - editing breaks completely on a train or flaky hotel network
+  - refreshing the page while offline wipes out everything I just typed
+  - every feature needs hand-written loading states, caches, and retry logic
+related: [optimistic-ui, read-your-writes, perceived-latency, graceful-degradation]
+sources:
+  - title: "Martin Kleppmann et al., “Local-first software: You own your data, in spite of the cloud” (Ink & Switch, 2019)"
+    url: https://www.inkandswitch.com/essay/local-first/
+    note: coined the term and defined the architecture of local primary storage plus background sync
+  - title: "InfoQ, “Offline and Thriving: Building Resilient Applications with Local-First” (2023)"
+    url: https://www.infoq.com/presentations/offline-first-apps/
+    note: case study of Linear’s local-first sync engine and why local mutations simplify client code
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LocalFirstDemo from '../../../components/visuals/LocalFirstDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Switch Offline, add a task, then click Simulate reload—watch what survives in Local-first vs Server-first." flush>
+  <LocalFirstDemo />
+</Figure>
+
+## What it is
+
+In a typical web app, the browser is a thin window onto a remote database. Even if you add optimistic UI to a single button, navigating to another view, filtering a table, or reloading the page still blocks on a network round-trip—and going offline stops work cold.
+
+**Local-first**, coined by Martin Kleppmann and researchers at Ink & Switch in 2019, flips that data flow.<Cite n={1} /> The application reads from and writes to a durable local database on the device (such as IndexedDB or SQLite) first, so navigation, search, and edits finish in milliseconds with zero spinners. A background sync engine queues mutations, pushes deltas when the network is available, and merges incoming updates from teammates.<Cite n={1} /><Cite n={2} />
+
+<Callout title="Why Linear feels like a native app in a browser">Linear’s sync engine caches the active workspace locally and runs every mutation against that local store before syncing over WebSockets in the background—turning sub-50 ms interactions into an architectural default rather than a per-endpoint optimisation.<Cite n={2} /></Callout>
+
+## Core guarantees to build for
+
+- **Local reads and writes**: UI components query the local store directly, never raw `fetch()` calls.
+- **Durable mutation queue**: pending edits are persisted to IndexedDB/SQLite—not kept only in RAM—so closing a tab or reloading offline loses nothing.
+- **Deterministic conflict resolution**: concurrent edits to different fields of the same record merge cleanly (field-level LWW, OT, or CRDTs) instead of overwriting the whole object.
+- **Visible sync state**: users can tell when changes are still queued locally versus confirmed on the server.
+
+## Easily confused
+
+<Cards>
+  <Card term="optimistic UI" field="UI pattern">Updates in-memory UI state before a single API call resolves. If you reload offline or navigate to an uncached view, it still fails or spins. Local-first persists every read and write locally.</Card>
+  <Card term="read-your-writes" field="consistency guarantee">Ensures a user sees their own latest write after a round-trip to a replicated backend. Local-first gives you read-your-writes automatically on the same device, because the UI reads straight from the local store.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Caching in memory only** — storing optimistic state in a React store or TanStack cache disappears the moment the user reloads offline.
+2. **Whole-object overwrites on reconnect** — pushing the entire record instead of field-level deltas clobbers a teammate’s edits to another field made while you were offline.
+3. **Ignoring schema migrations** — local IndexedDB/SQLite databases outlive deployments; forgetting versioned migrations breaks returning users’ local stores.
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Toggle DevTools to Offline, then create, edit, and search items | <span class="ok">✓</span> all interactions complete in < 50 ms with no error modal or spinner |
+| Reload the page while still Offline | <span class="ok">✓</span> all offline edits persist and render from the local store |
+| Reconnect the network | <span class="ok">✓</span> pending mutation queue flushes automatically and converges with the server |
+| Edit field A offline while another client edits field B on the same record | <span class="ok">✓</span> after sync, both field A and field B changes are preserved |
+
+## Say it to an AI
+
+<Prompt vague="Make the app faster and work offline.">
+Architect the task list as local-first: persist workspace data and a durable pending-mutation queue in IndexedDB so all reads, searches, and edits hit the local store first (under 50 ms, no spinners). Sync queued mutations to the server in the background using field-level deltas with idempotency keys, and merge incoming updates without overwriting unrelated fields. Show a subtle sync status indicator for queued items, and verify with a test that edits created while DevTools is Offline survive a full page reload and flush cleanly once back online.
+</Prompt>
+
+## In other fields
+
+<Cards>
+  <Card term="Git" field="version control">Commits, branches, and history search all run against a full local repository on disk; `git push` and `git pull` are explicit sync steps with the remote.</Card>
+</Cards>

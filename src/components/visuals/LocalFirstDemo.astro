@@ -1,0 +1,176 @@
+---
+/** Interactive: compare local-first (local durable store + background sync queue) vs server-first when toggling offline and simulating page reload. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? {
+      lf: '本地优先',
+      sf: '服务端优先',
+      online: '在线',
+      offline: '断网',
+      add: '+ 新建任务',
+      reload: '模拟刷新页面',
+      queue: '待同步队列',
+      store: '本地持久化',
+      synced: '已同步',
+      pending: '本地已存 · 待同步',
+      err: '断网无法写入服务端',
+      lost: '刷新后未同步修改已丢失',
+      flushed: '重连成功：队列已与服务端收敛',
+      init1: 'ENG-101 迁移同步引擎',
+      init2: 'ENG-102 校准暗色层级',
+      newItem: '离线新建的任务 #',
+    }
+  : {
+      lf: 'Local-first',
+      sf: 'Server-first',
+      online: 'Online',
+      offline: 'Offline',
+      add: '+ New issue',
+      reload: 'Simulate reload',
+      queue: 'Sync queue',
+      store: 'Local store',
+      synced: 'synced',
+      pending: 'saved locally · queued',
+      err: 'Offline: server write failed',
+      lost: 'Reloaded: unsynced in-memory edits lost',
+      flushed: 'Back online: sync queue flushed to server',
+      init1: 'ENG-101 Migrate sync engine',
+      init2: 'ENG-102 Calibrate dark surfaces',
+      newItem: 'Offline task #',
+    };
+---
+<div class="lf" data-l={JSON.stringify(L)}>
+  <div class="top">
+    <div class="items" data-items></div>
+    <div class="side">
+      <div class="kv"><span>{L.queue}</span><b data-q>0</b></div>
+      <div class="kv"><span>{L.store}</span><b data-s>2</b></div>
+      <p class="msg" data-msg></p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ctl">
+      <div class="seg" role="group">
+        <button type="button" data-m="lf" aria-pressed="true">{L.lf}</button>
+        <button type="button" data-m="sf" aria-pressed="false">{L.sf}</button>
+      </div>
+      <div class="seg" role="group">
+        <button type="button" data-net="on" aria-pressed="true">{L.online}</button>
+        <button type="button" data-net="off" aria-pressed="false">{L.offline}</button>
+      </div>
+      <button type="button" class="act" data-add>{L.add}</button>
+      <button type="button" class="act" data-reload>{L.reload}</button>
+    </div>
+  </div>
+</div>
+<style>
+  .top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);border-bottom:1px solid var(--hair)}
+  .items{padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-height:175px}
+  .items :global(.row){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--hair);border-radius:var(--radius-m);font-size:13px;background:var(--bg)}
+  .items :global(.st){font-family:var(--font-mono);font-size:11px;color:var(--good);flex:none}
+  .items :global(.st.p){color:var(--acc)}
+  .side{padding:16px 18px;border-left:1px solid var(--hair);display:flex;flex-direction:column;gap:10px;font-size:13px}
+  .kv{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-variant-numeric:tabular-nums}
+  .kv b{font-family:var(--font-mono);color:var(--ink)}
+  .msg{margin:4px 0 0;font-size:12px;color:var(--mute);line-height:1.45}
+  .msg.err{color:var(--acc)}
+  .msg.ok{color:var(--good)}
+  .act{font:600 13px/1 var(--font-sans);padding:7px 12px;border-radius:var(--radius-m);border:1px solid var(--hair);background:var(--bg);color:var(--ink);cursor:pointer}
+  .act:hover{border-color:var(--acc)}
+  @media(max-width:600px){.top{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--hair)}}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.lf')) {
+    const L = JSON.parse(root.dataset.l!);
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const itemsEl = q('[data-items]'), qEl = q('[data-q]'), sEl = q('[data-s]'), msgEl = q('[data-msg]');
+    const mBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-m]')];
+    const nBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-net]')];
+
+    type Item = { title: string; synced: boolean };
+    let mode: 'lf' | 'sf' = 'lf';
+    let online = true;
+    let seq = 1;
+    let serverItems: Item[] = [{ title: L.init1, synced: true }, { title: L.init2, synced: true }];
+    let localStore: Item[] = serverItems.map((x) => ({ ...x }));
+    let viewItems: Item[] = serverItems.map((x) => ({ ...x }));
+    let queue: Item[] = [];
+
+    const setMsg = (txt: string, cls = '') => { msgEl.textContent = txt; msgEl.className = 'msg ' + cls; };
+
+    const render = () => {
+      itemsEl.textContent = '';
+      viewItems.forEach((it) => {
+        const div = document.createElement('div');
+        div.className = 'row';
+        div.innerHTML = `<span></span><span class="st ${it.synced ? '' : 'p'}"></span>`;
+        div.firstChild!.textContent = it.title;
+        div.lastChild!.textContent = it.synced ? L.synced : L.pending;
+        itemsEl.append(div);
+      });
+      qEl.textContent = String(queue.length);
+      sEl.textContent = mode === 'lf' ? String(localStore.length) : '0';
+    };
+
+    const reset = () => {
+      seq = 1;
+      serverItems = [{ title: L.init1, synced: true }, { title: L.init2, synced: true }];
+      localStore = serverItems.map((x) => ({ ...x }));
+      viewItems = serverItems.map((x) => ({ ...x }));
+      queue = [];
+      setMsg('');
+      render();
+    };
+
+    mBtns.forEach((b) => (b.onclick = () => {
+      mode = b.dataset.m as 'lf' | 'sf';
+      mBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      reset();
+    }));
+
+    nBtns.forEach((b) => (b.onclick = () => {
+      online = b.dataset.net === 'on';
+      nBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (online && queue.length > 0) {
+        queue.forEach((it) => { it.synced = true; serverItems.push({ ...it }); });
+        queue = [];
+        setMsg(L.flushed, 'ok');
+        render();
+      }
+    }));
+
+    q('[data-add]').onclick = () => {
+      const title = `${L.newItem}${seq++}`;
+      if (mode === 'lf') {
+        const item: Item = { title, synced: online };
+        localStore.push(item);
+        viewItems = localStore;
+        if (online) { serverItems.push({ ...item }); setMsg(''); }
+        else { queue.push(item); setMsg(L.pending); }
+      } else {
+        if (online) {
+          const item: Item = { title, synced: true };
+          serverItems.push(item);
+          viewItems = serverItems.map((x) => ({ ...x }));
+          setMsg('');
+        } else {
+          setMsg(L.err, 'err');
+        }
+      }
+      render();
+    };
+
+    q('[data-reload]').onclick = () => {
+      if (mode === 'lf') {
+        viewItems = localStore;
+        setMsg(online ? '' : L.pending);
+      } else {
+        viewItems = serverItems.map((x) => ({ ...x }));
+        if (!online) setMsg(L.lost, 'err');
+      }
+      render();
+    };
+
+    render();
+  }
+</script>
