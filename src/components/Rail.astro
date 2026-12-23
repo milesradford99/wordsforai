@@ -32,6 +32,9 @@ const at = (id: string) => (id === current ? 'page' : undefined);
         const seen = g.filter((x) => x.el.getBoundingClientRect().top < 220);
         const now = seen.at(-1) ?? g[0];
         for (const x of g) x === now ? x.a.setAttribute('aria-current', 'true') : x.a.removeAttribute('aria-current');
+        // a long tree scrolls inside its column: keep the current place in view
+        const box = rail.getBoundingClientRect(), at = now.a.getBoundingClientRect();
+        if (rail.scrollHeight > rail.clientHeight && (at.top < box.top || at.bottom > box.bottom - 24)) rail.scrollTop += at.top - box.top - rail.clientHeight / 2;
         // on a phone the rail is one scrolling row: keep the current field in view
         if (rail.scrollWidth > rail.clientWidth && g === groups[0]) rail.scrollLeft = now.a.offsetLeft - 16;
       }
