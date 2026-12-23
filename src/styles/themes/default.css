@@ -33,7 +33,7 @@
   --hair: light-dark(#e7e9ee, #1c2029);
   --soft: light-dark(#f6f7f9, #13171c);
   /* text colours are ≥ 4.5:1 on --bg and on their tint (see the notan entry) */
-  --good: light-dark(#1a8359, #3ccf8e);
+  --good: light-dark(#14714c, #3ccf8e);
   --on-acc: light-dark(#ffffff, #0f1115);
 
   /* scene colours used by the drawings */

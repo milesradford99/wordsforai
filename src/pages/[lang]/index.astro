@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { loadTerms } from '../../lib';
 import { t, href, plain, highlight, LANGS, other } from '../../i18n/ui';
 import { FIELDS } from '../../data/taxonomy';
+import type { SearchDoc } from '../../search';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -30,12 +31,15 @@ const tree = FIELDS.map((f) => ({
 })).filter((g) => g.n);
 const empty = FIELDS.filter((f) => !tree.some((g) => g.f.id === f.id));
 
-const searchText = (x: X) => {
+const searchDoc = (x: X): SearchDoc => {
   const a = x.data, b = theirs.find((y) => y.slug === x.slug)?.data;
   const w = x.where;
-  return [a.term, a.zh, ...(a.aliases ?? []), plain(a.summary), ...a.symptoms, b && plain(b.summary), ...(b?.symptoms ?? []),
-    w.field.en, w.field.zh, w.discipline.en, w.discipline.zh, w.topic.en, w.topic.zh]
-    .filter(Boolean).join(' ').toLowerCase();
+  return {
+    slug: x.slug,
+    names: [...new Set([a.term!, a.zh!, ...(a.aliases ?? []), ...(b?.aliases ?? [])])],
+    symptoms: [...a.symptoms, ...(b?.symptoms ?? [])],
+    text: [plain(a.summary), b ? plain(b.summary) : '', w.field.en, w.field.zh, w.discipline.en, w.discipline.zh, w.topic.en, w.topic.zh].filter(Boolean),
+  };
 };
 ---
 <Base lang={lang} title={`${s.siteName} · ${s.tagline}`} description={s.intro} alt={href(`${other(lang)}/`)}>
@@ -53,6 +57,7 @@ const searchText = (x: X) => {
       <h2>{s.browse}<span>{s.termCount(mine.length)}</span></h2>
       <button type="button" data-all data-more={s.expandAll} data-less={s.collapseAll}>{s.expandAll}</button>
     </div>
+    <ul class="h-results" hidden></ul>
     <ul class="h-root">
       {tree.map(({ f, n, ds }) => (
         <li class="h-field" style={`--acc:var(--field-${f.id});--tint:var(--field-${f.id}-tint)`}>
@@ -75,7 +80,7 @@ const searchText = (x: X) => {
                           {tp && <span class="tp">{tp[lang]}</span>}
                           <ul>
                             {items.map((x) => (
-                              <li class="h-term" data-search={searchText(x)}>
+                              <li class="h-term" data-search={JSON.stringify(searchDoc(x))}>
                                 <a href={href(`${lang}/terms/${x.slug}/`)}>
                                   <b>{x.data.term}</b><span class="zh">{x.data.zh}</span>
                                   <span class="sum" set:html={highlight(x.data.summary)} />
@@ -101,6 +106,7 @@ const searchText = (x: X) => {
   </nav>
 
   <script>
+    import { createSearch, type SearchDoc } from '../../search';
     const KEY = 'wfa-home-open';
     const q = document.getElementById('q') as HTMLInputElement;
     const nav = document.querySelector<HTMLElement>('.htree')!;
@@ -110,13 +116,12 @@ const searchText = (x: X) => {
     const leaves = [...nav.querySelectorAll<HTMLElement>('.h-term')];
     const searching = () => q.value.trim() !== '';
 
-    // remember which branches are open while browsing (not while a search has forced them open)
+    // remember which branches are open
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as string[] | null;
       if (saved) for (const d of boxes) d.open = saved.includes(d.dataset.key!);
     } catch {}
     const save = () => {
-      if (searching()) return;
       try { sessionStorage.setItem(KEY, JSON.stringify(boxes.filter((d) => d.open).map((d) => d.dataset.key))); } catch {}
     };
     const label = () => {
@@ -131,29 +136,29 @@ const searchText = (x: X) => {
     });
     label();
 
-    // search: keep matching terms, hide empty branches, open the branches that lead to a match
-    let before: boolean[] | null = null;
+    // search: swap the tree for a flat list of matches, best first (src/search.ts ranks them)
+    const root = nav.querySelector<HTMLElement>('.h-root')!;
+    const results = nav.querySelector<HTMLElement>('.h-results')!;
+    const none = document.getElementById('empty')!;
+    const soon = nav.querySelector<HTMLElement>('.soon');
+    const docs = leaves.map((li) => JSON.parse(li.dataset.search!) as SearchDoc);
+    const bySlug = new Map(leaves.map((li, i) => [docs[i].slug, li]));
+    const search = createSearch(docs);
     const run = () => {
-      const words = q.value.toLowerCase().split(/[\s,，。“”"]+/).filter(Boolean);
-      if (words.length && !before) before = boxes.map((d) => d.open);
-      let shown = 0;
-      for (const li of leaves) {
-        const text = li.dataset.search ?? '';
-        // every word must appear; Chinese queries without spaces also match on 2-character pieces
-        const hit = words.every((w) => text.includes(w) || ([...w].length > 2 && [...w].some((_, i, a) => i < a.length - 1 && text.includes(a[i] + a[i + 1]))));
-        li.hidden = !hit;
-        if (hit) shown++;
-      }
-      for (const el of nav.querySelectorAll<HTMLElement>('.h-topic, .h-disc, .h-field')) el.hidden = !el.querySelector('.h-term:not([hidden])');
-      if (words.length) for (const d of branches) d.open = !!d.querySelector('.h-term:not([hidden])');
-      else if (before) { boxes.forEach((d, i) => (d.open = before![i])); before = null; }
-      const empty = document.getElementById('empty')!;
-      empty.hidden = shown > 0;
-      const soon = nav.querySelector<HTMLElement>('.soon');
-      if (soon) soon.hidden = words.length > 0;
-      const msg = empty.querySelector<HTMLElement>('[data-msg]')!;
+      const on = searching();
+      const found = on ? search(q.value) : [];
+      results.replaceChildren(...found.map((slug) => {
+        const li = bySlug.get(slug)!, copy = li.cloneNode(true) as HTMLElement;
+        copy.removeAttribute('data-search');
+        copy.style.cssText = li.closest<HTMLElement>('.h-field')!.style.cssText; // keep the field's colour
+        return copy;
+      }));
+      results.hidden = !found.length;
+      root.hidden = all.hidden = on;
+      if (soon) soon.hidden = on;
+      none.hidden = !on || found.length > 0;
+      const msg = none.querySelector<HTMLElement>('[data-msg]')!;
       msg.textContent = msg.dataset.tpl!.replace('{q}', q.value.trim());
-      label();
     };
     q.addEventListener('input', run);
     document.querySelector('[data-clear]')!.addEventListener('click', () => { q.value = ''; run(); q.focus(); });

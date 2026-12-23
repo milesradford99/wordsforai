@@ -19,9 +19,9 @@ const L = zh
         { text: '→ 0.8 秒', accent: true },
         { text: '快了 4 倍', accent: true },
       ],
-      rTaka: (i: number, n: number, c: number) => `第 ${i}/${n} 页 · 单页仅 ${c} 个字 · 扫视耗时 < 0.5 秒`,
+      rTaka: (i: number, n: number, c: number) => `第 ${i}/${n} 页 · 单页仅 ${c} 个字`,
       rBullets: '单页 110+ 字 · 观众忙着读字，根本顾不上听你讲',
-      ok: '视线 0.5 秒内扫完，注意力立刻回到演讲者身上',
+      ok: '一眼就能看完，注意力立刻回到演讲者身上',
       bad: '投影变成提词器，听众在“读屏幕”和“听人讲”之间互相打架',
     }
   : {
@@ -41,9 +41,9 @@ const L = zh
         { text: '→ 0.8 s', accent: true },
         { text: '4× faster', accent: true },
       ],
-      rTaka: (i: number, n: number, w: number) => `Slide ${i} / ${n} · ${w} words · read time < 0.5 s`,
+      rTaka: (i: number, n: number, w: number) => `Slide ${i} / ${n} · ${w} words`,
       rBullets: '46 words on 1 slide · audience reads the wall instead of listening',
-      ok: 'Absorbed in under half a second; attention stays on the speaker',
+      ok: 'Read at a glance; attention stays on the speaker',
       bad: 'Dense sentences compete with spoken words for the same attention',
     };
 ---
@@ -122,8 +122,8 @@ const L = zh
         pg.textContent = `${idx + 1} / ${L.slides.length}`;
         const count = isZh ? cur.text.replace(/\s+/g, '').length : cur.text.trim().split(/\s+/).length;
         q('[data-r1]').textContent = isZh
-          ? `第 ${idx + 1}/${L.slides.length} 页 · 单页仅 ${count} 个字 · 扫视耗时 < 0.5 秒`
-          : `Slide ${idx + 1} / ${L.slides.length} · ${count} words · read time < 0.5 s`;
+          ? `第 ${idx + 1}/${L.slides.length} 页 · 单页仅 ${count} 个字`
+          : `Slide ${idx + 1} / ${L.slides.length} · ${count} words`;
         const st = q('[data-s]');
         st.textContent = '✓ ' + L.ok;
         st.className = 'st good';

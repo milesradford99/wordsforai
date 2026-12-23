@@ -48,7 +48,7 @@ HSL’s `L` is not human lightness—it is a geometric average of raw RGB channe
 
 ## Why it works in UI palettes
 
-- **One lightness tier, every hue**: status pills, chart series, and avatar backgrounds share one `L` value (for example `oklch(0.54 0.14 H)` for white text) and all pass 4.5:1 without per-hue hand-tuning.<Cite n={3} />
+- **One lightness tier, every hue**: status pills, chart series, and avatar backgrounds share one `L` value (for example `oklch(0.52 0.14 H)` for white text) and all pass 4.5:1 without per-hue hand-tuning.<Cite n={3} />
 - **Clean gradients**: interpolating between complementary hues in sRGB or HSL cuts through a muddy grey midpoint; interpolating in `oklch` or `oklab` preserves brightness and chroma along the ramp.<Cite n={1} />
 - **Parametric theming**: dark mode, light mode, and high-contrast themes become arithmetic transforms on `L` and `C` rather than separate palettes.
 

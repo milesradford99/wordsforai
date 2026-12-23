@@ -41,7 +41,7 @@ Ask an AI for a “sleek frosted-glass card,” and two things commonly go wrong
 
 **Glassmorphism** combines four specific ingredients working together:<Cite n={1} /> a **translucent fill** (not transparent text), a **background blur** (`backdrop-filter: blur(...)`), a **vivid, tonally varied backdrop** underneath so soft colour bleeds through, and a **1 px semi-transparent light border** that catches the edge like cut glass.<Cite n={1} /> Used sparingly on floating cards, overlays, or hero panels, it signals vertical layer order without hiding the context underneath.<Cite n={1} />
 
-<Callout title="Lower fill alpha, never layer opacity">In CSS, Figma, and slide tools, lowering the entire object’s `opacity` fades the text and often disables background blur. Keep element opacity at `1` and set translucency only on the background fill (for example `rgba(255, 255, 255, 0.2)` or `rgba(15, 23, 42, 0.25)`).<Cite n={1} /></Callout>
+<Callout title="Lower fill alpha, never layer opacity">In CSS, Figma, and slide tools, lowering the entire object’s `opacity` fades the text and often disables background blur.<Cite n={1} /> Keep element opacity at `1` and set translucency only on the background fill (for example `rgba(255, 255, 255, 0.2)` or `rgba(15, 23, 42, 0.25)`).</Callout>
 
 ## Where the name comes from
 
@@ -51,10 +51,10 @@ Background blur first reached mass audiences in Apple’s iOS 7 (2013), Microsof
 
 | Parameter | Typical range | Note |
 |---|---|---|
-| Backdrop blur | **10–20 px** | Below 8 px, sharp background edges bleed through and fight the text.<Cite n={1} /> |
-| Fill opacity (alpha) | **0.15–0.30** | Applied to the background fill only; raise on light backdrops to protect contrast.<Cite n={1} /> |
-| Edge border | **1 px** at **20%–35% white** | Simulates light catching the glass rim so panels separate from the background.<Cite n={1} /> |
-| Usage scope | **1–2 floating layers** | Reserve for hero cards, toolbars, or overlays—never every button or input.<Cite n={1} /> |
+| Backdrop blur | **10–20 px** | Our starting value. With too little blur, sharp background edges bleed through and fight the text. |
+| Fill opacity (alpha) | **0.15–0.30** | Our starting value. Apply it to the fill only, never the whole layer;<Cite n={1} /> raise it when text loses contrast. |
+| Edge border | **1 px** at **20%–35% white** | A thin semi-transparent white outline simulates the glass edge;<Cite n={1} /> the percentage is our starting value. |
+| Usage scope | **1–2 floating layers** | The style works best on just one element, and not on buttons or toggles;<Cite n={1} /> the count is our starting value. |
 
 ## Easily confused
 

@@ -5,7 +5,7 @@ discipline: design-styles
 aliases: [Takahashi style, keynote giant-type style, headline-only slides]
 summary: A presentation style that puts ==just one to three giant words or a single bold figure on each slide==—zero bullet lists, zero clutter—and advances rapidly in sync with the speaker.
 lever: [pattern]
-typical: 1–3 words (or 1 number) per slide; text fills 40–60% of slide height; 10–20 s per slide
+typical: 1–3 words (or 1 number) per slide; text fills 40–60% of slide height
 family: keynote presentation styles
 visuals: [interactive]
 symptoms:
@@ -17,7 +17,7 @@ related: [type-scale, data-ink-ratio, swiss-style]
 sources:
   - title: Wikipedia, “Takahashi method”
     url: https://en.wikipedia.org/wiki/Takahashi_method
-    note: invented by Masayoshi Takahashi for RubyConf; giant text-only slides with 1–2 short words, no bullets, rapid pacing, and high readability for CJK and Latin scripts
+    note: invented by Masayoshi Takahashi for RubyConf; giant text-only slides with 1–2 short words, no bullets, many more slides shown for much less time each; considered particularly effective for Japanese and other non-Latin writing systems
 updated: 2026-12
 ---
 import Figure from '../../../components/Figure.astro';
@@ -42,15 +42,15 @@ The **Takahashi method** eliminates that conflict completely.<Cite n={1} /> Ever
 
 ## Where the name comes from
 
-Japanese programmer **Masayoshi Takahashi** invented the method for a Ruby conference talk when he avoided bloated presentation software and projected plain, oversized text slides instead.<Cite n={1} /> Inspired by the punchy rhythm of Japanese newspaper headlines, the technique spread quickly across developer conferences and keynotes because it works equally well for Chinese, Japanese, Korean, and Latin scripts.<Cite n={1} />
+Japanese programmer **Masayoshi Takahashi** invented the method for a Ruby conference talk when he avoided bloated presentation software and projected plain, oversized text slides instead.<Cite n={1} /> Inspired by the punchy rhythm of Japanese newspaper headlines, the technique spread quickly across developer conferences and is considered particularly effective for Japanese and other non-Latin writing systems, where two or three characters can carry a whole phrase.<Cite n={1} />
 
 ## Numbers
 
 | Parameter | Typical value | Note |
 |---|---|---|
-| Words per slide | **1–3 words** (or **≤ 8 CJK chars**) | Readable in under 0.5 seconds so the audience immediately looks back at the speaker.<Cite n={1} /> |
-| Text height | **40–60% of slide height** | Legible from the back row of any auditorium or on a tiny livestream window. |
-| Pacing | **10–20 seconds per slide** | More slides in total, each acting as a visual beat rather than a static wall of text.<Cite n={1} /> |
+| Words per slide | **1–3 words** (or **≤ 8 CJK chars**) | The method calls for one or two short words;<Cite n={1} /> the character cap is our starting value. |
+| Text height | **40–60% of slide height** | Our starting value: legible from the back row of any auditorium or on a tiny livestream window. |
+| Pacing | **Many more slides, each shown much more briefly** | Each slide is a visual beat rather than a static wall of text.<Cite n={1} /> |
 
 ## Easily confused
 
@@ -61,8 +61,8 @@ Japanese programmer **Masayoshi Takahashi** invented the method for a Ruby confe
 
 ## Common mistakes
 
-1. **Sneaking a subtitle or bullet list underneath the giant word** — adding three small explanation lines destroys the 0.5-second glance speed and drags attention back to the screen.
-2. **Keeping traditional slide counts** — trying to squeeze a 15-minute talk into 8 Takahashi slides leaves one word staring at the room for two minutes; expect 30–60 fast slides instead.<Cite n={1} />
+1. **Sneaking a subtitle or bullet list underneath the giant word** — adding three small explanation lines means the slide no longer reads at a glance and drags attention back to the screen.
+2. **Keeping traditional slide counts** — trying to squeeze a 15-minute talk into 8 Takahashi slides leaves one word staring at the room for two minutes. The method trades few dense slides for many short ones.<Cite n={1} />
 3. **Sending a Takahashi deck as a standalone report** — without the speaker’s voice, a slide that just says “3.4 s” has zero context; export a separate written summary for email.
 
 ## How to check it
@@ -71,11 +71,10 @@ Japanese programmer **Masayoshi Takahashi** invented the method for a Ruby confe
 |---|---|
 | Count words or characters on every slide | <span class="ok">✓</span> ≤ 4 English words (or ≤ 8 CJK characters) per slide, zero bullet lists |
 | Shrink the slide to a 200 px thumbnail | <span class="ok">✓</span> the entire message remains effortlessly legible |
-| Time a first-time viewer’s glance at one slide | <span class="ok">✓</span> fully absorbed in < 0.5 seconds |
 | Inspect slide for secondary paragraphs, footnotes, or chrome | <span class="no">✕</span> body paragraphs, multi-item bullet lists, or decorative sidebars |
 
 ## Say it to an AI
 
 <Prompt vague="Make this keynote deck super minimal like an Apple launch—less text, bigger impact.">
-Convert this talk outline into a Takahashi method deck: zero bullet lists, zero body paragraphs, and at most 1–3 words (or one key number) per slide, set in giant bold sans-serif filling ~50% of the slide height on a clean high-contrast background. Split every multi-point section into a rapid sequence of 3–5 single-beat slides so each slide reads in under 0.5 seconds, and move all full-sentence explanations into the speaker notes.
+Convert this talk outline into a Takahashi method deck: zero bullet lists, zero body paragraphs, and at most 1–3 words (or one key number) per slide, set in giant bold sans-serif filling ~50% of the slide height on a clean high-contrast background. Split every multi-point section into a rapid sequence of 3–5 single-beat slides so each slide reads at a glance, and move all full-sentence explanations into the speaker notes.
 </Prompt>

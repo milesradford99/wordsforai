@@ -72,6 +72,12 @@ for (const [i, mode] of MODES.entries()) {
     const r = contrast(get(name, i), bg);
     need(r >= 4.5, `${mode}: --${name} on --bg is ${r.toFixed(2)}:1, under 4.5:1`);
   }
+  // The "pass" green is text too: on the page, on the quiet strip under a figure, and on its own badge.
+  const good = get('good', i);
+  for (const [on, c] of [['--bg', bg], ['--soft', soft], ['its own 14% badge', mix(good, bg, 0.14)]]) {
+    const r = contrast(good, c);
+    need(r >= 4.5, `${mode}: --good on ${on} is ${r.toFixed(2)}:1, under 4.5:1`);
+  }
 }
 
 // 2. A layer looks as strong in dark mode as in light: within one JND.
