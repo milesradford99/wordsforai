@@ -1,0 +1,13 @@
+---
+/** A term on the wall: picture, name, Chinese name. `search` is the home page's search record. */
+import Picture from './Picture.astro';
+import { href } from '../i18n/ui';
+import type { Placed } from '../lib';
+interface Props { x: Placed; search?: string }
+const { x, search } = Astro.props;
+const { discipline, topic } = x.where;
+---
+<a class="tile" href={href(`${x.lang}/terms/${x.slug}/`)} data-search={search} data-topic={`${discipline.id}/${topic.id}`}>
+  <Picture slug={x.slug} discipline={discipline.id} />
+  <b>{x.data.term}</b><span class="zh">{x.data.zh}</span>
+</a>

@@ -9,7 +9,6 @@ import { readFileSync } from 'node:fs';
 const JND = 2.3;
 const THEME = 'src/styles/themes/default.css';
 const css = readFileSync(THEME, 'utf8');
-const global = readFileSync('src/styles/global.css', 'utf8');
 
 const tokens = {};
 for (const m of css.matchAll(/--([\w-]+):\s*light-dark\((#[0-9a-fA-F]{6}),\s*(#[0-9a-fA-F]{6})\)/g)) tokens[m[1]] = [m[2], m[3]];
@@ -38,11 +37,6 @@ const get = (name, mode) => {
 const MODES = ['light', 'dark'];
 const fields = Object.keys(tokens).filter((k) => /^field-.+-tint$/.test(k)).map((k) => k.slice(6, -5));
 
-// The breadcrumb hover: the tint fading toward the page (global.css).
-const hover = global.match(/\.crumbs a:hover\{[^}]*background:color-mix\(in srgb,var\(--bg\) (\d+)%,var\(--tint\)\)/);
-need(hover, 'global.css: .crumbs a:hover must set background:color-mix(in srgb,var(--bg) N%,var(--tint)), so this check can measure it');
-const fade = hover ? Number(hover[1]) / 100 : 0;
-
 const table = [];
 for (const [i, mode] of MODES.entries()) {
   const bg = get('bg', i), soft = get('soft', i), hair = get('hair', i);
@@ -56,12 +50,8 @@ for (const [i, mode] of MODES.entries()) {
     need(d >= JND, `${mode}: --field-${f}-tint is ΔE ${d.toFixed(2)} from --bg, under one JND`);
     const ds = dE(tint, soft);
     need(ds >= JND, `${mode}: --field-${f}-tint is ΔE ${ds.toFixed(2)} from --soft, under one JND: the two would read as one`);
-    // 4. The breadcrumb hover is seen, in every field.
-    const h = mix(bg, tint, fade);
-    const dh = dE(h, tint);
-    need(dh >= JND, `${mode}: the ${f} breadcrumb hover changes ΔE ${dh.toFixed(2)}, under one JND`);
-    // 5. Text: the accent on the page, on its tint and on the hover.
-    for (const [on, c] of [['--bg', bg], [`its tint`, tint], ['the breadcrumb hover', h]]) {
+    // 4. Text: the accent on the page and on its tint.
+    for (const [on, c] of [['--bg', bg], ['its tint', tint]]) {
       const r = contrast(acc, c);
       need(r >= 4.5, `${mode}: --field-${f} on ${on} is ${r.toFixed(2)}:1, under 4.5:1`);
     }
@@ -90,6 +80,14 @@ const tintD = fields.flatMap((f) => [0, 1].map((i) => ({ f, mode: MODES[i], d: d
 if (tintD.length) {
   const lo = tintD.reduce((a, b) => (b.d < a.d ? b : a)), hi = tintD.reduce((a, b) => (b.d > a.d ? b : a));
   need(hi.d - lo.d <= JND, `field tints range from ΔE ${lo.d.toFixed(2)} (${lo.f}, ${lo.mode}) to ${hi.d.toFixed(2)} (${hi.f}, ${hi.mode}): keep them within one JND (${JND}) of each other`);
+}
+
+// 5. The term page sets its title in --pic-ink on the discipline's ground.
+const flat = Object.fromEntries([...css.matchAll(/--(pic-[\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+for (const [name, ground] of Object.entries(flat)) {
+  if (name === 'pic-ink' || name === 'pic-paper') continue;
+  const r = contrast(flat['pic-ink'], ground);
+  need(r >= 4.5, `--pic-ink on --${name} is ${r.toFixed(2)}:1, under 4.5:1`);
 }
 
 if (process.argv.includes('--table')) console.log(table.join('\n'));

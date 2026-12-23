@@ -13,7 +13,8 @@
 //   a third; until then use the discipline's "general" topic. A topic holding a
 //   single term is folded back into "general".
 // - Term URLs never contain the taxonomy, so reclassifying breaks no link.
-// - Each field has a colour token, --field-<id>, in every theme file.
+// - Each field has a link colour, --field-<id>, and each discipline a picture ground,
+//   --pic-<id>, and accent, --mark-<id>, in every theme file.
 
 type L = { en: string; zh: string };
 export type Topic = L & { id: string };

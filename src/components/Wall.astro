@@ -1,0 +1,35 @@
+---
+/** One field's words: each discipline is a heading followed by its tiles, all flowing in one grid. */
+import Tile from './Tile.astro';
+import { t, href } from '../i18n/ui';
+import type { Branch, Placed } from '../lib';
+interface Props { branch: Branch; lang: 'en' | 'zh'; search?: (x: Placed) => string }
+const { branch, lang, search } = Astro.props;
+const s = t(lang);
+---
+<div class="tiles">
+  {branch.disciplines.map(({ d, items, topics }) => (
+    <>
+      <div class="lead" id={d.id}>
+        <div class="lab">
+          <h3><a href={href(`${lang}/fields/${branch.f.id}/${d.id}/`)}>{d[lang]}</a></h3>
+          {topics.length > 1
+            ? topics.map((tp) => <button type="button" data-filter={`${d.id}/${tp.id}`} aria-pressed="false">{tp[lang]}</button>)
+            : <p>{topics[0].id === 'general' ? s.termCount(items.length) : topics[0][lang]}</p>}
+        </div>
+        <Tile x={items[0]} search={search?.(items[0])} />
+      </div>
+      {items.slice(1).map((x) => <Tile x={x} search={search?.(x)} />)}
+    </>
+  ))}
+</div>
+<script>
+  // a topic button dims the rest of its discipline; pressing it again undoes that
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  for (const b of buttons) b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    for (const x of buttons) x.setAttribute('aria-pressed', String(on && x === b));
+    const pick = b.dataset.filter!, own = pick.slice(0, pick.indexOf('/') + 1);
+    for (const a of document.querySelectorAll<HTMLElement>('.wall .tile')) a.classList.toggle('dim', on && a.dataset.topic!.startsWith(own) && a.dataset.topic !== pick);
+  });
+</script>

@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { loadTerms } from '../../lib';
-import { t, href, plain, highlight, LANGS, other } from '../../i18n/ui';
+import Rail from '../../components/Rail.astro';
+import Wall from '../../components/Wall.astro';
+import { loadTerms, branches } from '../../lib';
+import { t, href, plain, LANGS, other } from '../../i18n/ui';
 import { FIELDS } from '../../data/taxonomy';
 import type { SearchDoc } from '../../search';
 
@@ -14,22 +16,10 @@ const all = await loadTerms();
 const mine = all.filter((x) => x.lang === lang);
 const theirs = all.filter((x) => x.lang === other(lang));
 type X = (typeof mine)[number];
-const byName = (a: X, b: X) => a.data.term!.localeCompare(b.data.term!);
 
-// The home page is the site's navigation: a tree of field › discipline › topic › term.
-// Only branches that hold terms are drawn. A topic level is shown only when it splits a discipline.
-const tree = FIELDS.map((f) => ({
-  f,
-  n: mine.filter((x) => x.where.field.id === f.id).length,
-  ds: f.disciplines
-    .map((d) => {
-      const items = mine.filter((x) => x.where.discipline.id === d.id);
-      const topics = d.topics.map((tp) => ({ tp, items: items.filter((x) => x.where.topic.id === tp.id).sort(byName) })).filter((g) => g.items.length);
-      return { d, n: items.length, topics, flat: topics.length === 1 && topics[0].tp.id === 'general' };
-    })
-    .filter((g) => g.n),
-})).filter((g) => g.n);
-const empty = FIELDS.filter((f) => !tree.some((g) => g.f.id === f.id));
+// The home page is the site's navigation: every word as a picture, in tree order.
+const tree = branches(mine);
+const empty = FIELDS.filter((f) => !tree.some((g) => g.f === f));
 
 const searchDoc = (x: X): SearchDoc => {
   const a = x.data, b = theirs.find((y) => y.slug === x.slug)?.data;
@@ -41,126 +31,76 @@ const searchDoc = (x: X): SearchDoc => {
     text: [plain(a.summary), b ? plain(b.summary) : '', w.field.en, w.field.zh, w.discipline.en, w.discipline.zh, w.topic.en, w.topic.zh].filter(Boolean),
   };
 };
+const search = (x: X) => JSON.stringify(searchDoc(x));
 ---
 <Base lang={lang} title={`${s.siteName} · ${s.tagline}`} description={s.intro} alt={href(`${other(lang)}/`)}>
-  <section class="hero">
-    <h1>{s.tagline}</h1>
-    <p>{s.intro}</p>
-    <div class="search">
-      <label for="q">{s.searchLabel}</label>
-      <input id="q" type="search" autocomplete="off" placeholder={s.searchPlaceholder} />
-    </div>
-  </section>
-
-  <nav class="htree" aria-label={s.browse}>
-    <div class="htree-bar">
-      <h2>{s.browse}<span>{s.termCount(mine.length)}</span></h2>
-      <button type="button" data-all data-more={s.expandAll} data-less={s.collapseAll}>{s.expandAll}</button>
-    </div>
-    <ul class="h-results" hidden></ul>
-    <ul class="h-root">
-      {tree.map(({ f, n, ds }) => (
-        <li class="h-field" style={`--acc:var(--field-${f.id});--tint:var(--field-${f.id}-tint)`}>
-          <details open data-key={f.id}>
-            <summary>
-              <span class="sq"></span><span class="nm">{f[lang]}</span><span class="bl">{f.blurb[lang]}</span><span class="n">{n}</span>
-              <a class="go" href={href(`${lang}/fields/${f.id}/`)} aria-label={`${s.open}: ${f[lang]}`} title={s.open}>→</a>
-            </summary>
-            <ul>
-              {ds.map(({ d, n, topics, flat }) => (
-                <li class="h-disc">
-                  <details data-key={`${f.id}/${d.id}`}>
-                    <summary>
-                      <span class="nm">{d[lang]}</span><span class="n">{n}</span>
-                      <a class="go" href={href(`${lang}/fields/${f.id}/${d.id}/`)} aria-label={`${s.open}: ${d[lang]}`} title={s.open}>→</a>
-                    </summary>
-                    <ul>
-                      {(flat ? [{ tp: null, items: topics[0].items }] : topics).map(({ tp, items }) => (
-                        <li class="h-topic">
-                          {tp && <span class="tp">{tp[lang]}</span>}
-                          <ul>
-                            {items.map((x) => (
-                              <li class="h-term" data-search={JSON.stringify(searchDoc(x))}>
-                                <a href={href(`${lang}/terms/${x.slug}/`)}>
-                                  <b>{x.data.term}</b><span class="zh">{x.data.zh}</span>
-                                  <span class="sum" set:html={highlight(x.data.summary)} />
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </li>
-      ))}
-    </ul>
-    <div class="empty" id="empty" hidden><p data-msg data-tpl={s.noMatch('{q}')}></p><button type="button" class="btn ghost" data-clear>{s.clearSearch}</button></div>
-    {empty.length > 0 && (
-      <p class="soon"><b>{s.comingSoon}</b>{empty.map((f) => <span>{f[lang]}</span>)}</p>
-    )}
-  </nav>
-
+  <div class="browse">
+    <Rail tree={tree} lang={lang} anchors />
+    <main class="wall">
+      <h1 class="vh">{s.tagline}</h1>
+      <div id="all">
+        {tree.map((branch) => (
+          <section id={branch.f.id}>
+            <h2><a href={href(`${lang}/fields/${branch.f.id}/`)}>{branch.f[lang]}</a><span class="n">{branch.n}</span></h2>
+            <Wall branch={branch} lang={lang} search={search} />
+          </section>
+        ))}
+        {empty.length > 0 && <p class="soon">{s.comingSoon}{lang === 'zh' ? '：' : ': '}{empty.map((f) => f[lang]).join(lang === 'zh' ? '、' : ', ')}</p>}
+      </div>
+      <section id="found" hidden>
+        <h2 aria-live="polite"></h2>
+        <div class="tiles"></div>
+        <div class="none" hidden><p></p><button type="button" class="btn ghost">{s.clearSearch}</button></div>
+      </section>
+    </main>
+  </div>
   <script>
-    import { createSearch, type SearchDoc } from '../../search';
-    const KEY = 'wfa-home-open';
+    // search: swap the wall for the matching tiles, best first (src/search.ts ranks them)
+    import { createSearch, tokens, type SearchDoc } from '../../search';
+    import { t } from '../../i18n/ui';
+    const s = t(document.documentElement.lang.slice(0, 2));
     const q = document.getElementById('q') as HTMLInputElement;
-    const nav = document.querySelector<HTMLElement>('.htree')!;
-    const all = nav.querySelector<HTMLButtonElement>('[data-all]')!;
-    const boxes = [...nav.querySelectorAll<HTMLDetailsElement>('details[data-key]')];
-    const branches = boxes;
-    const leaves = [...nav.querySelectorAll<HTMLElement>('.h-term')];
-    const searching = () => q.value.trim() !== '';
+    const wall = document.getElementById('all')!, found = document.getElementById('found')!;
+    const title = found.querySelector('h2')!, tiles = found.querySelector('.tiles')!, none = found.querySelector<HTMLElement>('.none')!;
+    const own = [...wall.querySelectorAll<HTMLElement>('[data-search]')].map((el) => ({ el, doc: JSON.parse(el.dataset.search!) as SearchDoc }));
+    const bySlug = new Map(own.map((x) => [x.doc.slug, x]));
+    const search = createSearch(own.map((x) => x.doc));
 
-    // remember which branches are open
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as string[] | null;
-      if (saved) for (const d of boxes) d.open = saved.includes(d.dataset.key!);
-    } catch {}
-    const save = () => {
-      try { sessionStorage.setItem(KEY, JSON.stringify(boxes.filter((d) => d.open).map((d) => d.dataset.key))); } catch {}
+    /** The complaint closest to what was typed, in the same script, to show why this word came up. */
+    const han = (text: string) => /\p{Script=Han}/u.test(text);
+    const complaint = (doc: SearchDoc, words: string[]) => {
+      const scored = doc.symptoms.filter((text) => han(text) === han(q.value)).map((text) => { const has = new Set(tokens(text)); return { text, n: words.filter((w) => has.has(w)).length }; });
+      const best = scored.reduce((a, b) => (b.n > a.n ? b : a), { text: '', n: 0 });
+      return best.n > words.length / 4 ? best.text : '';
     };
-    const label = () => {
-      const allOpen = branches.every((d) => d.open);
-      all.textContent = allOpen ? all.dataset.less! : all.dataset.more!;
-    };
-    for (const d of boxes) d.addEventListener('toggle', () => { save(); label(); });
-    all.addEventListener('click', () => {
-      const open = !branches.every((d) => d.open);
-      for (const d of branches) d.open = open;
-      save(); label();
-    });
-    label();
-
-    // search: swap the tree for a flat list of matches, best first (src/search.ts ranks them)
-    const root = nav.querySelector<HTMLElement>('.h-root')!;
-    const results = nav.querySelector<HTMLElement>('.h-results')!;
-    const none = document.getElementById('empty')!;
-    const soon = nav.querySelector<HTMLElement>('.soon');
-    const docs = leaves.map((li) => JSON.parse(li.dataset.search!) as SearchDoc);
-    const bySlug = new Map(leaves.map((li, i) => [docs[i].slug, li]));
-    const search = createSearch(docs);
     const run = () => {
-      const on = searching();
-      const found = on ? search(q.value) : [];
-      results.replaceChildren(...found.map((slug) => {
-        const li = bySlug.get(slug)!, copy = li.cloneNode(true) as HTMLElement;
+      const query = q.value.trim(), on = query !== '';
+      const slugs = on ? search(query) : [], words = [...new Set(tokens(query))];
+      wall.hidden = on;
+      found.hidden = !on;
+      title.textContent = s.found(slugs.length);
+      title.hidden = !slugs.length;
+      none.hidden = slugs.length > 0;
+      none.querySelector('p')!.textContent = s.noMatch(query);
+      tiles.replaceChildren(...slugs.map((slug) => {
+        const { el, doc } = bySlug.get(slug)!, copy = el.cloneNode(true) as HTMLElement, hit = complaint(doc, words);
         copy.removeAttribute('data-search');
-        copy.style.cssText = li.closest<HTMLElement>('.h-field')!.style.cssText; // keep the field's colour
+        copy.classList.remove('dim');
+        if (hit) { const p = document.createElement('span'); p.className = 'hit'; p.textContent = hit; copy.append(p); }
         return copy;
       }));
-      results.hidden = !found.length;
-      root.hidden = all.hidden = on;
-      if (soon) soon.hidden = on;
-      none.hidden = !on || found.length > 0;
-      const msg = none.querySelector<HTMLElement>('[data-msg]')!;
-      msg.textContent = msg.dataset.tpl!.replace('{q}', q.value.trim());
+      // the query lives in the address, so Back returns to the results and other pages can link to them
+      const url = new URL(location.href);
+      if (on) { url.searchParams.set('q', query); url.hash = ''; } else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+      if (on) scrollTo({ top: 0, behavior: 'instant' });
     };
+    q.value = new URL(location.href).searchParams.get('q') ?? q.value;
+    if (q.value) run();
     q.addEventListener('input', run);
-    document.querySelector('[data-clear]')!.addEventListener('click', () => { q.value = ''; run(); q.focus(); });
+    q.form!.addEventListener('submit', (e) => { e.preventDefault(); run(); q.blur(); });
+    none.querySelector('button')!.addEventListener('click', () => { q.value = ''; run(); q.focus(); });
+    // a tree link ends the search and goes to its place on the wall
+    for (const a of document.querySelectorAll('.rail a')) a.addEventListener('click', () => { if (q.value) { q.value = ''; run(); } });
   </script>
 </Base>

@@ -6,7 +6,7 @@ const s = t(Astro.currentLocale ?? 'en');
 ---
 <div class="prompt" data-copied={s.copied}>
   <p class="vague"><s>“{vague}”</s></p>
-  <div class="precise" data-label={s.prompt}><slot /></div>
+  <div class="precise"><slot /></div>
   <button class="btn ghost" type="button" data-copy>{s.copy}</button>
 </div>
 <script>

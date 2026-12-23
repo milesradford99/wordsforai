@@ -1,32 +1,42 @@
 ---
 import Base from '../../../../../layouts/Base.astro';
-import TermCard from '../../../../../components/TermCard.astro';
-import { loadTerms } from '../../../../../lib';
-import { t, href, LANGS, other } from '../../../../../i18n/ui';
-import { FIELDS, type Field, type Discipline } from '../../../../../data/taxonomy';
+import Rail from '../../../../../components/Rail.astro';
+import Picture from '../../../../../components/Picture.astro';
+import { loadTerms, branches } from '../../../../../lib';
+import { t, href, highlight, LANGS, other } from '../../../../../i18n/ui';
+import type { Field, Discipline } from '../../../../../data/taxonomy';
 
 export async function getStaticPaths() {
-  const all = await loadTerms();
   // only disciplines that hold a term get a page
-  return LANGS.flatMap((lang) => FIELDS.flatMap((f) => f.disciplines.filter((d) => all.some((x) => x.where.discipline.id === d.id)).map((d) => ({ params: { lang, field: f.id, discipline: d.id }, props: { f, d } }))));
+  const tree = branches((await loadTerms()).filter((x) => x.lang === 'en'));
+  return LANGS.flatMap((lang) => tree.flatMap(({ f, disciplines }) => disciplines.map(({ d }) => ({ params: { lang, field: f.id, discipline: d.id }, props: { f, d } }))));
 }
 const { f, d } = Astro.props as { f: Field; d: Discipline };
 const { lang } = Astro.params as { lang: 'en' | 'zh' };
 const s = t(lang);
-const mine = (await loadTerms()).filter((x) => x.lang === lang && x.where.discipline.id === d.id);
-const topics = d.topics.map((tp) => ({ tp, items: mine.filter((x) => x.where.topic.id === tp.id) })).filter((g) => g.items.length);
+const tree = branches((await loadTerms()).filter((x) => x.lang === lang));
+const { items, topics } = tree.find((b) => b.f === f)!.disciplines.find((g) => g.d === d)!;
+const named = topics.length > 1 || topics[0].id !== 'general';
 ---
 <Base lang={lang} title={`${d[lang]} · ${f[lang]} · ${s.siteName}`} description={f.blurb[lang]} alt={href(`${other(lang)}/fields/${f.id}/${d.id}/`)} field={f.id}>
-  <section class="hero small">
-    <nav class="trail" aria-label={s.breadcrumb}><a href={href(`${lang}/`)}>{s.home}</a><span class="sep" aria-hidden="true">›</span><a href={href(`${lang}/fields/${f.id}/`)}>{f[lang]}</a></nav>
-    <h1>{d[lang]}</h1>
-    <p>{s.termCount(mine.length)}</p>
-  </section>
-  {topics.map(({ tp, items }) => (
-    <section class="disc" id={tp.id}>
-      {(topics.length > 1 || tp.id !== 'general') && <h3>{tp[lang]}<span>{s.termCount(items.length)}</span></h3>}
-      <div class="grid">{items.map((x) => <TermCard x={x} />)}</div>
-    </section>
-  ))}
-  {!mine.length && <p class="empty">{s.emptyField} <a href={href(`${lang}/`)}>{s.browseAll}</a></p>}
+  <div class="browse">
+    <Rail tree={tree} lang={lang} current={d.id} />
+    <main class="wall">
+      <nav class="trail" aria-label={s.breadcrumb}><a href={href(`${lang}/fields/${f.id}/`)}>{f[lang]}</a></nav>
+      <h1>{d[lang]}<span class="n">{items.length}</span></h1>
+      {topics.map((tp) => (
+        <section id={tp.id}>
+          {named && <h2 class="topic">{tp[lang]}</h2>}
+          <div class="defs">
+            {items.filter((x) => x.where.topic === tp).map((x) => (
+              <a href={href(`${lang}/terms/${x.slug}/`)}>
+                <Picture slug={x.slug} discipline={d.id} />
+                <div><b>{x.data.term}</b><span class="zh">{x.data.zh}</span><p class="sum" set:html={highlight(x.data.summary)} /></div>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </main>
+  </div>
 </Base>
