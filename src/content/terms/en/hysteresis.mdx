@@ -1,0 +1,82 @@
+---
+term: hysteresis
+zh: 迟滞
+discipline: control
+aliases: [dead band, deadband, Schmitt trigger, two-threshold switch]
+summary: Switching on at one threshold and off at ==a different one==, so a value that hovers near the line does not flip the state back and forth.
+lever: [parameter, pattern]
+typical: hide above 90 px, show below 70 px (a 20 px band)
+family: stability of state
+visuals: [interactive]
+symptoms:
+  - the header flickers when I scroll slowly
+  - the layout keeps jumping between mobile and desktop at one width
+  - the fan keeps switching on and off
+  - the status flaps between online and offline
+related: [debounce, frame-rate-independence]
+sources:
+  - title: Wikipedia, Hysteresis
+    url: https://en.wikipedia.org/wiki/Hysteresis
+    note: from Greek for “lagging behind”, coined in 1881 by James Alfred Ewing; a thermostat may switch a heater on below A and off only above B
+  - title: Wikipedia, Schmitt trigger
+    url: https://en.wikipedia.org/wiki/Schmitt_trigger
+    note: output goes high above one threshold and low below a different, lower one, and keeps its value in between; invented by Otto Schmitt in 1934
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import HysteresisDemo from '../../../components/visuals/HysteresisDemo.astro';
+
+<Figure n={1} kind="interactive" caption="A scroll position that wobbles around 80 px drives a header that hides on scroll down. With one threshold, every wobble flips it. Widen the band between two thresholds and the flips drop to one." flush>
+  <HysteresisDemo />
+</Figure>
+
+## What it is
+
+“Hide the header when the user has scrolled past 80 px” sounds complete. But a finger resting on a trackpad produces a position that wobbles: 79, 82, 78, 81. With one threshold, each crossing toggles the header, and it flickers.
+
+Hysteresis gives the switch two thresholds: one to turn on and a different one to turn off. Between them, the state stays whatever it was. A thermostat works this way, turning the heater on below one temperature and off only above a higher one.<Cite n={1} /> In electronics, the same idea is the Schmitt trigger: the output goes high above one threshold, low below a lower one, and holds in between.<Cite n={2} />
+
+The non-obvious part is that the state now depends on history, not only on the current value. At 80 px the header may be shown or hidden, depending on where the scroll came from. That is the point: it means the state only changes when the value has really moved.
+
+<Callout title="The band is a number">Specify both thresholds, or one threshold and the band width. The band must be wider than the noise in the signal.</Callout>
+
+## Where to use it
+
+| Signal | Example thresholds (site's own starting values) |
+|---|---|
+| Scroll position for a hiding header | hide above 90 px, show below 70 px |
+| Container width for a layout switch | switch to wide at 760 px, back to narrow at 720 px |
+| Health checks | offline after 3 failures, online after 2 successes |
+| Thermostat | heat on at 19 °C, off at 21 °C |
+
+## Easily confused
+
+<Cards>
+  <Card term="debounce" field="time">Waits until a signal has stopped changing for a set time. Hysteresis needs no waiting; it ignores small changes in value.</Card>
+  <Card term="rate limit" field="frequency">Caps how often something can happen. It still flickers, just more slowly.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **A band narrower than the noise**: a 2 px band on a signal that jitters by 10 px still flickers.
+2. **Resetting the state on every render**: the stored state is what makes hysteresis work.
+3. **Media queries for layout switching**: CSS breakpoints have one threshold; if resizing near one causes a loop (content changes width, which changes the layout), the fix needs two.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Feed a value oscillating ±10 around the threshold | <span class="ok">✓</span> at most one change of state |
+| Code | <span class="ok">✓</span> two named thresholds and a stored current state |
+| Band width vs measured noise | <span class="ok">✓</span> band is wider |
+
+## Say it to an AI
+
+<Prompt vague="Hide the header when the user scrolls down, show it when they scroll up.">
+Use hysteresis for the hide/show header: hide when scrollY rises above 90 px, show when it falls below 70 px, and keep the current state in between (store it; don't recompute from the position alone). Add a test that feeds scroll positions oscillating between 72 and 88 px and asserts the header changes state at most once.
+</Prompt>

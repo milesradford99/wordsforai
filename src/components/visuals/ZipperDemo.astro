@@ -1,0 +1,50 @@
+---
+/** Interactive: a tone whose volume jumps every 60 ms. Set the gain value directly (steps, heard as clicks and a buzzing "zipper") or glide to it with setTargetAtTime (smooth). The plot zooms in on one jump. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { step: '直接设 gain.value', smooth: 'setTargetAtTime，时间常数 10 ms', play: '播放 1.5 秒（音量较小）', note: '放大看一次音量跳变：直接设值，波形在一个采样上断成台阶；平滑过渡，包络是一条曲线。' }
+  : { step: 'Set gain.value directly', smooth: 'setTargetAtTime, 10 ms time constant', play: 'Play 1.5 s (quiet)', note: 'One volume jump, zoomed in. Set directly, the waveform breaks into a step at a single sample; smoothed, the envelope is a curve.' };
+---
+<div class="zip" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <svg viewBox="0 0 460 160" data-svg aria-hidden="true"></svg>
+    <p class="note">{L.note}</p>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="step" aria-pressed="true">{L.step}</button><button type="button" data-m="smooth" aria-pressed="false">{L.smooth}</button></div>
+    <button class="btn" type="button" data-play>{L.play}</button>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  svg{width:100%;display:block;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m)}
+  svg :global(.w){fill:none;stroke:var(--ink);stroke-width:1.3}
+  svg :global(.env){fill:none;stroke:var(--acc);stroke-width:2.5}
+  .zip.smooth svg :global(.env){stroke:var(--good)}
+  svg :global(line){stroke:var(--hair)}
+  .note{margin:12px 0 0;color:var(--mute)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.zip')) {
+    let smooth = false; const svg = root.querySelector('[data-svg]')!;
+    const draw = () => {
+      const n = 460, jump = 180, tc = 60; let w = '', e = '';
+      for (let i = 0; i < n; i++) {
+        const g = i < jump ? 1 : smooth ? 0.25 + 0.75 * Math.exp(-(i - jump) / tc) : 0.25;
+        const y = 80 - 60 * g * Math.sin(i / 6);
+        w += (i ? ' L ' : 'M ') + i + ' ' + y.toFixed(1); e += (i ? ' L ' : 'M ') + i + ' ' + (80 - 60 * g).toFixed(1);
+      }
+      svg.innerHTML = `<line x1="0" x2="460" y1="80" y2="80"></line><path class="w" d="${w}"></path><path class="env" d="${e}"></path>`;
+      root.classList.toggle('smooth', smooth);
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { smooth = b.dataset.m === 'smooth'; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    root.querySelector<HTMLButtonElement>('[data-play]')!.onclick = () => {
+      const ctx = new AudioContext(), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 220; g.gain.value = 0;
+      o.connect(g).connect(ctx.destination); const t0 = ctx.currentTime + 0.05;
+      g.gain.setTargetAtTime(0.12, t0, 0.01);
+      for (let i = 1; i < 25; i++) { const t = t0 + i * 0.06, v = i % 2 ? 0.02 : 0.12; if (smooth) g.gain.setTargetAtTime(v, t, 0.01); else g.gain.setValueAtTime(v, t); }
+      g.gain.setTargetAtTime(0, t0 + 1.5, 0.01); o.start(t0); o.stop(t0 + 1.7); o.onended = () => ctx.close();
+    };
+    draw();
+  }
+</script>

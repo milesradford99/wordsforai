@@ -1,0 +1,69 @@
+---
+aliases: [参数平滑, 拉链效应, 调音量时的咔哒声, 去拉链]
+summary: 音量或滤波器的值==一步跳到位==、而不是滑过去时听到的咔哒声和沙沙声；解决办法是把每次参数变化都摊到几毫秒里平滑完成。
+typical: gain.setTargetAtTime(v, now, 0.01)，而不是 gain.value = v
+family: 信号的连续
+symptoms:
+  - 拖音量滑块时有噼啪声
+  - 声音开始或停止时有一声咔哒
+  - 拧滤波器旋钮听起来发涩
+  - 一静音就啪一声
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ZipperDemo from '../../../components/visuals/ZipperDemo.astro';
+
+<Figure n={1} kind="interactive" caption="放大看一次音量变化。直接设置 gain，波形在一个采样上断成台阶；用 setTargetAtTime，包络是一条曲线。点播放，可以听到每 60 毫秒变一次音量的音调，两种方式各听一遍。" flush>
+  <ZipperDemo />
+</Figure>
+
+## 这是什么
+
+把一个滑块接到音量上，拖一下。屏幕上它动得很顺，音箱里却是噼里啪啦，因为滑块发出的是一串离散的值，每个值都让增益在一个采样内突变。波形突然断成台阶，听起来就是一声咔哒；一连串台阶，听起来就像拉拉链。
+
+解决办法是参数平滑：每次变化都摊到几毫秒里完成。在网页上这不是自动的。Web Audio 规范写明，直接设置 AudioParam 的 value 属性不做任何平滑，并建议用较小时间常数的 setTargetAtTime() 来平滑过渡。<Cite n={1} />每过一个时间常数，就再走完剩余差距的 63.2%，三个时间常数达到 95%。<Cite n={2} />
+
+开始和停止也一样。一个声音以满音量开始或结束，就会从波形中间开始或断掉，这也是一个台阶。
+
+<Callout title="每个参数，每次变化">音量、声像、滤波截止频率、开始和停止。只要一个值能在播放时改变，它就需要一段过渡。</Callout>
+
+## 数字
+
+| 变化 | 起始值（本站给的） |
+|---|---|
+| 界面控件调节的音量、声像 | 时间常数 10 ms（约 30 ms 到 95%） |
+| 声音的开始和停止 | 淡入淡出 5 到 20 ms |
+| 滤波截止频率 | 在频率的对数上过渡，10 到 30 ms |
+| 时间常数与完成度 | 1 倍 = 63.2%，3 倍 = 95.0%，5 倍 = 99.3%<Cite n={2} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="削波" field="电平">信号超过满刻度造成的失真。把电平调低能解决削波，解决不了拉链噪声。</Card>
+  <Card term="延迟" field="时间">声音晚了多少。平滑会带来几毫秒延迟，在滑块上远低于任何人能察觉的程度。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **在输入事件里写 `gain.value = x`**：每个事件一个台阶。
+2. **用 `linearRampToValueAtTime` 却没先设起点**：过渡可能从一个旧时间点开始，然后跳变。
+3. **满音量时直接停掉振荡器**：先淡出，淡出结束后再停。
+
+## 怎么验收
+
+| 检查 | 通过标准 |
+|---|---|
+| 搜索播放期间对 AudioParam 的 `.value =` 赋值 | <span class="ok">✓</span> 没有；所有变化都走 setTargetAtTime 或过渡方法 |
+| 戴耳机快速拖动每个控件 | <span class="ok">✓</span> 没有咔哒声和噼啪声 |
+| 录下输出，放大看一次变化 | <span class="ok">✓</span> 包络上没有单采样的台阶 |
+| 开始和停止 | <span class="ok">✓</span> 都有淡入淡出 |
+
+## 怎么对 AI 说
+
+<Prompt vague="给播放器加一个音量滑块。">
+所有 AudioParam 的变化都要平滑，避免拉链噪声：播放时绝不直接给 .value 赋值；每次滑块输入调用 gain.setTargetAtTime(newValue, ctx.currentTime, 0.01)。开始和停止时各做 10 ms 的淡入淡出，淡出结束后再调用 stop()。声像和滤波截止频率同样处理。
+</Prompt>

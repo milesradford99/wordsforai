@@ -1,0 +1,83 @@
+---
+term: zipper noise
+zh: 拉链噪声
+discipline: sound
+aliases: [parameter smoothing, zipper effect, clicks on volume change, de-zippering]
+summary: The clicks and buzz heard when a volume or filter value ==jumps in one step== instead of gliding; the fix is to smooth every parameter change over a few milliseconds.
+lever: [anti-pattern]
+typical: "gain.setTargetAtTime(v, now, 0.01), not gain.value = v"
+family: continuity of signal
+visuals: [interactive]
+symptoms:
+  - the volume slider makes crackling sounds
+  - there is a click when sound starts or stops
+  - dragging the filter knob sounds gritty
+  - muting pops
+related: [frame-rate-independence, hysteresis]
+sources:
+  - title: W3C, Web Audio API 1.1, §7.3 AudioParam Transitions
+    url: https://www.w3.org/TR/webaudio-1.1/
+    note: no automatic smoothing is done when directly setting the value attribute of an AudioParam; setTargetAtTime() with a low timeConstant allows a smooth transition
+  - title: MDN, AudioParam.setTargetAtTime()
+    url: https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/setTargetAtTime
+    note: after each timeConstant the value has approached the target by another 63.2%; 3 time constants reach 95.0%
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import ZipperDemo from '../../../components/visuals/ZipperDemo.astro';
+
+<Figure n={1} kind="interactive" caption="One volume change, zoomed in. Setting the gain directly breaks the waveform into a step at one sample; setTargetAtTime makes the envelope a curve. Press play to hear a tone whose volume changes every 60 ms, both ways." flush>
+  <ZipperDemo />
+</Figure>
+
+## What it is
+
+Wire a slider to a volume and drag it. On screen it moves smoothly. In the speakers there is crackle, because the slider sends a series of separate values and each one changes the gain in a single sample. A sudden step in a waveform is heard as a click; many steps in a row sound like a zip being pulled.
+
+The fix is parameter smoothing: every change is spread over a few milliseconds. On the web it is not automatic. The Web Audio spec states that setting an AudioParam's value attribute directly is not smoothed, and recommends setTargetAtTime() with a low time constant for a smooth transition.<Cite n={1} /> Each time constant closes 63.2% of the remaining gap, so three of them reach 95%.<Cite n={2} />
+
+The same applies at start and stop. A sound that starts or stops at full volume begins or ends mid-wave, which is also a step.
+
+<Callout title="Every parameter, every change">Volume, pan, filter cutoff, start and stop. If a value can change while sound is playing, it needs a ramp.</Callout>
+
+## Numbers
+
+| Change | Starting value (the site's own) |
+|---|---|
+| Volume, pan from UI controls | time constant 10 ms (about 30 ms to 95%) |
+| Start and stop of a sound | fade 5 to 20 ms |
+| Filter cutoff | ramp in the log of the frequency, 10 to 30 ms |
+| Time constant vs coverage | 1× = 63.2%, 3× = 95.0%, 5× = 99.3%<Cite n={2} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="clipping" field="level">Distortion from a signal going past full scale. Lowering the level fixes clipping, but not zipper noise.</Card>
+  <Card term="latency" field="timing">How late the sound is. Smoothing adds a few milliseconds of it, which is far below what anyone notices on a slider.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **`gain.value = x` in an input handler**: one step per event.
+2. **`linearRampToValueAtTime` without first setting a start point**: the ramp may start from an old time and jump.
+3. **Stopping an oscillator at full volume**: fade first, then stop after the fade.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Search for `.value =` on AudioParams during playback | <span class="ok">✓</span> none; changes go through setTargetAtTime or ramps |
+| Drag every control quickly with headphones on | <span class="ok">✓</span> no clicks or crackle |
+| Record output and zoom in on a change | <span class="ok">✓</span> no single-sample step in the envelope |
+| Start and stop | <span class="ok">✓</span> each has a fade |
+
+## Say it to an AI
+
+<Prompt vague="Add a volume slider to the player.">
+Smooth every AudioParam change to avoid zipper noise: never assign .value while audio is playing; on each slider input call gain.setTargetAtTime(newValue, ctx.currentTime, 0.01). Fade in and out over 10 ms on start and stop, and call stop() only after the fade. Apply the same to pan and filter cutoff.
+</Prompt>

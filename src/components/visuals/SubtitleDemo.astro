@@ -1,0 +1,59 @@
+---
+/** Interactive: type a subtitle, set how long it stays on screen, and read characters per second against the Netflix limits for English (20 cps, 42 per line) and Simplified Chinese (9 cps, 16 per line). */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { text: '字幕文字（换行即分行）', dur: '显示时长', lang: '规范', en: '英语（成人）', zh: '简体中文（成人）', cps: '每秒字数', line: '最长一行', max: '上限', ok: '读得完', no: '超速：观众来不及读', lno: '行太长', need: '至少需要', s: ' 秒' }
+  : { text: 'Subtitle text (new line = new line)', dur: 'Time on screen', lang: 'Guideline', en: 'English (adult)', zh: 'Simplified Chinese (adult)', cps: 'Characters per second', line: 'Longest line', max: 'limit', ok: 'Readable in time', no: 'Too fast to read', lno: 'Line too long', need: 'Needs at least', s: ' s' };
+const sample = zh ? '你先走，我把门锁上\n马上就来' : "Go on ahead, I'll lock the door\nand catch up with you in a minute.";
+---
+<div class="sub" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="screen"><p data-cap></p></div>
+    <div class="out">
+      <div><span>{L.cps}</span><b data-cps></b><small data-cmax></small></div>
+      <div><span>{L.line}</span><b data-len></b><small data-lmax></small></div>
+    </div>
+    <p class="verdict" data-v></p>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group" aria-label={L.lang}><button type="button" data-g="en" aria-pressed={String(!zh)}>{L.en}</button><button type="button" data-g="zh" aria-pressed={String(zh)}>{L.zh}</button></div>
+    <label class="ta">{L.text}<textarea data-t rows="2">{sample}</textarea></label>
+    <div class="rng"><label>{L.dur}<output data-do></output></label><input data-d type="range" min="0.8" max="7" step="0.1" value="2" aria-label={L.dur} /></div>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .screen{background:#111;border-radius:var(--radius-m);aspect-ratio:16/6;display:flex;align-items:flex-end;justify-content:center;padding:14px}
+  .screen p{margin:0;color:#fff;text-align:center;white-space:pre-line;font:500 17px/1.35 var(--font-sans);text-shadow:0 1px 2px #000}
+  .out{display:flex;gap:28px;margin-top:14px;font-variant-numeric:tabular-nums}
+  .out span{display:block;color:var(--mute);font-size:var(--fs--1)}
+  .out b{font-size:24px}
+  .out small{margin-left:6px;color:var(--mute)}
+  .out b.bad{color:var(--acc)}
+  .ta{display:grid;gap:6px;width:100%}
+  textarea{font:inherit;padding:8px;border:1px solid var(--hair);border-radius:var(--radius-m);background:var(--bg);color:var(--ink);resize:vertical}
+  .verdict{margin:12px 0 0;font-weight:600}.verdict.good{color:var(--good)}.verdict.bad{color:var(--acc)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.sub')) {
+    const L = JSON.parse(root.dataset.l!), t = root.querySelector<HTMLTextAreaElement>('[data-t]')!, d = root.querySelector<HTMLInputElement>('[data-d]')!;
+    const G = { en: { cps: 20, line: 42 }, zh: { cps: 9, line: 16 } } as const;
+    let g: keyof typeof G = root.querySelector('[data-g="zh"]')!.getAttribute('aria-pressed') === 'true' ? 'zh' : 'en';
+    const count = (s: string) => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].length;
+    const draw = () => {
+      const lines = t.value.split('\n').filter((x) => x.trim()), n = lines.reduce((a, x) => a + count(x), 0), sec = Number(d.value), cps = n / sec, longest = Math.max(0, ...lines.map(count)), rule = G[g];
+      root.querySelector('[data-cap]')!.textContent = lines.join('\n');
+      root.querySelector('[data-do]')!.textContent = sec.toFixed(1) + L.s;
+      const c = root.querySelector('[data-cps]')!, l = root.querySelector('[data-len]')!;
+      c.textContent = cps.toFixed(1); l.textContent = String(longest);
+      root.querySelector('[data-cmax]')!.textContent = L.max + ' ' + rule.cps; root.querySelector('[data-lmax]')!.textContent = L.max + ' ' + rule.line;
+      const fast = cps > rule.cps, long = longest > rule.line || lines.length > 2;
+      c.classList.toggle('bad', fast); l.classList.toggle('bad', long);
+      const v = root.querySelector<HTMLElement>('[data-v]')!;
+      v.className = 'verdict ' + (fast || long ? 'bad' : 'good');
+      v.textContent = fast ? `${L.no}. ${L.need} ${(n / rule.cps).toFixed(1)}${L.s}` : long ? L.lno : L.ok;
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-g]')) b.onclick = () => { g = b.dataset.g as keyof typeof G; root.querySelectorAll('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    t.oninput = draw; d.oninput = draw; draw();
+  }
+</script>

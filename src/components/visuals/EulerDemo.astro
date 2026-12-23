@@ -1,0 +1,47 @@
+---
+/** Interactive: a spring simulated for 20 seconds with explicit Euler and with semi-implicit (symplectic) Euler. The only code difference is which velocity updates the position. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { ex: '显式欧拉：x += v·dt；v += a·dt', si: '半隐式欧拉：v += a·dt；x += v·dt', dt: '时间步长 dt', energy: '20 秒后的能量', phase: '相图（位置 × 速度）' }
+  : { ex: 'Explicit Euler: x += v·dt; v += a·dt', si: 'Semi-implicit Euler: v += a·dt; x += v·dt', dt: 'Time step dt', energy: 'Energy after 20 s', phase: 'Phase plot (position × velocity)' };
+---
+<div class="eul" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="card" data-k="ex"><div class="t">{L.ex}</div><svg viewBox="-110 -110 220 220" aria-label={L.phase} role="img"></svg><div class="e">{L.energy}: <b></b></div></div>
+    <div class="card" data-k="si"><div class="t">{L.si}</div><svg viewBox="-110 -110 220 220" aria-label={L.phase} role="img"></svg><div class="e">{L.energy}: <b></b></div></div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="rng"><label>{L.dt}<output data-o></output></label><input data-dt type="range" min="1" max="40" value="16" aria-label={L.dt} /></div>
+  </div></div>
+</div>
+<style>
+  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  @media (max-width:560px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m);padding:12px}
+  .t{font:500 var(--fs--1)/1.4 var(--font-mono);color:var(--mute);min-height:2.8em}
+  svg{width:100%;max-width:260px;display:block;margin:6px auto}
+  svg :global(path){fill:none;stroke-width:1.2}
+  .card[data-k="ex"] svg :global(path){stroke:var(--acc)}
+  .card[data-k="si"] svg :global(path){stroke:var(--good)}
+  svg :global(circle){fill:none;stroke:var(--hair);stroke-dasharray:3 3}
+  .e{font-variant-numeric:tabular-nums}
+  .e b{font-size:20px}
+  .card[data-k="ex"] .e b{color:var(--acc)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.eul')) {
+    const s = root.querySelector<HTMLInputElement>('[data-dt]')!, w = 2 * Math.PI * 0.5; // 0.5 Hz spring
+    const draw = () => {
+      const dt = Number(s.value) / 1000; root.querySelector('[data-o]')!.textContent = (dt * 1000).toFixed(0) + ' ms';
+      for (const card of root.querySelectorAll<HTMLElement>('.card')) {
+        const semi = card.dataset.k === 'si'; let x = 1, v = 0, d = 'M 80 0';
+        const steps = Math.round(20 / dt), E0 = 0.5 * w * w;
+        for (let i = 0; i < steps; i++) { const a = -w * w * x; if (semi) { v += a * dt; x += v * dt; } else { const nx = x + v * dt; v += a * dt; x = nx; } if (i % 2 === 0) d += ` L ${(x * 80).toFixed(1)} ${(-v / w * 80).toFixed(1)}`; }
+        const E = 0.5 * v * v + 0.5 * w * w * x * x;
+        card.querySelector('svg')!.innerHTML = `<circle r="80"></circle><path d="${d}"></path>`;
+        card.querySelector('.e b')!.textContent = Math.round((E / E0) * 100) + '%';
+      }
+    };
+    s.oninput = draw; draw();
+  }
+</script>

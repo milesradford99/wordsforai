@@ -1,0 +1,83 @@
+---
+term: frame-rate independence
+zh: 帧率无关
+discipline: game-design
+topic: game-feel
+aliases: [delta time, dt, framerate-independent, frame-rate independent damping]
+summary: Any motion, easing or timer gives ==the same result after the same number of seconds==, whatever the frame rate; per-frame constants break this, so smoothing becomes 1 − exp(−k·dt).
+lever: [property]
+typical: "lerp factor = 1 − exp(−k·dt), not a fixed 0.1 per frame"
+family: time correctness
+visuals: [interactive]
+symptoms:
+  - the game runs faster on a 144 Hz monitor
+  - the camera feels sluggish at 30 fps
+  - movement speed changes with the frame rate
+  - physics behaves differently on a slow laptop
+related: [semi-implicit-euler, hysteresis, hitstop]
+sources:
+  - title: Glenn Fiedler, “Fix Your Timestep!” (Gaffer On Games, 2004)
+    url: https://gafferongames.com/post/fix_your_timestep/
+    note: fixed dt makes the simulation run faster or slower with the frame rate; variable dt is the first fix; an accumulator consuming fixed dt steps gives identical results whatever the render rate
+  - title: Rory Driscoll, “Frame Rate Independent Damping using Lerp” (2016)
+    url: https://www.rorydriscoll.com/2016/03/07/frame-rate-independent-damping-using-lerp/
+    note: Lerp(a, b, 1 − Pow(smoothing, dt)), where smoothing is the share left after one second; equivalent form Lerp(a, b, 1 − Exp(−lambda·dt))
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import FrameRateDemo from '../../../components/visuals/FrameRateDemo.astro';
+
+<Figure n={1} kind="interactive" caption="A camera easing toward a target, run at 30, 60 and 144 fps. With a fixed 0.03 per frame, the three runs reach very different points after half a second. With 1 − exp(−k·dt) they land on the same point." flush>
+  <FrameRateDemo />
+</Figure>
+
+## What it is
+
+A camera that follows the player with `x = lerp(x, target, 0.1)` looks fine on the machine it was tuned on. On a 144 Hz monitor it snaps; at 30 fps it drags. The code says “move 10% of the way”, but it says it per frame, and the number of frames in a second is not fixed.
+
+Frame-rate independence is the property that the state after one second is the same whether that second had 30 frames or 144. Fixed per-frame steps make a simulation run faster or slower depending on the machine.<Cite n={1} /> The common first fix, multiplying by dt, is right for constant speeds (`x += speed * dt`) but only approximately right for easing, because easing compounds.
+
+The exact form for easing is to say how much of the gap should remain after one second and raise it to the power dt: `lerp(a, b, 1 - pow(r, dt))`, or equivalently `lerp(a, b, 1 - exp(-k * dt))`.<Cite n={2} /> In the figure, 0.03 per frame covers 37% of the gap in half a second at 30 fps and 89% at 144 fps. The exponential form covers 59.9% at all three.
+
+<Callout title="Specify it in seconds">“Closes half the distance every 0.2 s” can be tested. “Smoothing 0.1” cannot, because it means something different on every screen.</Callout>
+
+## Which fix for which code
+
+| Code | Fix |
+|---|---|
+| Constant speed: `x += 5` | `x += speed * dt` |
+| Easing or damping: `x = lerp(x, t, 0.1)` | `x = lerp(x, t, 1 - exp(-k * dt))`<Cite n={2} /> |
+| Timers counted in frames | count seconds (`t += dt`) |
+| Physics and collisions | fixed physics step with an accumulator, rendering in between<Cite n={1} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="frame-rate cap" field="engine setting">Locking to 60 fps hides the bug on fast screens but not on slow ones, where frames still drop.</Card>
+  <Card term="fixed timestep" field="physics">Runs the simulation in equal steps whatever the render rate. It is one way to get frame-rate independence, not a different goal.<Cite n={1} /></Card>
+</Cards>
+
+## Common mistakes
+
+1. **`lerp(x, t, 0.1 * dt * 60)`**: close at 60 fps, drifts at others, and goes past the target when dt is large.
+2. **Timers in frames**: a 30-frame invulnerability window lasts half a second at 60 fps and a fifth of a second at 144.
+3. **Testing on one machine**: the bug only shows when the frame rate changes.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Run the same input at 30, 60 and 144 fps (forced) | <span class="ok">✓</span> positions after 1 s match within 1% |
+| Search for per-frame constants in update code | <span class="ok">✓</span> every lerp factor, speed and timer uses dt |
+| A long frame (e.g. 250 ms hitch) | <span class="ok">✓</span> nothing overshoots or tunnels through walls |
+
+## Say it to an AI
+
+<Prompt vague="Make the camera follow the player smoothly.">
+Make the camera follow frame-rate independent. Use x = lerp(x, target, 1 - exp(-k * dt)) with dt in seconds, and choose k so the camera closes half the gap in 0.15 s (k = ln 2 / 0.15). No per-frame constants anywhere in update code: speeds are units per second, timers count seconds. Add a test that runs 1 s of updates at 30, 60 and 144 fps and asserts the final positions match within 1%.
+</Prompt>
