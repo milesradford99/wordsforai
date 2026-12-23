@@ -1,0 +1,53 @@
+---
+/** Interactive: four yearly returns. Compare their arithmetic average with the compound annual growth rate, and follow 100 invested. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { year: '第', y2: '年', arith: '算术平均', cagr: '复合年增长率（CAGR）', end: '100 元投入后，4 年后剩', claim: '按算术平均“复利”下去会是', cur: '¥' }
+  : { year: 'Year', y2: '', arith: 'Arithmetic average', cagr: 'Compound annual growth rate', end: '100 invested is now', claim: 'Compounding the arithmetic average would claim', cur: '$' };
+---
+<div class="cg" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="nums">
+      <div><div class="lab">{L.arith}</div><div class="big bad" data-a></div></div>
+      <div><div class="lab">{L.cagr}</div><div class="big good" data-c></div></div>
+    </div>
+    <svg viewBox="0 0 420 150" data-svg aria-hidden="true"></svg>
+    <p class="line"><span>{L.end}</span> <b data-e></b> · <span>{L.claim}</span> <b class="bad" data-x></b></p>
+  </div>
+  <div class="panel"><div class="ctl">
+    {[50, -20, 30, -40].map((v, i) => <div class="rng"><label>{zh ? `${L.year} ${i + 1} ${L.y2}` : `${L.year} ${i + 1}`}<output data-o={i}></output></label><input data-r={i} type="range" min="-60" max="100" value={v} step="5" aria-label={zh ? `${L.year} ${i + 1} ${L.y2}` : `${L.year} ${i + 1}`} /></div>)}
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .nums{display:flex;gap:32px;flex-wrap:wrap;margin-bottom:12px}
+  .lab{color:var(--mute);font-size:var(--fs--1)}
+  .big{font:700 40px/1.1 var(--font-sans);font-variant-numeric:tabular-nums}
+  .bad{color:var(--acc)}.good{color:var(--ink)}
+  svg{width:100%;max-width:560px;display:block;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m)}
+  svg :global(polyline){fill:none;stroke-width:2.5}
+  svg :global(.real){stroke:var(--ink)}
+  svg :global(.fake){stroke:var(--acc);stroke-dasharray:5 4}
+  svg :global(line){stroke:var(--hair)}
+  svg :global(text){font:500 11px var(--font-sans);fill:var(--mute)}
+  .line{margin:12px 0 0;font-variant-numeric:tabular-nums}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.cg')) {
+    const L = JSON.parse(root.dataset.l!), ins = [...root.querySelectorAll<HTMLInputElement>('[data-r]')], svg = root.querySelector('[data-svg]')!;
+    const pct = (x: number) => (x >= 0 ? '+' : '') + (x * 100).toFixed(2) + '%';
+    const draw = () => {
+      const r = ins.map((x) => Number(x.value) / 100);
+      ins.forEach((x, i) => (root.querySelector(`[data-o="${i}"]`)!.textContent = (r[i] >= 0 ? '+' : '') + x.value + '%'));
+      const a = r.reduce((s, x) => s + x, 0) / r.length, path = [100]; r.forEach((x) => path.push(path[path.length - 1] * (1 + x)));
+      const end = path[4], c = (end / 100) ** (1 / 4) - 1, fake = [0, 1, 2, 3, 4].map((i) => 100 * (1 + a) ** i);
+      root.querySelector('[data-a]')!.textContent = pct(a); root.querySelector('[data-c]')!.textContent = pct(c);
+      root.querySelector('[data-e]')!.textContent = L.cur + end.toFixed(2); root.querySelector('[data-x]')!.textContent = L.cur + fake[4].toFixed(2);
+      const max = Math.max(...path, ...fake, 120), X = (i: number) => 30 + i * 95, Y = (v: number) => 135 - (v / max) * 120;
+      svg.innerHTML = `<line x1="30" x2="410" y1="${Y(100)}" y2="${Y(100)}"></line><text x="4" y="${Y(100) + 4}">100</text>` +
+        `<polyline class="fake" points="${fake.map((v, i) => X(i) + ',' + Y(v)).join(' ')}"></polyline>` +
+        `<polyline class="real" points="${path.map((v, i) => X(i) + ',' + Y(v)).join(' ')}"></polyline>`;
+    };
+    ins.forEach((x) => (x.oninput = draw)); draw();
+  }
+</script>

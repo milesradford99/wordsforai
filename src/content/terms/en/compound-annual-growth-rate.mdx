@@ -1,0 +1,78 @@
+---
+term: compound annual growth rate
+zh: 复合年增长率
+discipline: finance
+aliases: [CAGR, geometric mean return, annualised return, time-weighted return]
+summary: The single yearly rate that, compounded, turns the start value into the end value; averaging the yearly returns instead ==overstates growth whenever returns swing==, and can call a loss a gain.
+lever: [metric]
+typical: CAGR = (end ÷ start)^(1 ÷ years) − 1
+family: units of comparison
+visuals: [interactive]
+symptoms:
+  - the fund averaged 5% a year but I lost money
+  - up 50% then down 50% should be break-even
+  - the average return in the report does not match my balance
+  - the growth chart and the average growth rate disagree
+related: [real-value, margin-vs-markup]
+sources:
+  - title: Wikipedia, Rate of return (arithmetic and geometric average)
+    url: https://en.wikipedia.org/wiki/Rate_of_return
+    note: the geometric average is generally lower than the arithmetic; +10% then −10% gives about −1%; +20% then −20% gives −4%; returns of 50%, −20%, 30%, −40% give a geometric average of −1.64% a year and −6.4% over four years
+  - title: Wikipedia, Compound annual growth rate
+    url: https://en.wikipedia.org/wiki/Compound_annual_growth_rate
+    note: CAGR = (V(tn) ÷ V(t0))^(1 ÷ (tn − t0)) − 1; mean annualised growth for compounding values; smooths the volatility that makes arithmetic means less meaningful
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import CagrDemo from '../../../components/visuals/CagrDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Four yearly returns that average +5%. The solid line is what 100 actually became; the dashed line is what +5% a year would have made. Drag the years and watch the gap grow with the size of the swings." flush>
+  <CagrDemo />
+</Figure>
+
+## What it is
+
+A fund returns +50%, −20%, +30% and −40% over four years. Ask for “the average annual return” and the obvious calculation adds them up and divides by four: +5% a year. An investor who put in 100 has 93.60 left. The fund lost money, and the report says it grew.
+
+The yearly returns multiply; they do not add. 100 becomes 150, then 120, then 156, then 93.60.<Cite n={1} /> The rate that describes that path is the **compound annual growth rate**: the single yearly rate which, compounded over the same years, turns the start into the end. Here it is −1.64% a year, which compounds to −6.4% over the four years.<Cite n={1} />
+
+The two averages agree only when every year is the same. The more the returns swing, the further the arithmetic mean drifts above what actually happened: +10% then −10% averages 0% but loses about 1%; +20% then −20% loses 4%.<Cite n={1} />
+
+<Callout title="The arithmetic mean still has a use">It is the better estimate of a single future year’s expected return. It is the wrong number for describing how a sum grew over several years, which is what most reports and charts mean.</Callout>
+
+## How to compute it
+
+CAGR = (end value ÷ start value)^(1 ÷ number of years) − 1.<Cite n={2} /> With yearly returns instead of values, multiply (1 + r) for each year, take the n-th root and subtract 1. Use the same rule for monthly data, then annualise.
+
+## Easily confused
+
+<Cards>
+  <Card term="arithmetic mean return" field="the number that adds">Sum of returns divided by the number of periods. Overstates multi-year growth whenever returns vary.<Cite n={1} /></Card>
+  <Card term="real CAGR" field="after inflation">A CAGR on nominal values includes inflation. Deflate the start and end values first to get real growth.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **`mean(returns)` in a performance report** — the most common way to make a volatile investment look better.
+2. **Comparing a 5-year CAGR with a 10-year average** — different methods and different spans.
+3. **Ignoring cash flows** — when money goes in and out, use a time-weighted or money-weighted return, not CAGR on balances.
+
+## How to check it
+
+| Input | Expected |
+|---|---|
+| Returns +50%, −20%, +30%, −40% | <span class="ok">✓</span> −1.64% a year, −6.4% total; <span class="no">✕</span> +5%<Cite n={1} /> |
+| +10% then −10% | <span class="ok">✓</span> about −0.5% a year (−1% total) |
+| Any reported annual rate | <span class="ok">✓</span> compounding it from the start value reproduces the end value |
+| Flat series, same return every year | <span class="ok">✓</span> CAGR equals the arithmetic mean |
+
+## Say it to an AI
+
+<Prompt vague="What was the average annual return?">
+Report the compound annual growth rate, not the arithmetic mean of yearly returns: multiply (1 + r) over all years, take the n-th root, subtract 1. Check it by compounding from the starting balance and confirming you get the ending balance. Show the arithmetic mean only if asked, labelled as such. Add a test: returns of +50%, −20%, +30%, −40% give −1.64% per year and −6.4% in total.
+</Prompt>

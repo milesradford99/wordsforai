@@ -46,7 +46,7 @@ import GraphemeDemo from '../../../components/visuals/GraphemeDemo.astro';
 
 ## What it is
 
-A product asks for “display names up to 20 characters, truncated with an ellipsis in the header”. The generated code is `name.length > 20 ? name.slice(0, 20) + '…' : name`, and it passes every test written in plain English. Then someone signs up as “Hi 👨‍👩‍👧‍👦 team”: JavaScript says that string is 19 long, and slicing it at 4 leaves “Hi ” plus half a surrogate pair, drawn as a replacement box.
+A product asks for “display names up to 20 characters, truncated with an ellipsis in the header”. The obvious code is `name.length > 20 ? name.slice(0, 20) + '…' : name`, and it passes every test written in plain English. Then someone signs up as “Hi 👨‍👩‍👧‍👦 team”: JavaScript says that string is 19 long, and slicing it at 4 leaves “Hi ” plus half a surrogate pair, drawn as a replacement box.
 
 `length` counts UTF-16 code units, not characters. MDN’s own example: `"😄".length` is 2.<Cite n={2} /> Switching to `[...name]` counts code points, which fixes that emoji and still breaks the family one, because a family emoji is four people glued together with zero-width joiners: seven code points, eleven code units, one character on screen. A flag is two “regional indicator” letters; “ë” can be an `e` followed by a combining diaeresis; a Korean syllable can be one code point or three.<Cite n={1} />
 

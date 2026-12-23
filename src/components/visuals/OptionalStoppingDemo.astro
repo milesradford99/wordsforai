@@ -1,0 +1,63 @@
+---
+/** Interactive: simulate A/A tests (no real difference). Check for significance once at the end, or after every batch and stop at the first p < 0.05; count false winners. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { once: '只在最后看一次', peek: '每批都看，显著就停', peeks: '看的次数', run: '再模拟 200 个实验', fp: '“赢了”的实验（其实两组完全一样）', note: '每个实验两组各 2,000 人，转化率都是 10%：真实差异为零。' }
+  : { once: 'Look once at the end', peek: 'Look after every batch, stop when significant', peeks: 'Number of looks', run: 'Simulate 200 more experiments', fp: 'Experiments declared a winner (both arms are identical)', note: 'Each experiment has 2,000 users per arm, both converting at 10%: the true difference is zero.' };
+---
+<div class="ost" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <p class="note">{L.note}</p>
+    <div class="big"><span data-v>…</span><small data-n></small></div>
+    <div class="lab">{L.fp}</div>
+    <div class="bar"><i data-b></i><span class="five"></span></div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="once" aria-pressed="false">{L.once}</button><button type="button" data-m="peek" aria-pressed="true">{L.peek}</button></div>
+    <div class="rng"><label>{L.peeks}<output data-ko></output></label><input data-k type="range" min="2" max="40" value="20" aria-label={L.peeks} /></div>
+    <button class="btn ghost" type="button" data-r>{L.run}</button>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .note{margin:0 0 12px;color:var(--mute)}
+  .big{font:700 52px/1 var(--font-sans);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:12px}
+  .big small{font:500 var(--fs--1)/1 var(--font-sans);color:var(--mute)}
+  .lab{color:var(--mute);margin-top:4px}
+  .bar{position:relative;height:14px;margin-top:14px;background:var(--bg);border:1px solid var(--hair);border-radius:7px;overflow:hidden}
+  .bar i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+  .ost.once .bar i{background:var(--good)}
+  .five{position:absolute;left:5%;top:-2px;bottom:-2px;border-left:2px dashed var(--ink)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ost')) {
+    let peek = true, seed = 7, wins = 0, total = 0;
+    const k = root.querySelector<HTMLInputElement>('[data-k]')!;
+    const r = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const binom = (n: number, p: number) => { let c = 0; for (let i = 0; i < n; i++) if (r() < p) c++; return c; };
+    const one = (looks: number) => {
+      const step = Math.round(2000 / looks); let a = 0, b = 0;
+      for (let j = 1; j <= looks; j++) {
+        a += binom(step, 0.1); b += binom(step, 0.1);
+        if (!peek && j < looks) continue;
+        const n = step * j, pa = a / n, pb = b / n, pp = (a + b) / (2 * n), se = Math.sqrt(pp * (1 - pp) * (2 / n));
+        if (se > 0 && Math.abs(pa - pb) / se > 1.96) return true;
+      }
+      return false;
+    };
+    const run = () => { const looks = Number(k.value); for (let i = 0; i < 200; i++) { total++; if (one(looks)) wins++; } draw(); };
+    const draw = () => {
+      const f = total ? wins / total : 0;
+      root.querySelector('[data-v]')!.textContent = (f * 100).toFixed(1) + '%';
+      root.querySelector('[data-n]')!.textContent = wins + ' / ' + total;
+      root.querySelector<HTMLElement>('[data-b]')!.style.width = Math.min(100, f * 100) + '%';
+      root.querySelector('[data-ko]')!.textContent = peek ? k.value : '1';
+      root.classList.toggle('once', !peek);
+    };
+    const reset = () => { wins = 0; total = 0; run(); };
+    root.querySelector<HTMLButtonElement>('[data-r]')!.onclick = run;
+    k.onchange = reset; k.oninput = () => (root.querySelector('[data-ko]')!.textContent = k.value);
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { peek = b.dataset.m === 'peek'; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); k.disabled = !peek; reset(); };
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); reset(); } }); io.observe(root);
+  }
+</script>

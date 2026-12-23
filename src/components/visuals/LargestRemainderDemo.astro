@@ -1,0 +1,48 @@
+---
+/** Interactive: survey answers shown as percentages. Round each one on its own, or use the largest remainder method so the column sums to exactly 100. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { sets: [['三选一', [['满意', 1], ['一般', 1], ['不满意', 1]]], ['四项', [['A', 205], ['B', 205], ['C', 205], ['D', 385]]], ['五项', [['手机', 3355], ['电脑', 3355], ['平板', 1135], ['手表', 1078], ['其他', 1077]]]], each: '各自四舍五入', lrm: '最大余数法', sum: '合计', dec: '小数位' }
+  : { sets: [['Three equal answers', [['Happy', 1], ['Neutral', 1], ['Unhappy', 1]]], ['Four options', [['A', 205], ['B', 205], ['C', 205], ['D', 385]]], ['Five devices', [['Phone', 3355], ['Laptop', 3355], ['Tablet', 1135], ['Watch', 1078], ['Other', 1077]]]], each: 'Round each on its own', lrm: 'Largest remainder method', sum: 'Total', dec: 'Decimals' };
+---
+<div class="lrm" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="pre" role="group">{L.sets.map(([k], i) => <button type="button" class="btn ghost" data-s={i} aria-pressed={String(i === 0)}>{k}</button>)}</div>
+    <table class="tb"><thead><tr><th></th><th>{L.each}</th><th>{L.lrm}</th></tr></thead><tbody data-t></tbody></table>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-d="0" aria-pressed="true">{L.dec}: 0</button><button type="button" data-d="1" aria-pressed="false">{L.dec}: 1</button></div>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .tb{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--hair);font-variant-numeric:tabular-nums}
+  .tb th,.tb :global(td){padding:8px 12px;border-bottom:1px solid var(--hair);text-align:right}
+  .tb th:first-child,.tb :global(td:first-child){text-align:left}
+  .tb thead th{color:var(--mute);font-weight:500;font-size:var(--fs--1);background:var(--bg)}
+  .tb :global(tr.sum td){font-weight:700}
+  .tb :global(td.bad){color:var(--acc)}.tb :global(td.good){color:var(--good)}
+  .tb :global(td.up){text-decoration:underline;text-decoration-color:var(--good);text-underline-offset:3px}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.lrm')) {
+    const L = JSON.parse(root.dataset.l!); let set = 0, dec = 0;
+    const draw = () => {
+      const rows: [string, number][] = L.sets[set][1], tot = rows.reduce((a, r) => a + r[1], 0), unit = 10 ** dec, target = 100 * unit;
+      const exact = rows.map((r) => (r[1] / tot) * target);
+      const each = exact.map((x) => Math.round(x));
+      const floor = exact.map(Math.floor); let left = target - floor.reduce((a, b) => a + b, 0);
+      const order = exact.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]);
+      const lr = [...floor], up = new Set<number>(); for (let j = 0; j < left; j++) { lr[order[j][1]]++; up.add(order[j][1]); }
+      const fmt = (v: number) => (v / unit).toFixed(dec) + '%';
+      const t = root.querySelector('[data-t]')!; t.innerHTML = '';
+      rows.forEach((r, i) => { const tr = document.createElement('tr'); tr.innerHTML = '<td></td><td></td><td></td>'; tr.children[0].textContent = r[0]; tr.children[1].textContent = fmt(each[i]); tr.children[2].textContent = fmt(lr[i]); if (up.has(i)) tr.children[2].className = 'up'; t.append(tr); });
+      const se = each.reduce((a, b) => a + b, 0), sl = lr.reduce((a, b) => a + b, 0);
+      const tr = document.createElement('tr'); tr.className = 'sum'; tr.innerHTML = '<td></td><td></td><td></td>'; tr.children[0].textContent = L.sum; tr.children[1].textContent = fmt(se); tr.children[1].className = se === target ? 'good' : 'bad'; tr.children[2].textContent = fmt(sl); tr.children[2].className = 'good'; t.append(tr);
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-s]')) b.onclick = () => { set = Number(b.dataset.s); root.querySelectorAll('[data-s]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-d]')) b.onclick = () => { dec = Number(b.dataset.d); root.querySelectorAll('[data-d]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    draw();
+  }
+</script>

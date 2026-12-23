@@ -1,0 +1,83 @@
+---
+term: margin vs markup
+zh: 毛利率与加价率
+discipline: finance
+aliases: [gross margin, markup, margin on sales, markup on cost]
+summary: 'Two percentages for the same profit: margin divides it by the ==selling price==, markup by the cost. Asking for a 40% margin and adding 40% to cost leaves only 28.6%.'
+lever: [property]
+typical: price = cost ÷ (1 − margin); markup = margin ÷ (1 − margin)
+family: units of comparison
+visuals: [interactive]
+symptoms:
+  - we priced everything at a 40% margin but the books show less
+  - the calculator adds 30% to cost and calls it margin
+  - our margin and our supplier's markup never match
+  - a 100% markup is only a 50% margin
+related: [compound-annual-growth-rate, real-value]
+sources:
+  - title: Xero, Margin vs markup (glossary)
+    url: https://www.xero.com/us/glossary/margin-vs-markup/
+    note: margin = (revenue − COGS) ÷ revenue; markup = (revenue − COGS) ÷ COGS; cost $100 sold at $130 is a 30% markup and 23.1% margin; margin = markup ÷ (1 + markup); markup = margin ÷ (1 − margin); 25% markup = 20% margin, 100% markup = 50% margin
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import MarginDemo from '../../../components/visuals/MarginDemo.astro';
+
+<Figure n={1} kind="interactive" caption="A product that costs 60. Ask for a margin and compare the two formulas. The gap is small at 10% and grows fast: at 50%, adding 50% to cost leaves a 33.3% margin." flush>
+  <MarginDemo />
+</Figure>
+
+## What it is
+
+“We need a 40% margin, write the pricing function.” The function that comes back is often `price = cost * 1.4`. On a product that costs 60, that gives 84. The profit is 24, and 24 out of 84 is 28.6%, not 40%. Every price is too low, and nothing errors.
+
+Both numbers describe the same profit; they divide it by different things. **Margin** is profit as a share of the selling price; **markup** is profit as a share of the cost.<Cite n={1} /> Since the price is always bigger than the cost, the margin is always the smaller percentage, and the gap widens as prices rise: a 25% markup is a 20% margin, a 100% markup is only a 50% margin.<Cite n={1} />
+
+To hit a margin, divide instead of multiplying: price = cost ÷ (1 − margin). For a 40% margin on 60, that is 60 ÷ 0.6 = 100, which leaves 40 of profit, 40% of the price.
+
+<Callout title="Same percentage, different deal">A supplier quoting a 50% markup and a retailer budgeting a 50% margin are talking about different prices. Always ask which one, or write the formula.</Callout>
+
+## Conversion
+
+| Markup on cost | Margin on price<Cite n={1} /> |
+|---|---|
+| 25% | 20% |
+| 33.3% | 25% |
+| 50% | 33.3% |
+| 75% | 42.9% |
+| 100% | 50% |
+
+The formulas behind the table are margin = markup ÷ (1 + markup) and markup = margin ÷ (1 − margin).<Cite n={1} />
+
+## Easily confused
+
+<Cards>
+  <Card term="gross vs net margin" field="what counts as cost">Gross margin subtracts only the cost of goods; net margin subtracts every expense. The margin-vs-markup mix-up can happen with either.</Card>
+  <Card term="discount" field="a percentage of the price">A 20% discount on a 40% margin product does not leave a 20% margin; it leaves 25% (profit 20 on a price of 80, if cost is 60).</Card>
+</Cards>
+
+## Common mistakes
+
+1. **`cost * (1 + margin)`** — computes a markup and calls it a margin.
+2. **Comparing a margin to a markup** — a supplier’s 50% and your 50% are not the same deal.
+3. **Discounting from the margin** — subtracting discount percentage points from margin percentage points.
+
+## How to check it
+
+| Input | Expected |
+|---|---|
+| Cost 60, target margin 40% | <span class="ok">✓</span> price 100; <span class="no">✕</span> price 84 |
+| Cost 100, price 150 | <span class="ok">✓</span> margin 33.3%, markup 50%<Cite n={1} /> |
+| For any price the function returns | <span class="ok">✓</span> (price − cost) ÷ price equals the requested margin to the cent |
+| Field names in code and UI | <span class="ok">✓</span> say margin or markup, never “profit %” |
+
+## Say it to an AI
+
+<Prompt vague="Price everything at a 40% margin.">
+Margin means profit as a share of the selling price, not of cost. Compute price = cost / (1 − margin), round to the cent, and name the parameter targetMargin. Add a test that for cost 60 and margin 0.40 the price is 100.00, and a property test that for random costs and margins between 5% and 80% the resulting (price − cost) / price is within half a cent of the target. If anywhere in the code a markup is needed, name it markup and convert with markup = margin / (1 − margin).
+</Prompt>

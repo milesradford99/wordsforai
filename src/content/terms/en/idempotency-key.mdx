@@ -47,7 +47,7 @@ A payment request goes out, the server charges the card, and the reply never arr
 
 The timeout is the hidden part. It does not mean “it failed”. It means “I don’t know”. A retry is only safe if the server can tell that this request is the same one it already handled. An idempotency key gives it that ability: the client makes up a random id for the action, sends it with every attempt, and the server stores the result of the first attempt under that id. When the id comes back, it returns the stored result instead of charging again.<Cite n={1} /><Cite n={2} />
 
-AI-written handlers almost never do this on their own. Asked to “stop duplicate orders”, they disable the button after the first click. That stops the double-click and nothing else: a retried `fetch`, a mobile app that resends after waking up, or a payment provider that redelivers a webhook still runs the work twice.
+The plain request, “stop duplicate orders”, invites the obvious fix: disable the button after the first click. That stops the double-click and nothing else: a retried `fetch`, a mobile app that resends after waking up, or a payment provider that redelivers a webhook still runs the work twice.
 
 <Callout title="The key is not enough without a lock">Two attempts with the same key can arrive at the same moment, before either has stored a result. If both pass the “have I seen this key?” check, both charge. The first one must claim the key before it starts the work, and the second must wait or get a conflict. The IETF draft answers that second request with 409.<Cite n={4} /></Callout>
 

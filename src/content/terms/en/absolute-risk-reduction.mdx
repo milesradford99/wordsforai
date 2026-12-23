@@ -1,0 +1,84 @@
+---
+term: absolute risk reduction
+zh: 绝对风险降低
+discipline: clinical
+aliases: [ARR, absolute vs relative risk, relative risk reduction, number needed to treat, NNT]
+summary: The difference in how many people out of a group are affected, with and without a treatment; a “50% lower risk” can be ==2 in 1,000 falling to 1 in 1,000==, so every relative change needs its baseline next to it.
+lever: [metric]
+typical: report baseline, absolute difference and NNT next to any percentage change
+family: communicating risk
+visuals: [interactive]
+symptoms:
+  - the headline says it halves the risk
+  - a 36% reduction sounded huge until I saw the numbers
+  - is this drug worth taking
+  - the article only gives percentages
+related: [positive-predictive-value, real-value]
+sources:
+  - title: Gerd Gigerenzer et al., “Helping Doctors and Patients Make Sense of Health Statistics”, Psychological Science in the Public Interest 8(2), 2007
+    url: https://www.stat.berkeley.edu/~aldous/157/Papers/health_stats.pdf
+    note: 1995 UK pill warning of a 100% higher risk of blood clots; about 1 in 7,000 rose to 2 in 7,000; an estimated 13,000 additional abortions in England and Wales the following year; about £46 million cost to the NHS
+  - title: Wikipedia, Number needed to treat
+    url: https://en.wikipedia.org/wiki/Number_needed_to_treat
+    note: NNT is the inverse of the absolute risk reduction; ASCOT-LLA atorvastatin reduced relative risk by 36%, an ARR of 1.02% (2.67% minus 1.65%) over 3.3 years, NNT about 98
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RiskDemo from '../../../components/visuals/RiskDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Keep the relative reduction at 50% and drag the baseline risk. The headline number never moves; the number of people helped, and how many must be treated to help one, change by a factor of a hundred." flush>
+  <RiskDemo />
+</Figure>
+
+## What it is
+
+In October 1995, British regulators warned that newer contraceptive pills doubled the risk of dangerous blood clots, “an increase of 100%”. It was true. The underlying studies showed about 1 in 7,000 women on the older pills had a clot, and about 2 in 7,000 on the newer ones. Reported that way, the risk rose by 1 in 7,000. Reported as 100%, it caused panic: many women stopped taking the pill, and an estimated 13,000 additional abortions followed in England and Wales the next year, costing the health service around £46 million.<Cite n={1} />
+
+The **absolute risk reduction** (or increase) is the plain difference: how many out of a group are affected with the treatment, minus how many without it. The **relative** change divides that difference by the baseline, which is why it looks large precisely when the baseline is small. Gigerenzer’s team put it in one line: absolute risks are typically small numbers while the corresponding relative changes look big, particularly when the base rate is low.<Cite n={1} />
+
+A summary, whether a person or a model writes it, inherits whichever figure the source led with. The fix is not to drop the percentage but never to print it alone.
+
+## Number needed to treat
+
+Turn the absolute difference upside down and you get the **number needed to treat** (NNT): how many people must take the treatment for one of them to avoid the outcome.<Cite n={2} /> In the ASCOT trial, a statin cut heart attacks by 36% in relative terms. In absolute terms it was 2.67% versus 1.65%, a difference of 1.02 percentage points over 3.3 years, so about 98 people had to take it for 3.3 years for one to avoid a heart attack.<Cite n={2} />
+
+| Same result, three ways | ASCOT statin<Cite n={2} /> | 1995 pill (harm)<Cite n={1} /> |
+|---|---|---|
+| Relative change | 36% fewer | 100% more |
+| Absolute change | 1.02 percentage points over 3.3 years | 1 more per 7,000 women |
+| NNT / NNH | about 98 | about 7,000 |
+
+<Callout title="NNT needs a time span">An NNT of 98 over 3.3 years is a different claim from an NNT of 98 per year. Always say how long people were treated.</Callout>
+
+## Easily confused
+
+<Cards>
+  <Card term="percentage points" field="the unit of an absolute change">From 2% to 1% is a drop of one percentage point and a relative drop of 50%. Writing “1%” for either is how the two get mixed up.</Card>
+  <Card term="positive predictive value" field="the same trap in testing">A test’s headline accuracy means little without the base rate, just as a relative risk means little without the baseline.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **“Cuts the risk in half”** with no baseline — true for 2 in 1,000 and for 200 in 1,000.
+2. **Benefits in relative terms, harms in absolute ones** — a common way to make a treatment look better than it is.
+3. **NNT without a time span** — the number depends on how long people were treated.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Every relative change in the text | <span class="ok">✓</span> baseline and absolute difference appear in the same sentence or table row |
+| Benefits and harms | <span class="ok">✓</span> both in the same format (both absolute, ideally both as “out of 1,000”) |
+| NNT or NNH | <span class="ok">✓</span> given with its time span |
+| ASCOT example | <span class="ok">✓</span> 36% relative, 1.02 points absolute, about 98 over 3.3 years |
+
+## Say it to an AI
+
+<Prompt vague="Summarise this study on whether the drug works.">
+For every effect you report, give the risk in the control group, the risk in the treated group, the absolute difference in percentage points, and the number needed to treat (or harm) with its time span; then the relative change if you like, never on its own. Report side effects in the same absolute format as benefits. Add one sentence in natural frequencies, such as “out of 1,000 people taking it for 3 years, about X avoid a heart attack and Y get muscle pain”.
+</Prompt>

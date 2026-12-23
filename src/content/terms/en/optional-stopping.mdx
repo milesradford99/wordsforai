@@ -1,0 +1,86 @@
+---
+term: optional stopping
+zh: 可选停止
+discipline: statistics
+aliases: [peeking, peeking problem, stopping at significance, data peeking]
+summary: Checking an experiment repeatedly and ==stopping as soon as it looks significant==; every look is another chance for noise to cross the line, so a nominal 5% false-positive rate can become 25% or more.
+lever: [anti-pattern]
+typical: stopping at the first p < 0.05 in an A/A test gave 26.1% false winners instead of 5%
+family: honest evaluation
+visuals: [interactive]
+symptoms:
+  - the test hit significance on day three so we shipped it
+  - the winner stopped winning after launch
+  - we check the dashboard every morning and stop when it turns green
+  - half our A/B wins do not replicate
+related: [positive-predictive-value, data-leakage]
+sources:
+  - title: Evan Miller, “How Not To Run an A/B Test” (18 April 2010)
+    url: https://www.evanmiller.org/how-not-to-run-an-ab-test.html
+    note: significance assumes a sample size fixed in advance; a do-nothing change stopped at first 5% significance gave 26.1% false positives; to keep a true 5% with 10 peeks the reported threshold must be 1.0%; fix sample size in advance, or use sequential or Bayesian designs
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import OptionalStoppingDemo from '../../../components/visuals/OptionalStoppingDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Both arms are identical, so every “winner” is a false positive. Looking once lands near the dashed 5% line; looking after every batch and stopping at the first green light lands far above it. Drag the number of looks." flush>
+  <OptionalStoppingDemo />
+</Figure>
+
+## What it is
+
+An A/B test dashboard is the easiest thing to build and the easiest to misuse. The natural way to build one is a daily job that recomputes a p-value and lights up “significant” the first time it drops below 0.05. Someone sees green on day three, ships the variant, and moves on.
+
+The p-value behind that light assumes one thing the dashboard throws away: that you decided the sample size first and looked once. Evan Miller showed what happens otherwise with a change that does nothing at all. Checking as data came in and stopping at the first 5% result declared a winner 26.1% of the time, more than five times the rate the dashboard promised.<Cite n={1} />
+
+The mechanism is simple once you see it. Under no real effect, the test statistic wanders. Looking once asks “is it past the line at the end?”. Looking every day asks “did it cross the line at any point?”, and a random walk crosses a fixed line far more often than it ends beyond it. Each peek is another lottery ticket.
+
+<Callout title="Stopping is the problem, not looking">Watching the numbers is fine if the decision does not depend on them. The damage comes from stopping early because the result looked good, and never stopping early when it looked bad.</Callout>
+
+## Numbers
+
+To keep the real false-positive rate at 5% while still peeking, the threshold you compare against has to get stricter with every look:<Cite n={1} />
+
+| Looks at the data | p-value you must require |
+|---|---|
+| 1 | 2.9% |
+| 2 | 2.2% |
+| 3 | 1.8% |
+| 5 | 1.4% |
+| 10 | 1.0% |
+
+The simpler fix is the one Miller recommends first: fix the sample size before the test starts and do not stop early on significance. If you need to stop early, use a design built for it, such as a sequential test with checkpoints set in advance, or a Bayesian design.<Cite n={1} />
+
+## Easily confused
+
+<Cards>
+  <Card term="multiple comparisons" field="many tests at once">Testing twenty metrics and reporting the one that moved. Optional stopping is the same error spread over time instead of across metrics.</Card>
+  <Card term="sequential testing" field="the legitimate version">A plan that allows early stopping, with each look paid for by a stricter threshold decided in advance.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **A dashboard that turns green on the first p < 0.05** — it is running optional stopping for you, every day.
+2. **“Let’s run it until it’s significant”** — with no effect, it eventually will be.
+3. **Stopping early only in one direction** — wins stop on day three, losses are given “more time”.
+4. **Changing the target metric mid-test** — the same problem as peeking, applied to what you measure.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Sample size or duration | <span class="ok">✓</span> written down before launch, with the power calculation |
+| Stopping rule | <span class="ok">✓</span> fixed horizon, or a named sequential method with its thresholds |
+| Simulate 1,000 A/A tests with the exact decision code | <span class="ok">✓</span> about 5% declared winners; <span class="no">✕</span> 15% or more |
+| Dashboard | <span class="ok">✓</span> shows “not yet decidable” until the planned sample is reached |
+
+## Say it to an AI
+
+<Prompt vague="Build a dashboard that tells us when the A/B test has a winner.">
+The test uses a fixed horizon. Before launch, compute the sample size per arm for a 10% baseline conversion, a 1-point minimum detectable effect, alpha 0.05 and 80% power, and store it with the test. Show interim numbers if you like, but label them “not decidable” and do not compute or display a p-value or a winner until the planned sample is reached. Add a simulation test: run 1,000 A/A experiments through the same decision code and assert that between 4% and 6% are declared significant.
+</Prompt>

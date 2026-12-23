@@ -37,7 +37,7 @@ import LeakageDemo from '../../../components/visuals/LeakageDemo.astro';
 
 ## What it is
 
-Ask an AI to “build a churn model from this CSV” and the notebook it writes usually starts the same way: load the data, `StandardScaler().fit_transform(X)`, maybe `SelectKBest` or PCA, then `train_test_split`. The score at the end looks great. The problem is the order. By the time the data is split, the scaler has already seen the test rows’ means and the feature selector has already chosen the columns that happen to line up with the test labels.
+The quickest notebook for “build a churn model from this CSV” starts like this: load the data, `StandardScaler().fit_transform(X)`, maybe `SelectKBest` or PCA, then `train_test_split`. The score at the end looks great. The problem is the order. By the time the data is split, the scaler has already seen the test rows’ means and the feature selector has already chosen the columns that happen to line up with the test labels.
 
 scikit-learn defines leakage as using “information that would not be available at prediction time” when building the model, which produces “overly optimistic performance estimates”. Its rule is blunt: “never call `fit` on the test data”, and split before any preprocessing.<Cite n={1} /> It also gives the cleanest demonstration there is. With 200 rows, 10,000 columns of random numbers and random labels, choosing the 25 best columns before splitting gives 0.76 test accuracy. Choosing them after the split, on training rows only, gives 0.5, which is the truth: there is nothing to learn.<Cite n={1} /> The figure above repeats that experiment in your browser with a simpler classifier.
 
@@ -64,7 +64,7 @@ The non-obvious part is how little it takes. Nobody copied test rows into the tr
 
 ## Common mistakes
 
-1. **`fit_transform` on the whole dataframe, then split** — the textbook leak, and the order most generated notebooks use.
+1. **`fit_transform` on the whole dataframe, then split** — the textbook leak, and the order the quickest notebook uses.
 2. **Cross-validating after preprocessing** — every fold’s validation rows helped fit the scaler or selector. Put the preprocessing inside the pipeline that is cross-validated.
 3. **Random split on time series** — tomorrow’s rows end up in training for yesterday’s predictions.
 4. **Reporting the test score you tuned on** — after twenty tries, the best test score is partly selection.

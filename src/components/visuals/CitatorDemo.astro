@@ -1,0 +1,52 @@
+---
+/** Interactive: four citations from a drafted brief (fictional cases). Run three checks on each: does the case exist, does it say what the brief quotes, and is it still good law. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { note: '一份 AI 起草的诉状里的四条引用（案例均为虚构，仅作演示）', cases: [['Ruiz v. Northwind Air, 12 Example Rptr. 301 (2009)', 0, 0, 0], ['Okafor v. Lumen Bank, 40 Example Rptr. 1022 (2023)', 1, 0, 1], ['Hale v. Brightwater Co., 3 Example Rptr. 77 (1951)', 1, 1, 0], ['Price v. Tamsin Freight, 41 Example Rptr. 450 (2023)', 1, 1, 1]], checks: ['案例存在', '引文确实出自判决', '仍是有效判例'], run: '逐条核查', reset: '重置', verdict: ['虚构：数据库里查不到', '真实存在，但引的那句话不在判决里', '后来被推翻，不能再引', '可以引用'] }
+  : { note: 'Four citations from an AI-drafted brief (all cases are fictional, for illustration)', cases: [['Ruiz v. Northwind Air, 12 Example Rptr. 301 (2009)', 0, 0, 0], ['Okafor v. Lumen Bank, 40 Example Rptr. 1022 (2023)', 1, 0, 1], ['Hale v. Brightwater Co., 3 Example Rptr. 77 (1951)', 1, 1, 0], ['Price v. Tamsin Freight, 41 Example Rptr. 450 (2023)', 1, 1, 1]], checks: ['Case exists', 'Quoted words are in the opinion', 'Still good law'], run: 'Check each citation', reset: 'Reset', verdict: ['Fabricated: no such case in any database', 'Real case, but the quoted sentence is not in it', 'Later overruled: cannot be relied on', 'Safe to cite'] };
+---
+<div class="cit" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <p class="note">{L.note}</p>
+    <table class="tb">
+      <thead><tr><th></th>{L.checks.map((c) => <th>{c}</th>)}</tr></thead>
+      <tbody>{L.cases.map((c, i) => <tr data-i={i}><td class="nm">{c[0]}<span class="vd"></span></td><td class="ck"></td><td class="ck"></td><td class="ck"></td></tr>)}</tbody>
+    </table>
+  </div>
+  <div class="panel"><div class="ctl">
+    <button class="btn" type="button" data-run>{L.run}</button>
+    <button class="btn ghost" type="button" data-reset>{L.reset}</button>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));overflow-x:auto}
+  .note{margin:0 0 12px;color:var(--mute)}
+  .tb{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--hair);min-width:520px;table-layout:fixed}
+  .tb th:first-child{width:46%}
+  .tb th,.tb td{padding:9px 10px;vertical-align:middle;border-bottom:1px solid var(--hair);text-align:center;font-size:var(--fs--1)}
+  .tb thead th{color:var(--mute);font-weight:500;background:var(--bg)}
+  .tb .nm{text-align:left;font-family:var(--font-mono)}
+  .vd{display:block;font-family:var(--font-sans);font-weight:600;margin-top:4px;min-height:1.3em}
+  .ck{width:7em;font-weight:700;font-size:16px}
+  .y{color:var(--good)}.n{color:var(--acc)}.s{color:var(--mute)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.cit')) {
+    const L = JSON.parse(root.dataset.l!); let timers: number[] = [];
+    const reset = () => { timers.forEach(clearTimeout); timers = []; root.querySelectorAll('.ck').forEach((c) => { c.textContent = ''; c.className = 'ck'; }); root.querySelectorAll('.vd').forEach((v) => { v.textContent = ''; v.className = 'vd'; }); };
+    const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const run = () => {
+      reset();
+      L.cases.forEach((c: [string, number, number, number], i: number) => {
+        const tr = root.querySelector(`tr[data-i="${i}"]`)!, cells = tr.querySelectorAll('.ck'); let failed = -1;
+        [c[1], c[2], c[3]].forEach((ok, j) => timers.push(window.setTimeout(() => {
+          if (failed >= 0) { cells[j].textContent = '–'; cells[j].className = 'ck s'; return; }
+          cells[j].textContent = ok ? '✓' : '✕'; cells[j].className = 'ck ' + (ok ? 'y' : 'n'); if (!ok) failed = j;
+          if (!ok || j === 2) { const v = tr.querySelector('.vd')!; v.textContent = L.verdict[ok ? 3 : j]; v.className = 'vd ' + (ok ? 'y' : 'n'); }
+        }, slow ? 0 : (i * 3 + j) * 180)));
+      });
+    };
+    root.querySelector<HTMLButtonElement>('[data-run]')!.onclick = run;
+    root.querySelector<HTMLButtonElement>('[data-reset]')!.onclick = reset;
+  }
+</script>

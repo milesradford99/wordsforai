@@ -1,0 +1,55 @@
+---
+/** Interactive: 1,000 people as dots. Set how common the condition is, the test's sensitivity and its false-positive rate; see how many positives are real. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { prev: '患病率（基础比率）', sens: '灵敏度', fpr: '假阳性率', tp: '真阳性', fp: '假阳性', ppv: '阳性结果里真正患病的比例', of: '个阳性里，真正患病的有' }
+  : { prev: 'Prevalence (base rate)', sens: 'Sensitivity', fpr: 'False-positive rate', tp: 'True positive', fp: 'False positive', ppv: 'Positive predictive value', of: 'positives, of whom really have it:' };
+---
+<div class="ppv" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="grid" data-g aria-hidden="true"></div>
+    <div class="side">
+      <div class="big" data-v></div><div class="lab">{L.ppv}</div>
+      <p class="line" data-t></p>
+      <p class="key"><i class="tp"></i>{L.tp} <i class="fp"></i>{L.fp}</p>
+    </div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="rng"><label>{L.prev}<output data-o="p"></output></label><input data-i="p" type="range" min="1" max="400" value="10" aria-label={L.prev} /></div>
+    <div class="rng"><label>{L.sens}<output data-o="s"></output></label><input data-i="s" type="range" min="50" max="100" value="90" aria-label={L.sens} /></div>
+    <div class="rng"><label>{L.fpr}<output data-o="f"></output></label><input data-i="f" type="range" min="0" max="20" value="9" step="0.5" aria-label={L.fpr} /></div>
+  </div></div>
+</div>
+<style>
+  .wrap{display:flex;flex-wrap:wrap;gap:20px;padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;flex:1 1 340px;max-width:440px}
+  .grid :global(i){display:block;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
+  .grid :global(i.sick){background:color-mix(in srgb,var(--good) 35%,var(--bg))}
+  .grid :global(i.tp){background:var(--good)}
+  .grid :global(i.fp){background:var(--acc)}
+  .side{flex:1 1 200px}
+  .big{font:700 52px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+  .lab{color:var(--mute);margin-top:4px}
+  .line{margin:14px 0 8px;font-variant-numeric:tabular-nums}
+  .key{margin:0;color:var(--mute);font-size:var(--fs--1);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .key i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .key .tp{background:var(--good)}.key .fp{background:var(--acc);margin-left:8px}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ppv')) {
+    const L = JSON.parse(root.dataset.l!), g = root.querySelector<HTMLElement>('[data-g]')!;
+    const dots = Array.from({ length: 1000 }, () => { const i = document.createElement('i'); g.append(i); return i; });
+    const val = (k: string) => Number(root.querySelector<HTMLInputElement>(`[data-i="${k}"]`)!.value);
+    const draw = () => {
+      const sick = Math.round(val('p')), tp = Math.round((sick * val('s')) / 100), fp = Math.round(((1000 - sick) * val('f')) / 100);
+      root.querySelector('[data-o="p"]')!.textContent = (sick / 10).toFixed(1) + '%';
+      root.querySelector('[data-o="s"]')!.textContent = val('s') + '%';
+      root.querySelector('[data-o="f"]')!.textContent = val('f') + '%';
+      dots.forEach((d, i) => { d.className = i < tp ? 'tp' : i < sick ? 'sick' : i < sick + fp ? 'fp' : ''; });
+      const pos = tp + fp, ppv = pos ? tp / pos : 0;
+      root.querySelector('[data-v]')!.textContent = Math.round(ppv * 100) + '%';
+      root.querySelector('[data-t]')!.textContent = `${pos} ${L.of} ${tp}`;
+    };
+    root.querySelectorAll('input').forEach((x) => (x.oninput = draw)); draw();
+  }
+</script>

@@ -1,0 +1,86 @@
+---
+term: Shepardizing
+zh: 引证核查
+pos: verb
+discipline: law
+aliases: [citator check, KeyCiting, cite-checking, checking that a case is still good law]
+summary: Running every authority you cite through a citator to confirm it ==exists, says what you quote, and has not been overruled==; the step that catches AI-invented cases before a court does.
+lever: [pattern]
+typical: 'three checks per citation: exists, quote matches, still good law'
+family: verifying sources
+visuals: [interactive]
+symptoms:
+  - the court could not find the cases in our brief
+  - the AI gave me a case with a real-looking citation
+  - the quote is not in the opinion
+  - the case was overturned years ago
+related: [specification-gaming, prompt-injection]
+sources:
+  - title: Wikipedia, Shepard’s Citations
+    url: https://en.wikipedia.org/wiki/Shepard%27s_Citations
+    note: a citator listing every authority citing a case or statute; begun by Frank Shepard in 1873; Shepardizing is checking whether a case has been overturned, reaffirmed, questioned or cited by later cases; Westlaw’s KeyCite arrived in the 1990s
+  - title: Wikipedia, Mata v. Avianca, Inc.
+    url: https://en.wikipedia.org/wiki/Mata_v._Avianca,_Inc.
+    note: lawyers used ChatGPT to draft a motion with fake cases; Judge P. Kevin Castel (S.D.N.Y.); $5,000 fine; when asked for copies they relied on ChatGPT saying the cases indeed exist
+  - title: Damien Charlotin, AI Hallucination Cases database
+    url: https://www.damiencharlotin.com/hallucinations/
+    note: 2,479 decisions where courts found or implied reliance on hallucinated content, as of 23 December 2026
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import CitatorDemo from '../../../components/visuals/CitatorDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Four citations that all look equally real. Run the checks: one does not exist, one exists but never says the quoted words, one has been overruled, and only one survives. The cases are invented for this figure." flush>
+  <CitatorDemo />
+</Figure>
+
+## What it is
+
+In 2023 lawyers in a New York federal case filed a brief whose cases had been found by ChatGPT. Opposing counsel could not locate them, and neither could the court. Asked to produce copies, the lawyers went back to ChatGPT, which assured them the cases “indeed exist”. Judge P. Kevin Castel fined them $5,000.<Cite n={2} /> It became the best-known case, not the last: by December 2026 one researcher’s database listed 2,479 court decisions where a party had relied on hallucinated content, mostly fake citations.<Cite n={3} />
+
+Lawyers have had a word for the missing step since long before AI. Frank Shepard began publishing lists of which later cases cited which earlier ones in 1873, and checking a case against those lists became **Shepardizing**: confirming whether it has been “overturned, reaffirmed, questioned, or cited by later cases”.<Cite n={1} /> Westlaw’s competing service gave the same step another verb, KeyCiting.<Cite n={1} />
+
+The non-obvious part is that a fake case is only the first of three failures, and the easiest to catch. A citation can point to a real case that never says the sentence quoted from it, or to a real case that says it and has since been overruled. A model that writes fluent legal prose produces all three, and the only check that catches them is opening each authority.
+
+<Callout title="Asking the model to confirm does not count">The Mata lawyers did ask. The tool that invented the cases is the worst possible judge of whether they exist.<Cite n={2} /></Callout>
+
+## The three checks
+
+| Check | How | What it catches |
+|---|---|---|
+| The authority exists | look up the citation in an official reporter or legal database | invented cases, wrong volume or page |
+| It says what you quote | open the opinion and find the exact words, with a pin cite | real case, fabricated or paraphrased quote |
+| It is still good law | run it through a citator such as Shepard’s or KeyCite | overruled, reversed or distinguished authority<Cite n={1} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="cite-checking" field="the broader editorial task">Checking citation format, page numbers and quotes, often by a junior lawyer or law-review editor. Shepardizing is the part that asks whether the authority still stands.</Card>
+  <Card term="fact-checking" field="journalism’s version">Same discipline, different sources: every claim traced to a document someone can open.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Checking that a case exists and stopping** — the quote and the current status still have to be checked.
+2. **Asking the same AI whether the case is real** — the source of the error cannot be the check.
+3. **Citing from a summary** — secondary sources paraphrase; the quote must come from the opinion itself.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Every citation in the draft | <span class="ok">✓</span> resolves to an opinion in an official reporter or legal database |
+| Every quotation | <span class="ok">✓</span> appears verbatim in the opinion at the pin-cited page |
+| Every authority | <span class="ok">✓</span> citator shows no negative treatment that defeats the proposition, or the brief addresses it |
+| Any citation that cannot be found | <span class="no">✕</span> removed, not “confirmed” by asking the model |
+
+## Say it to an AI
+
+<Prompt vague="Draft the brief with supporting cases.">
+Draft the argument, but treat every case citation as unverified. Output a table of authorities with, for each: the full citation, the exact sentence relied on, and a pin cite. Mark each row “unverified”. Do not invent a citation to fill a gap; write [authority needed] instead. I will Shepardize every row (confirm the case exists in Westlaw or Lexis, that the quoted sentence appears verbatim at the pin cite, and that it has not been overruled) before anything is filed.
+</Prompt>

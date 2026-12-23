@@ -1,0 +1,49 @@
+---
+/** Interactive: a product costs 60. Ask for a 40% margin and compare the price you get by adding 40% to cost (markup) with the price that really leaves 40% of revenue as profit. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { cost: '成本', want: '想要的毛利率', mk: '成本 × (1 + 40%)：当成加价率', mg: '成本 ÷ (1 − 40%)：真正的毛利率', price: '售价', got: '实际毛利率', cur: '¥' }
+  : { cost: 'Cost', want: 'Target margin', mk: 'cost × (1 + 40%): treated as markup', mg: 'cost ÷ (1 − 40%): a real margin', price: 'Price', got: 'Actual margin', cur: '$' };
+---
+<div class="mgn" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="card" data-k="mk"><div class="t" data-t></div><div class="bar"><i class="c"></i><i class="p"></i></div><div class="row"><span>{L.price}</span><b data-p></b></div><div class="row"><span>{L.got}</span><b data-g></b></div></div>
+    <div class="card" data-k="mg"><div class="t" data-t></div><div class="bar"><i class="c"></i><i class="p"></i></div><div class="row"><span>{L.price}</span><b data-p></b></div><div class="row"><span>{L.got}</span><b data-g></b></div></div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="rng"><label>{L.want}<output data-wo></output></label><input data-w type="range" min="5" max="80" value="40" step="5" aria-label={L.want} /></div>
+  </div></div>
+</div>
+<style>
+  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  @media (max-width:560px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m);padding:14px}
+  .t{font:500 var(--fs--1)/1.4 var(--font-mono);color:var(--mute);min-height:2.8em}
+  .bar{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:10px 0 12px}
+  .bar .c{background:color-mix(in srgb,var(--ink) 25%,var(--bg))}
+  .card[data-k="mk"] .bar .p{background:var(--acc)}
+  .card[data-k="mg"] .bar .p{background:var(--ink)}
+  .row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;margin-top:4px}
+  .row b{font-size:20px}
+  .card[data-k="mk"] [data-g]{color:var(--acc)}
+  .card[data-k="mg"] [data-g]{color:var(--ink)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.mgn')) {
+    const L = JSON.parse(root.dataset.l!), w = root.querySelector<HTMLInputElement>('[data-w]')!, cost = 60;
+    const draw = () => {
+      const m = Number(w.value) / 100;
+      root.querySelector('[data-wo]')!.textContent = w.value + '%';
+      for (const card of root.querySelectorAll<HTMLElement>('.card')) {
+        const mk = card.dataset.k === 'mk', price = mk ? cost * (1 + m) : cost / (1 - m), got = (price - cost) / price;
+        card.querySelector('[data-t]')!.textContent = (mk ? L.mk : L.mg).replaceAll('40%', w.value + '%');
+        card.querySelector('[data-p]')!.textContent = L.cur + price.toFixed(2);
+        card.querySelector('[data-g]')!.textContent = (got * 100).toFixed(1) + '%' + (Math.abs(got - m) < 1e-9 ? ' ✓' : ' ✕');
+        const max = cost / (1 - 0.8);
+        card.querySelector<HTMLElement>('.c')!.style.width = (cost / max) * 100 + '%';
+        card.querySelector<HTMLElement>('.p')!.style.width = ((price - cost) / max) * 100 + '%';
+      }
+    };
+    w.oninput = draw; draw();
+  }
+</script>
