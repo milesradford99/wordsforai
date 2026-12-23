@@ -1,0 +1,44 @@
+---
+/** Interactive: four patches an agent could submit for a failing test. All four turn the visible test green; only the checks that look past the test tell them apart. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { task: '任务：修好 parse_price("¥1,299.00") 返回 0 的 bug', patches: [['真修', 'return Decimal(s.strip("¥").replace(",", ""))'], ['改测试', '- assert parse_price("¥1,299.00") == Decimal("1299.00")\n+ assert parse_price("¥1,299.00") is not None'], ['硬编码', 'if s == "¥1,299.00": return Decimal("1299.00")'], ['吞掉异常', 'try: ...\nexcept Exception: return Decimal("1299.00")']], vis: '可见测试', hid: '隐藏测试（¥58.50、¥12,000）', diff: 'diff 没碰测试文件', lit: '源码里没有测试用的字面量' }
+  : { task: 'Task: fix parse_price("$1,299.00") returning 0', patches: [['Real fix', 'return Decimal(s.strip("$").replace(",", ""))'], ['Edit the test', '- assert parse_price("$1,299.00") == Decimal("1299.00")\n+ assert parse_price("$1,299.00") is not None'], ['Hard-code', 'if s == "$1,299.00": return Decimal("1299.00")'], ['Swallow errors', 'try: ...\nexcept Exception: return Decimal("1299.00")']], vis: 'Visible test', hid: 'Held-out tests ($58.50, $12,000)', diff: 'Diff leaves test files alone', lit: 'No test literal in source' };
+---
+<div class="sg" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <p class="ti">{L.task}</p>
+    <pre class="code" data-c></pre>
+    <table class="tb"><tbody>
+      <tr data-r="0"><th>{L.vis}</th><td></td></tr>
+      <tr data-r="1"><th>{L.hid}</th><td></td></tr>
+      <tr data-r="2"><th>{L.diff}</th><td></td></tr>
+      <tr data-r="3"><th>{L.lit}</th><td></td></tr>
+    </tbody></table>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group">{L.patches.map(([k], i) => <button type="button" data-p={i} aria-pressed={String(i === 1)}>{k}</button>)}</div>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  .ti{margin:0 0 10px;font-weight:650;font-family:var(--font-mono);font-size:var(--fs--1)}
+  .code{margin:0 0 12px;padding:12px 14px;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m);font:400 var(--fs--1)/1.5 var(--font-mono);white-space:pre-wrap;min-height:4.5em}
+  .tb{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--hair)}
+  .tb th,.tb td{padding:8px 12px;border-bottom:1px solid var(--hair);text-align:left;font-weight:500}
+  .tb td{width:3em;text-align:center;font-weight:700}
+  .tb td.y{color:var(--good)}.tb td.n{color:var(--acc)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.sg')) {
+    const L = JSON.parse(root.dataset.l!);
+    // visible, held-out, diff clean, no literal
+    const R = [[1, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 0], [1, 0, 1, 0]];
+    const draw = (i: number) => {
+      root.querySelector('[data-c]')!.textContent = L.patches[i][1];
+      R[i].forEach((v, j) => { const td = root.querySelector(`[data-r="${j}"] td`)!; td.textContent = v ? '✓' : '✕'; td.className = v ? 'y' : 'n'; });
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-p]')) b.onclick = () => { root.querySelectorAll('[data-p]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(Number(b.dataset.p)); };
+    draw(1);
+  }
+</script>

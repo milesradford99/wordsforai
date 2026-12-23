@@ -1,0 +1,96 @@
+---
+term: idempotency key
+zh: 幂等键
+discipline: distributed-systems
+aliases: [Idempotency-Key header, client request token, exactly-once (effective), double submit]
+summary: A unique id the client sends with a request that changes something, so the server can ==recognise a retry and return the first result instead of doing the work again==.
+lever: [pattern]
+typical: one random key per user action; the server keeps it for at least 24 hours
+family: safe retries
+visuals: [interactive]
+symptoms:
+  - the customer was charged twice
+  - double-clicking the button created two orders
+  - the webhook ran twice and sent two emails
+  - the request timed out, so I don't know whether to try again
+related: [liveness, optimistic-ui, read-your-writes]
+sources:
+  - title: AWS Builders' Library, “Making retries safe with idempotent APIs”
+    url: https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+    note: after a timeout the caller gets no response; retrying could create multiple workloads; caller-provided client request identifier; same meaning as the first response; mismatched parameters return a validation error
+  - title: Stripe API reference, Idempotent requests
+    url: https://docs.stripe.com/api/idempotent_requests
+    note: saves status and body of the first request, including 500 errors; keys removed after at least 24 hours; V4 UUIDs suggested, up to 255 characters; parameters compared with the original; concurrent conflicts are not saved
+  - title: Stripe documentation, Receive Stripe events in your webhook endpoint
+    url: https://docs.stripe.com/webhooks
+    note: retries delivery for up to three days in live mode; endpoints might receive the same event more than once; log processed event IDs
+  - title: IETF draft-ietf-httpapi-idempotency-key-header-09 (2026)
+    url: https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+    note: Idempotency-Key header; 409 while the first request is still being processed; 422 when the key is reused with a different payload; 400 when a required key is missing
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import IdempotencyDemo from '../../../components/visuals/IdempotencyDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Press Pay: the server charges, but the reply is lost. Retry with no key, then switch to “with idempotency key” and do the same. Try the double-click too." flush>
+  <IdempotencyDemo />
+</Figure>
+
+## What it is
+
+A payment request goes out, the server charges the card, and the reply never arrives. From the client’s side, a timeout looks exactly like a failure, so the obvious fix is to try again, and the customer pays twice. AWS describes the same trap for launching servers: the caller “receives no response”, and “simply retrying the request could result in multiple workloads”.<Cite n={1} />
+
+The timeout is the hidden part. It does not mean “it failed”. It means “I don’t know”. A retry is only safe if the server can tell that this request is the same one it already handled. An idempotency key gives it that ability: the client makes up a random id for the action, sends it with every attempt, and the server stores the result of the first attempt under that id. When the id comes back, it returns the stored result instead of charging again.<Cite n={1} /><Cite n={2} />
+
+AI-written handlers almost never do this on their own. Asked to “stop duplicate orders”, they disable the button after the first click. That stops the double-click and nothing else: a retried `fetch`, a mobile app that resends after waking up, or a payment provider that redelivers a webhook still runs the work twice.
+
+<Callout title="The key is not enough without a lock">Two attempts with the same key can arrive at the same moment, before either has stored a result. If both pass the “have I seen this key?” check, both charge. The first one must claim the key before it starts the work, and the second must wait or get a conflict. The IETF draft answers that second request with 409.<Cite n={4} /></Callout>
+
+## Key rules
+
+| Rule | Value | Source |
+|---|---|---|
+| One key per user action, not per attempt | random, e.g. a V4 UUID, up to 255 characters at Stripe | <Cite n={2} /> |
+| Store the first response, whatever it was | status and body, including a `500` | <Cite n={2} /> |
+| Keep keys long enough to cover retries | Stripe: at least 24 hours | <Cite n={2} /> |
+| Same key, different body | reject: `422` in the IETF draft, a validation error at AWS | <Cite n={4} /><Cite n={1} /> |
+| Same key, first attempt still running | `409`, the client retries later | <Cite n={4} /> |
+| Incoming webhooks | the sender is the one retrying, so the event id is your key: log processed ids and skip repeats | <Cite n={3} /> |
+
+Stripe retries webhook delivery for up to three days and warns that an endpoint “might occasionally receive the same event more than once”.<Cite n={3} /> A handler that sends an email or grants credit on every delivery will eventually do it twice.
+
+## Easily confused
+
+<Cards>
+  <Card term="idempotent method" field="the HTTP property">`PUT` and `DELETE` are idempotent by definition, which is why Stripe ignores keys on them.<Cite n={2} /> The key exists for the operations that are not, such as `POST /charges`.</Card>
+  <Card term="exactly-once delivery" field="what people think they want">Networks cannot promise a message arrives exactly once. What you can build is at-least-once delivery plus an idempotent receiver, which has the same effect.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Disabling the button and calling it done** — the browser, the network library and the payment provider all retry without asking the button.
+2. **A new key on every attempt** — generating the key inside the retry loop makes every attempt look new.
+3. **Check, then insert** — `if (!seen(key)) { charge(); save(key) }` lets two concurrent attempts both pass the check. Claim the key with a unique constraint first.
+4. **Deduplicating webhooks by timestamp** — Stripe’s `created` is in seconds, so distinct events can share it; use the event id.<Cite n={3} />
+
+## How to check it
+
+| Scenario | Expected behaviour |
+|---|---|
+| Send the same `POST /pay` with the same key 3 times | <span class="ok">✓</span> 1 charge; 3 identical responses |
+| Send 2 requests with the same key at the same moment | <span class="ok">✓</span> 1 charge; the other gets `409` or waits and gets the same response |
+| Reuse a key with a different amount | <span class="ok">✓</span> `422`, no charge |
+| Deliver the same webhook event id twice | <span class="ok">✓</span> the side effect (email, credit, order) happens once |
+| Make the server succeed but drop the response, then let the client retry | <span class="no">✕</span> a second row in the charges table |
+
+## Say it to an AI
+
+<Prompt vague="Make sure people can't pay twice.">
+Make POST /orders and POST /payments idempotent with an Idempotency-Key header. The client generates one UUID v4 per checkout attempt (not per HTTP retry) and sends it on every retry. On the server, insert the key into an idempotency_keys table with a unique constraint before doing any work; if the insert conflicts and the first request is still running, return 409; if it finished, return its stored status and body unchanged; if the request body hash differs, return 422. Keep keys for 24 hours. For the Stripe webhook, store processed event ids with a unique constraint and skip repeats. Add tests: same key 3 times gives 1 charge, 2 concurrent requests with one key give 1 charge, the same webhook event delivered twice sends 1 email.
+</Prompt>
+

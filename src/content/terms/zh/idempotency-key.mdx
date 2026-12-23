@@ -1,0 +1,75 @@
+---
+aliases: [Idempotency-Key 请求头, 客户端请求令牌, 防重复提交, 等效恰好一次]
+summary: 客户端为每个会改变数据的请求附上一个唯一 id，让服务端==认出这是重试，直接返回第一次的结果，而不是再做一遍==。
+typical: 每次用户操作生成一个随机键；服务端至少保留 24 小时
+family: 安全重试
+symptoms:
+  - 用户被扣了两次钱
+  - 双击按钮生成了两笔订单
+  - webhook 跑了两遍，发了两封邮件
+  - 请求超时了，不知道该不该再发一次
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import IdempotencyDemo from '../../../components/visuals/IdempotencyDemo.astro';
+
+<Figure n={1} kind="interactive" caption="点“付款”：服务端已经扣了款，但响应丢了。先不带键重试，再切到“带幂等键”做一遍，也试试双击。" flush>
+  <IdempotencyDemo />
+</Figure>
+
+## 这是什么
+
+付款请求发出去，服务端扣了款，响应却没回来。在客户端看来，超时和失败长得一模一样，最顺手的做法就是再发一次，于是用户付了两次钱。AWS 讲启动服务器时也遇到同一个坑：调用方“收不到响应”，而“直接重试可能会创建出多个实例”。<Cite n={1} />
+
+关键在于超时的含义。它不是“失败了”，而是“不知道”。只有服务端能认出“这个请求我已经处理过”，重试才安全。**幂等键（idempotency key）**就是给它这个能力：客户端为这次操作生成一个随机 id，每次重试都带上，服务端把第一次的结果存在这个 id 下面；同一个 id 再来，就原样返回存好的结果，不再扣款。<Cite n={1} /><Cite n={2} />
+
+AI 写的接口很少主动做这件事。你让它“防止重复下单”，它多半是点一次就把按钮禁用。这只挡住了双击：`fetch` 的自动重试、手机 App 醒来后重发、支付平台重投 webhook，照样会把活儿做两遍。
+
+<Callout title="只有键还不够，要先占住它">同一个键的两次请求可能同时到达，谁都还没存下结果。如果两边都通过了“这个键见过没有”的检查，就会扣两次。第一个请求必须在动手之前先占住这个键，第二个要么等，要么收到冲突。IETF 草案对第二个请求的回答是 409。<Cite n={4} /></Callout>
+
+## 落地要点
+
+| 规则 | 取值 | 来源 |
+|---|---|---|
+| 一次用户操作一个键，而不是每次重试一个 | 随机值，例如 UUID v4；Stripe 上限 255 个字符 | <Cite n={2} /> |
+| 第一次的响应原样存下，不管结果如何 | 状态码和响应体，连 `500` 也存 | <Cite n={2} /> |
+| 保留时间要覆盖重试窗口 | Stripe：至少 24 小时 | <Cite n={2} /> |
+| 同一个键，请求体不同 | 拒绝：IETF 草案用 `422`，AWS 返回参数校验错误 | <Cite n={4} /><Cite n={1} /> |
+| 同一个键，第一次还在处理 | `409`，客户端稍后再试 | <Cite n={4} /> |
+| 接收 webhook | 重试的是对方，事件 id 就是你的键：记下处理过的 id，重复的跳过 | <Cite n={3} /> |
+
+Stripe 在正式环境会持续重投 webhook 最多三天，并提醒接收端“偶尔会收到同一个事件不止一次”。<Cite n={3} />每次收到都发邮件、加余额的处理器，迟早会做两次。
+
+## 容易混淆
+
+<Cards>
+  <Card term="幂等方法" field="HTTP 的性质">`PUT`、`DELETE` 本身就是幂等的，所以 Stripe 在这两种请求上忽略幂等键。<Cite n={2} />幂等键是给 `POST /charges` 这类本身不幂等的操作准备的。</Card>
+  <Card term="恰好一次投递" field="大家以为想要的东西">网络没法保证消息只到一次。能做到的是“至少一次投递 + 幂等的接收方”，效果等同于恰好一次。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **禁用按钮就收工**：浏览器、网络库、支付平台的重试都不经过这个按钮。
+2. **每次重试换一个新键**：在重试循环里生成键，每次尝试看起来都是新请求。
+3. **先查再插**：`if (!seen(key)) { charge(); save(key) }`，两个并发请求都能通过检查。要先用唯一约束占住键。
+4. **按时间戳给 webhook 去重**：Stripe 的 `created` 精确到秒，不同事件可能相同，要用事件 id。<Cite n={3} />
+
+## 怎么验收
+
+| 场景 | 预期 |
+|---|---|
+| 同一个键把 `POST /pay` 发 3 次 | <span class="ok">✓</span> 扣款 1 次，3 次响应完全相同 |
+| 同一个键同时发 2 个请求 | <span class="ok">✓</span> 扣款 1 次；另一个收到 `409`，或等待后拿到同样的响应 |
+| 同一个键换一个金额 | <span class="ok">✓</span> `422`，不扣款 |
+| 同一个 webhook 事件 id 投递两次 | <span class="ok">✓</span> 副作用（邮件、加余额、建单）只发生一次 |
+| 让服务端处理成功但丢掉响应，客户端重试 | <span class="no">✕</span> 扣款表里出现第二行 |
+
+## 怎么对 AI 说
+
+<Prompt vague="别让用户重复付款。">
+给 POST /orders 和 POST /payments 加上幂等：用 Idempotency-Key 请求头。客户端每次结账生成一个 UUID v4（不是每次 HTTP 重试生成一个），所有重试都带同一个键。服务端在做任何事之前，先把键插入 idempotency_keys 表（键上有唯一约束）；插入冲突时，如果第一次请求还在跑就返回 409，已经跑完就原样返回存下的状态码和响应体；请求体哈希不一致返回 422。键保留 24 小时。Stripe webhook 把处理过的事件 id 存进带唯一约束的表，重复的直接跳过。补测试：同一个键发 3 次只扣 1 次；同一个键并发 2 个请求只扣 1 次；同一个 webhook 事件投递两次只发 1 封邮件。
+</Prompt>

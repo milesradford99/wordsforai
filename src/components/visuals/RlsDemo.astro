@@ -1,0 +1,48 @@
+---
+/** Interactive: the same select against a notes table, as an anonymous visitor or as one of two users, with RLS off, on with no policy, or on with an owner policy. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { who: '谁在查', anon: '任何访客（只有公开 key）', a: '小林登录', b: '阿明登录', mode: '数据库', off: 'RLS 关闭', none: 'RLS 开启，无策略', pol: 'RLS + 只能看自己的', q: 'select * from notes', rows: [['小林', '体检报告：血糖偏高'], ['小林', '银行卡后四位 4821'], ['阿明', '离职信草稿']], empty: '0 行', vOff: '任何拿到前端 key 的人都能读全表（还能写）', vNone: '数据库默认全拒：应用“坏了”，于是常被关掉 RLS', vPol: '每个人只看到自己的行，key 公开也无妨' }
+  : { who: 'Who is asking', anon: 'Any visitor (public key only)', a: 'Signed in as Ana', b: 'Signed in as Ben', mode: 'Database', off: 'RLS off', none: 'RLS on, no policy', pol: 'RLS + owner policy', q: 'select * from notes', rows: [['Ana', 'Blood test: glucose high'], ['Ana', 'Card ending 4821'], ['Ben', 'Resignation letter draft']], empty: '0 rows', vOff: 'Anyone holding the key from the page reads the whole table (and can write)', vNone: 'Default deny: the app looks broken, so RLS often gets switched off', vPol: 'Each person sees only their rows; a public key is fine' };
+---
+<div class="rls" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <code class="q">{L.q}</code>
+    <table class="tb"><tbody data-t></tbody></table>
+    <p class="verdict" data-v></p>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div><div class="lab">{L.who}</div><div class="seg" role="group"><button type="button" data-w="anon" aria-pressed="true">{L.anon}</button><button type="button" data-w="a" aria-pressed="false">{L.a}</button><button type="button" data-w="b" aria-pressed="false">{L.b}</button></div></div>
+    <div><div class="lab">{L.mode}</div><div class="seg" role="group"><button type="button" data-m="off" aria-pressed="true">{L.off}</button><button type="button" data-m="none" aria-pressed="false">{L.none}</button><button type="button" data-m="pol" aria-pressed="false">{L.pol}</button></div></div>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));min-height:230px}
+  .q{display:inline-block;font:500 var(--fs--1)/1 var(--font-mono);background:var(--bg);border:1px solid var(--hair);border-radius:6px;padding:8px 10px;margin-bottom:12px}
+  .tb{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--hair)}
+  .tb :global(td){padding:9px 12px;border-bottom:1px solid var(--hair)}
+  .tb :global(td:first-child){width:6em;color:var(--mute)}
+  .tb :global(tr.leak td){color:var(--acc);font-weight:600}
+  .verdict{margin:12px 0 0;font-weight:600}
+  .verdict.bad{color:var(--acc)}.verdict.good{color:var(--good)}
+  .lab{color:var(--mute);margin-bottom:6px}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.rls')) {
+    const L = JSON.parse(root.dataset.l!);
+    let who = 'anon', mode = 'off';
+    const owner: Record<string, number> = { a: 0, b: 2 };
+    const draw = () => {
+      const me = who === 'anon' ? null : L.rows[owner[who]][0];
+      const rows = mode === 'off' ? L.rows : mode === 'none' ? [] : L.rows.filter((r: string[]) => r[0] === me);
+      const t = root.querySelector('[data-t]')!; t.innerHTML = '';
+      if (!rows.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td></td><td></td>'; tr.children[1].textContent = L.empty; t.append(tr); }
+      for (const r of rows) { const tr = document.createElement('tr'); tr.innerHTML = '<td></td><td></td>'; tr.children[0].textContent = r[0]; tr.children[1].textContent = r[1]; if (r[0] !== me) tr.className = 'leak'; t.append(tr); }
+      const v = root.querySelector('[data-v]')!;
+      v.textContent = mode === 'off' ? L.vOff : mode === 'none' ? L.vNone : L.vPol;
+      v.className = 'verdict ' + (mode === 'off' ? 'bad' : mode === 'pol' ? 'good' : '');
+    };
+    const bind = (attr: string, set: (v: string) => void) => { for (const b of root.querySelectorAll<HTMLButtonElement>(`[${attr}]`)) b.onclick = () => { set(b.getAttribute(attr)!); root.querySelectorAll(`[${attr}]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); }; };
+    bind('data-w', (v) => (who = v)); bind('data-m', (v) => (mode = v)); draw();
+  }
+</script>
