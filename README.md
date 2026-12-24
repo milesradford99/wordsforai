@@ -14,23 +14,37 @@ Every term has an interactive, animated or static figure, because most of these 
 ## Terms
 
 <!-- terms:start (written by npm run readme) -->
-45 terms so far.
+65 terms so far.
 
 | Discipline | Terms |
 |---|---|
-| Computing › Concurrency & distributed systems | [deadlock freedom](https://milesradford99.github.io/wordsforai/en/terms/deadlock-freedom/), [liveness](https://milesradford99.github.io/wordsforai/en/terms/liveness/), [local-first](https://milesradford99.github.io/wordsforai/en/terms/local-first/), [read-your-writes](https://milesradford99.github.io/wordsforai/en/terms/read-your-writes/) |
+| Computing › Software engineering | [grapheme cluster](https://milesradford99.github.io/wordsforai/en/terms/grapheme-cluster/) |
+| Computing › Concurrency & distributed systems | [deadlock freedom](https://milesradford99.github.io/wordsforai/en/terms/deadlock-freedom/), [idempotency key](https://milesradford99.github.io/wordsforai/en/terms/idempotency-key/), [liveness](https://milesradford99.github.io/wordsforai/en/terms/liveness/), [local-first](https://milesradford99.github.io/wordsforai/en/terms/local-first/), [read-your-writes](https://milesradford99.github.io/wordsforai/en/terms/read-your-writes/) |
 | Computing › Web & front end | [cumulative layout shift](https://milesradford99.github.io/wordsforai/en/terms/cumulative-layout-shift/), [debounce](https://milesradford99.github.io/wordsforai/en/terms/debounce/), [graceful degradation](https://milesradford99.github.io/wordsforai/en/terms/graceful-degradation/) |
+| Computing › Data & AI | [data leakage](https://milesradford99.github.io/wordsforai/en/terms/data-leakage/), [specification gaming](https://milesradford99.github.io/wordsforai/en/terms/specification-gaming/) |
+| Computing › Security | [prompt injection](https://milesradford99.github.io/wordsforai/en/terms/prompt-injection/), [row-level security](https://milesradford99.github.io/wordsforai/en/terms/row-level-security/) |
 | Design › Interaction design | [empty state](https://milesradford99.github.io/wordsforai/en/terms/empty-state/), [happy talk](https://milesradford99.github.io/wordsforai/en/terms/happy-talk/), [optimistic UI](https://milesradford99.github.io/wordsforai/en/terms/optimistic-ui/), [perceived latency](https://milesradford99.github.io/wordsforai/en/terms/perceived-latency/), [progressive disclosure](https://milesradford99.github.io/wordsforai/en/terms/progressive-disclosure/), [safe triangle](https://milesradford99.github.io/wordsforai/en/terms/safe-triangle/), [signifier](https://milesradford99.github.io/wordsforai/en/terms/signifier/), [touch target](https://milesradford99.github.io/wordsforai/en/terms/touch-target/) |
 | Design › Information architecture | [information scent](https://milesradford99.github.io/wordsforai/en/terms/information-scent/) |
 | Design › Visual design | [asymmetrical balance](https://milesradford99.github.io/wordsforai/en/terms/asymmetrical-balance/), [bento grid](https://milesradford99.github.io/wordsforai/en/terms/bento-grid/), [concentric radius](https://milesradford99.github.io/wordsforai/en/terms/concentric-radius/), [data-ink ratio](https://milesradford99.github.io/wordsforai/en/terms/data-ink-ratio/), [leading trim](https://milesradford99.github.io/wordsforai/en/terms/leading-trim/), [measure](https://milesradford99.github.io/wordsforai/en/terms/measure/), [modular grid](https://milesradford99.github.io/wordsforai/en/terms/modular-grid/), [optical alignment](https://milesradford99.github.io/wordsforai/en/terms/optical-alignment/), [perceptual uniformity](https://milesradford99.github.io/wordsforai/en/terms/perceptual-uniformity/), [tabular figures](https://milesradford99.github.io/wordsforai/en/terms/tabular-figures/), [tonal elevation](https://milesradford99.github.io/wordsforai/en/terms/tonal-elevation/), [type scale](https://milesradford99.github.io/wordsforai/en/terms/type-scale/), [widows and orphans](https://milesradford99.github.io/wordsforai/en/terms/widows-and-orphans/) |
 | Design › Design styles | [Bauhaus](https://milesradford99.github.io/wordsforai/en/terms/bauhaus/), [editorial design](https://milesradford99.github.io/wordsforai/en/terms/editorial-design/), [flat design](https://milesradford99.github.io/wordsforai/en/terms/flat-design/), [glassmorphism](https://milesradford99.github.io/wordsforai/en/terms/glassmorphism/), [neo-brutalism](https://milesradford99.github.io/wordsforai/en/terms/neo-brutalism/), [Swiss Style](https://milesradford99.github.io/wordsforai/en/terms/swiss-style/), [Takahashi method](https://milesradford99.github.io/wordsforai/en/terms/takahashi-method/) |
 | Design › Accessibility | [roving tabindex](https://milesradford99.github.io/wordsforai/en/terms/roving-tabindex/) |
-| Media & arts › Game design | [coyote time](https://milesradford99.github.io/wordsforai/en/terms/coyote-time/), [hitstop](https://milesradford99.github.io/wordsforai/en/terms/hitstop/) |
+| Media & arts › Game design | [coyote time](https://milesradford99.github.io/wordsforai/en/terms/coyote-time/), [frame-rate independence](https://milesradford99.github.io/wordsforai/en/terms/frame-rate-independence/), [hitstop](https://milesradford99.github.io/wordsforai/en/terms/hitstop/) |
 | Media & arts › Animation | [impact frame](https://milesradford99.github.io/wordsforai/en/terms/impact-frame/) |
 | Media & arts › Painting & visual art | [notan](https://milesradford99.github.io/wordsforai/en/terms/notan/) |
+| Media & arts › Film & video | [subtitle reading speed](https://milesradford99.github.io/wordsforai/en/terms/subtitle-reading-speed/) |
+| Media & arts › Sound & music | [zipper noise](https://milesradford99.github.io/wordsforai/en/terms/zipper-noise/) |
 | Science & mathematics › Logic | [vacuously true](https://milesradford99.github.io/wordsforai/en/terms/vacuously-true/) |
+| Science & mathematics › Probability & statistics | [optional stopping](https://milesradford99.github.io/wordsforai/en/terms/optional-stopping/), [positive predictive value](https://milesradford99.github.io/wordsforai/en/terms/positive-predictive-value/) |
+| Science & mathematics › Physics | [semi-implicit Euler](https://milesradford99.github.io/wordsforai/en/terms/semi-implicit-euler/) |
+| Engineering › Control systems | [hysteresis](https://milesradford99.github.io/wordsforai/en/terms/hysteresis/) |
+| Engineering › Mechanical engineering | [overhang angle](https://milesradford99.github.io/wordsforai/en/terms/overhang-angle/) |
+| Business › Finance | [compound annual growth rate](https://milesradford99.github.io/wordsforai/en/terms/compound-annual-growth-rate/), [margin vs markup](https://milesradford99.github.io/wordsforai/en/terms/margin-vs-markup/) |
+| Law & public sector › Law | [Shepardizing](https://milesradford99.github.io/wordsforai/en/terms/shepardizing/) |
+| Law & public sector › Public policy | [largest remainder method](https://milesradford99.github.io/wordsforai/en/terms/largest-remainder-method/) |
+| Health › Clinical medicine | [absolute risk reduction](https://milesradford99.github.io/wordsforai/en/terms/absolute-risk-reduction/) |
 | Humanities & social sciences › Linguistics | [metadiscourse](https://milesradford99.github.io/wordsforai/en/terms/metadiscourse/) |
 | Humanities & social sciences › Psychology | [just-noticeable difference](https://milesradford99.github.io/wordsforai/en/terms/just-noticeable-difference/), [law of proximity](https://milesradford99.github.io/wordsforai/en/terms/law-of-proximity/) |
+| Humanities & social sciences › Economics | [real value](https://milesradford99.github.io/wordsforai/en/terms/real-value/) |
 <!-- terms:end -->
 
 ## What an entry contains
