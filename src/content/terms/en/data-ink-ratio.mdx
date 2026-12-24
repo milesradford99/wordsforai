@@ -12,7 +12,7 @@ symptoms:
   - the chart looks messy and cluttered
   - the dashboard feels crowded even though it only shows a few fields
   - cards are nested inside cards with heavy borders and shadows
-  - asking AI to make a screen “cleaner” makes it delete useful columns
+  - I asked for a “cleaner” screen and lost useful columns
   - every row repeats labels like “Status:” and “Priority:” over and over
 related: [tonal-elevation, law-of-proximity, tabular-figures, progressive-disclosure]
 sources:
@@ -41,7 +41,7 @@ import DataInkDemo from '../../../components/visuals/DataInkDemo.astro';
 
 ## What it is
 
-Tell an AI “this issue list looks too busy, make it cleaner,” and it usually deletes half your columns and balloons the row padding. The screen looks emptier, yet the tool just became worse at its job.
+“This issue list looks too busy, make it cleaner” can be answered by deleting half the columns and ballooning the row padding. The screen looks emptier, yet the tool just became worse at its job.
 
 In *The Visual Display of Quantitative Information* (1983), Edward Tufte named the real metric behind that feeling: **data-ink ratio**—the proportion of ink (or pixels) devoted to non-redundant data compared to everything else drawn on the graphic.<Cite n={1} /><Cite n={2} /> Heavy outer boxes, nested card borders, drop shadows, coloured icon tiles, thick gridlines, and repeated `Status:` prefixes are all **non-data ink**. Erasing them lets a dense productivity UI—like Linear’s issue lists or a financial table—hold *more* information while feeling noticeably calmer.<Cite n={3} />
 

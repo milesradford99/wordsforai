@@ -35,9 +35,9 @@ import TabularDemo from '../../../components/visuals/TabularDemo.astro';
 
 ## What it is
 
-In most interface fonts, including the ones AI picks by default, a 1 is narrower than an 8. That is good for reading prose and bad for anything that changes or stacks: a stopwatch's width changes every tick, the unit after a live price jumps sideways, and in a right-aligned column the decimal points drift.
+In most interface fonts, a 1 is narrower than an 8. That is good for reading prose and bad for anything that changes or stacks: a stopwatch's width changes every tick, the unit after a live price jumps sideways, and in a right-aligned column the decimal points drift.
 
-Most modern fonts carry a second set of digits that all share one width. In CSS you switch to it with `font-variant-numeric: tabular-nums`, which turns on the OpenType `tnum` feature.<Cite n={1} /> It costs one line and AI almost never adds it unless asked.
+Most modern fonts carry a second set of digits that all share one width. In CSS you switch to it with `font-variant-numeric: tabular-nums`, which turns on the OpenType `tnum` feature.<Cite n={1} /> It costs one line.
 
 ## Where to use it
 

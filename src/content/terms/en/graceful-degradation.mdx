@@ -44,7 +44,7 @@ The recommendations API times out and the entire product page turns into “Some
 
 Originally an engineering phrase for systems that keep running at reduced capacity after losing a part, **graceful degradation** on the web means deciding upfront what the *core task* is and giving every secondary feature a safe fallback.<Cite n={1} /><Cite n={2} /> Missing images fall back to `alt` text, slow web fonts fall back to system fonts, broken widgets step out of the way, and the Buy button keeps working.
 
-AI-generated front ends rarely do this unasked. They fetch everything in one `Promise.all`, put a single error boundary at the root, and render nothing until every request has returned, so the slowest or flakiest dependency decides whether the whole page works.
+The opposite is easy to write: fetch everything in one `Promise.all`, put a single error boundary at the root, and render nothing until every request has returned. Now the slowest or flakiest dependency decides whether the whole page works.
 
 <Callout title="Write down the core task first">If you don’t explicitly state what must survive (“on this page, the user must be able to add to cart”), every component gets treated as equally critical and one failure takes down everything.</Callout>
 

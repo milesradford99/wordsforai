@@ -38,7 +38,7 @@ import EmptyStateDemo from '../../../components/visuals/EmptyStateDemo.astro';
 
 ## What it is
 
-AI writes the list view for the case it was shown: rows of data. Everything else falls through. With zero rows the table renders a header and nothing below it; a failed fetch leaves `undefined` on screen; and the "No data" message is rendered from the initial empty array, so it flashes up before the real rows arrive. Designers reviewing AI output name this directly: only the happy path gets designed.<Cite n={2} />
+A list view gets designed for the case in the mock-up: rows of data. Everything else falls through. With zero rows the table renders a header and nothing below it; a failed fetch leaves `undefined` on screen; and the "No data" message is rendered from the initial empty array, so it flashes up before the real rows arrive. One designer’s guide to fixing AI defaults names this directly: only the happy path gets designed.<Cite n={2} />
 
 An empty state is the screen for those cases, and it is several screens, not one, because "nothing here" has different causes that need different answers. NN/g's guidelines boil down to three jobs: say what the system is doing, teach what belongs here, and give a direct path to fill it.<Cite n={1} /> A totally blank container is the worst option: in their studies people couldn't tell whether there were no results, an error or a slow load, and kept refreshing.<Cite n={1} />
 

@@ -52,7 +52,7 @@ Every unit test is green: no two writers corrupt the file, and no balance ever g
 
 Leslie Lamport split correctness into two halves in 1977: **safety** promises that bad things never happen, while **liveness** promises that good things eventually happen. Bowen Alpern and Fred Schneider later formalised the split and proved that any system property can be expressed as a safety part plus a liveness part.<Cite n={2} /> A system that does nothing at all satisfies every safety property, which is why liveness matters just as much.
 
-This is the half AI-written code most often forgets. Generated code tends to `await` a network call with no timeout, retry in a loop with no limit, or wrap a callback in a Promise that only resolves on success. Each one passes every test that checks outputs, because a test that never returns never fails an assertion.
+This is the half that is easy to forget: an `await` on a network call with no timeout, a retry loop with no limit, a callback wrapped in a Promise that only resolves on success. Each one passes every test that checks outputs, because a test that never returns never fails an assertion.
 
 <Callout title="A quick way to tell them apart">If you can point to a timestamp in a log and say “it broke right here”, that’s a safety violation. If all you can ever say is “still waiting”, that’s liveness.<Cite n={1} /></Callout>
 

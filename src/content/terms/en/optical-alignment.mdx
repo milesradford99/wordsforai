@@ -41,7 +41,7 @@ import OpticalDemo from '../../../components/visuals/OpticalDemo.astro';
 
 ## What it is
 
-Every AI-built media player has the same play button: a circle, a triangle, and `display: grid; place-items: center`. The triangle's bounding box is perfectly centred, and the triangle looks like it is sliding backwards. Most of its ink sits on the flat left side, so the eye puts its centre about a third of the way in, not halfway.
+The obvious way to build a play button is a circle, a triangle, and `display: grid; place-items: center`. The triangle's bounding box is perfectly centred, and the triangle looks like it is sliding backwards. Most of its ink sits on the flat left side, so the eye puts its centre about a third of the way in, not halfway.
 
 Optical alignment is the designer's habit of correcting for that: move or resize shapes until they look aligned, even if the numbers no longer line up. Type designers have done it for centuries. An O dips a little below the baseline and rises above the cap height, typically 1–3%, because a circle the same height as an H looks smaller.<Cite n={1} /> Icon systems turn this into rules: Material's 24 dp system-icon grid draws a circle 20 dp across but a square only 18 dp, so the two read as the same size.<Cite n={2} />
 

@@ -10,7 +10,7 @@ family: interface copy
 visuals: [interactive]
 symptoms:
   - every page has a subtitle explaining what the heading already says
-  - AI adds a welcome paragraph above every settings panel or card
+  - there is a welcome paragraph above every settings panel or card
   - apps and slides read like a corporate brochure
   - users skip the copy and miss the one warning buried inside it
   - obvious AI vibe in UI and deck text
@@ -44,13 +44,13 @@ import HappyTalkDemo from '../../../components/visuals/HappyTalkDemo.astro';
 
 ## What it is
 
-Open an AI-generated settings page and look right under the heading “API keys”. Almost every time, there is a grey subtitle: “Easily manage, configure and monitor your API keys here to power seamless integrations across your workspace.” Open an AI-built slide titled “Q3 revenue” and the subtitle announces: “This slide provides a comprehensive overview of our third-quarter financial performance.”
+Look right under the heading “API keys” on a settings page, and you may find a grey subtitle: “Easily manage, configure and monitor your API keys here to power seamless integrations across your workspace.” On a slide titled “Q3 revenue”, the subtitle announces: “This slide provides a comprehensive overview of our third-quarter financial performance.”
 
 **Happy talk** is Steve Krug’s name for introductory or explanatory text that welcomes users, congratulates the product, or narrates what a section is about without telling the reader anything the heading and controls do not already make obvious.<Cite n={1} /> Krug compares it to a book publisher printing a paragraph at the top of the table of contents that reads: “This book contains many interesting chapters about X, Y, and Z. We hope you enjoy them.”<Cite n={1} />
 
 It matters because people do not read screens word by word. In Nielsen Norman Group’s reading studies, **79%** of users scanned every new page and only **16%** read word by word.<Cite n={4} /> When Morkes and Nielsen cut a test site’s word count roughly in half, measured usability rose **58%**; removing promotional fluff alone added **27%**, and combining concise, scannable and objective writing lifted usability by **124%**. <Cite n={3} /> Every line of happy talk adds visual noise and trains users to skip the text—which means they also skip the one line that actually warns them a button will delete production data.
 
-AI models generate happy talk by default. They treat every heading, card and slide as a blank slot that needs a polite one-sentence description, and they wrap self-evident controls in tutorial copy so nothing looks “incomplete”.
+Happy talk spreads when every heading, card and slide is treated as a blank slot that needs a polite one-sentence description, and self-evident controls get wrapped in tutorial copy so nothing looks “incomplete”.
 
 <Callout title="Not all helper text is happy talk">Keep a line of copy when it states a constraint, a non-obvious consequence, or an exact format (“Revoking a key breaks active integrations immediately”, “Max 10 MB, CSV only”). Cut it when it merely rephrases the title or explains what a standard control does.</Callout>
 
@@ -76,7 +76,7 @@ The phrase began in late-1960s American local television. News executive Al Prim
 
 1. **Card-subtitle symmetry.** Giving every card in a grid a two-line description just so the boxes have equal height, even when the titles are self-explanatory.
 2. **Burying a real warning inside happy talk.** Writing “Here you can easily manage your workspace keys. Note that revoking a key breaks live integrations.” Users stop reading at “Here you can easily” and miss the second sentence.
-3. **Cutting useful constraints along with fluff.** Telling an AI to “use fewer words” often strips out file-size limits, irreversible side effects, or units while leaving vague slogans behind.
+3. **Cutting useful constraints along with fluff.** A bare “use fewer words” can strip out file-size limits, irreversible side effects, or units while leaving vague slogans behind.
 
 ## How to check it
 

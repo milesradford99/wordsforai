@@ -24,7 +24,7 @@ import RovingTabindexDemo from '../../../components/visuals/RovingTabindexDemo.a
 
 ## 这是什么
 
-让 AI 写一个像 Linear 那样支持键盘操作的任务列表、侧边栏或工具栏，结果通常掉进两个坑之一：要么给每一行都放 `<button>` 或 `tabindex="0"`，导致按 `Tab` 跨过一个 50 行的列表得连敲 50 下；要么只在 React state 里维护一个 `activeIndex` 画个高亮框，真实 DOM 焦点纹丝不动，读屏器、回车键和滚动入视全跟着失效。
+像 Linear 那样支持键盘操作的任务列表、侧边栏或工具栏，有两个坑：要么给每一行都放 `<button>` 或 `tabindex="0"`，导致按 `Tab` 跨过一个 50 行的列表得连敲 50 下；要么只在 React state 里维护一个 `activeIndex` 画个高亮框，真实 DOM 焦点纹丝不动，读屏器、回车键和滚动入视全跟着失效。
 
 **漫游 Tab 索引（roving tabindex）**是 WAI-ARIA 定义的标准焦点模式：整个复合组件在页面 `Tab` 序列里只占**一个**停靠点——当前激活项设 `tabindex="0"`，同级其他项一律设 `tabindex="-1"`。<Cite n={1} /> 用户按方向键（或 `j`/`k`、`Home`/`End`）时，代码把旧项改成 `-1`、新项改成 `0`，并调用 `.focus()` 移动真实焦点。<Cite n={1} /> 等用户 `Tab` 离开再 `Shift+Tab` 回来，焦点自动落回刚才停住的那一行。<Cite n={3} />
 
