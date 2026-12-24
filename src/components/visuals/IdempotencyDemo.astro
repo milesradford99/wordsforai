@@ -1,0 +1,67 @@
+---
+/** Interactive: a payment request whose response is lost on the way back. Retry with or without an idempotency key and watch the server's ledger. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { on: '带幂等键', off: '不带键', pay: '付款 ¥98', retry: '超时了，重试', dbl: '双击付款', reset: '清空', client: '客户端', server: '服务端账本', none: '还没有扣款', lost: '响应在路上丢了：客户端不知道成没成', same: '同一个键：返回第一次保存的结果，不再扣款', busy: '同一个键的第一次请求还在处理：409，稍后重试', charged: '扣款', total: '总共扣了', price: '¥98' }
+  : { on: 'With idempotency key', off: 'No key', pay: 'Pay $14', retry: 'Timed out, retry', dbl: 'Double-click Pay', reset: 'Reset', client: 'Client', server: 'Server ledger', none: 'No charges yet', lost: 'Response lost on the way back: the client cannot tell if it worked', same: 'Same key: the saved first response comes back, no new charge', busy: 'First request with this key still running: 409, retry later', charged: 'Charge', total: 'Charged in total', price: '$14' };
+---
+<div class="idk" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="col"><h4>{L.client}</h4><ol class="log" data-c></ol></div>
+    <div class="col"><h4>{L.server}</h4><ol class="log" data-s></ol><p class="sum" data-t></p></div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="off" aria-pressed="true">{L.off}</button><button type="button" data-m="on" aria-pressed="false">{L.on}</button></div>
+    <button class="btn" type="button" data-pay>{L.pay}</button>
+    <button class="btn ghost" type="button" data-retry disabled>{L.retry}</button>
+    <button class="btn ghost" type="button" data-dbl>{L.dbl}</button>
+    <button class="btn ghost" type="button" data-reset>{L.reset}</button>
+  </div></div>
+</div>
+<style>
+  .wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));min-height:220px}
+  @media (max-width:560px){.wrap{grid-template-columns:1fr}}
+  .col{background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m);padding:12px 14px}
+  h4{margin:0 0 8px;font:600 var(--fs--1)/1.3 var(--font-sans);color:var(--mute)}
+  .log{margin:0;padding-left:18px;font:400 var(--fs--1)/1.5 var(--font-mono)}
+  .log :global(li){margin:2px 0}
+  .log :global(.bad){color:var(--acc)}.log :global(.ok2){color:var(--good)}
+  .sum{margin:10px 0 0;font-weight:650;font-variant-numeric:tabular-nums}
+  .sum.bad{color:var(--acc)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.idk')) {
+    const L = JSON.parse(root.dataset.l!);
+    const c = root.querySelector('[data-c]')!, s = root.querySelector('[data-s]')!, t = root.querySelector('[data-t]')!;
+    const retry = root.querySelector<HTMLButtonElement>('[data-retry]')!;
+    let useKey = false, n = 0, key = '', saved = new Map<string, string>(), running = new Set<string>(), cur = '';
+    const add = (el: Element, txt: string, cls = '') => { const li = document.createElement('li'); li.textContent = txt; if (cls) li.className = cls; el.append(li); };
+    const sum = () => { t.textContent = L.total + ': ' + (n ? (n + ' × ' + L.price) : '0'); t.classList.toggle('bad', n > 1); if (!n) s.innerHTML = '<li>' + L.none + '</li>'; };
+    const charge = () => { if (!n) s.innerHTML = ''; n++; const id = 'ch_' + String(n).padStart(3, '0'); add(s, L.charged + ' ' + id, n > 1 ? 'bad' : ''); sum(); return id; };
+    const request = (k: string) => {
+      add(c, 'POST /pay' + (useKey ? '  Idempotency-Key: ' + k : ''));
+      if (useKey && saved.has(k)) { add(c, '← 200 ' + saved.get(k), 'ok2'); add(c, L.same, 'ok2'); return; }
+      if (useKey && running.has(k)) { add(c, '← 409', 'bad'); add(c, L.busy); return; }
+      if (useKey) running.add(k);
+      const id = charge();
+      if (useKey) { running.delete(k); saved.set(k, id); }
+      return id;
+    };
+    root.querySelector<HTMLButtonElement>('[data-pay]')!.onclick = () => {
+      cur = Math.random().toString(36).slice(2, 8);
+      request(cur); add(c, '…', ''); add(c, L.lost, 'bad'); retry.disabled = false;
+    };
+    retry.onclick = () => { request(cur); retry.disabled = true; };
+    root.querySelector<HTMLButtonElement>('[data-dbl]')!.onclick = () => {
+      const k = Math.random().toString(36).slice(2, 8);
+      add(c, 'POST /pay' + (useKey ? '  Idempotency-Key: ' + k : ''));
+      add(c, 'POST /pay' + (useKey ? '  Idempotency-Key: ' + k : ''));
+      if (useKey) { running.add(k); add(c, '← 409', 'bad'); const id = charge(); running.delete(k); saved.set(k, id); add(c, '← 200 ' + id, 'ok2'); }
+      else { const a = charge(), b = charge(); add(c, '← 200 ' + a); add(c, '← 200 ' + b); }
+    };
+    const reset = () => { n = 0; saved.clear(); running.clear(); c.innerHTML = ''; retry.disabled = true; sum(); };
+    root.querySelector<HTMLButtonElement>('[data-reset]')!.onclick = reset;
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { useKey = b.dataset.m === 'on'; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); reset(); };
+    reset();
+  }
+</script>

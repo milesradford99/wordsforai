@@ -1,0 +1,79 @@
+---
+term: semi-implicit Euler
+zh: 半隐式欧拉法
+discipline: physics
+aliases: [symplectic Euler, Euler–Cromer, semi-explicit Euler, update velocity first]
+summary: Update velocity first, then move the position with ==the new velocity==; the one-line reordering keeps a spring or orbit stable where explicit Euler gains energy and blows up.
+lever: [pattern]
+typical: "v += a·dt; x += v·dt (in that order)"
+family: numerical stability
+visuals: [interactive]
+symptoms:
+  - the spring keeps bouncing higher
+  - the orbit spirals outward
+  - the ragdoll explodes after a while
+  - the simulation gains energy out of nowhere
+related: [frame-rate-independence, hysteresis]
+sources:
+  - title: Wikipedia, Semi-implicit Euler method
+    url: https://en.wikipedia.org/wiki/Semi-implicit_Euler_method
+    note: v(n+1) = v(n) + g·dt, x(n+1) = x(n) + f(v(n+1))·dt; first order like explicit Euler but symplectic, so energy is almost conserved, while explicit Euler's energy often increases steadily; alternating variants gives Störmer–Verlet
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import EulerDemo from '../../../components/visuals/EulerDemo.astro';
+
+<Figure n={1} kind="interactive" caption="The same 0.5 Hz spring run for 20 seconds. Explicit Euler spirals outward and its energy grows; semi-implicit Euler, with two lines swapped, stays on a closed orbit. Drag the time step to see how fast the error grows." flush>
+  <EulerDemo />
+</Figure>
+
+## What it is
+
+The obvious way to move an object is to apply its velocity, then apply the acceleration: `x += v * dt; v += a * dt`. This is explicit Euler. For anything that oscillates (springs, orbits, pendulums, soft bodies) it adds a little energy every step, and the motion spirals outward.<Cite n={1} />
+
+Semi-implicit Euler swaps the two lines: update velocity first, then move with the new velocity. It is no more accurate per step (both are first-order), but it is symplectic, which means it almost conserves energy for systems like these.<Cite n={1} /> In the figure, after 20 s at a 16 ms step, explicit Euler's spring has about 23 times its starting energy. The swapped version stays at about 100%.
+
+This matters because the order is a choice an author makes without noticing. Both versions look equally correct in review.
+
+<Callout title="Name the integrator">“Semi-implicit Euler, velocity first” is a checkable requirement. “Simple physics” is not.</Callout>
+
+## Which integrator
+
+| Need | Use |
+|---|---|
+| Games, springs, simple orbits | semi-implicit Euler |
+| Better accuracy, same cost per step | Störmer–Verlet or leapfrog, built from the two semi-implicit variants<Cite n={1} /> |
+| Stiff springs or large dt | smaller fixed substeps, or an implicit method |
+| Never for oscillating systems | explicit Euler (position first) |
+
+## Easily confused
+
+<Cards>
+  <Card term="implicit (backward) Euler" field="numerical methods">Solves for the next state using the next state's forces. Very stable but loses energy, so motion damps out on its own.</Card>
+  <Card term="fixed timestep" field="simulation loop">Decides how big each step is. The integrator decides what happens inside a step. You need both.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Swapping the lines back during a refactor**: add a comment and a test.
+2. **Adding damping to hide energy growth**: it masks the integrator bug and changes the feel.
+3. **Using a large variable dt**: even a good integrator fails if dt jumps after a frame hitch; clamp or substep.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Update order in code | <span class="ok">✓</span> velocity updated before position, and the new velocity used |
+| Undamped spring, 60 s at dt = 1/60 | <span class="ok">✓</span> energy within a few percent of the start |
+| Same test with dt = 1/30 | <span class="ok">✓</span> still bounded |
+
+## Say it to an AI
+
+<Prompt vague="Add a springy bounce to the menu.">
+Simulate the spring with semi-implicit Euler: v += (−k·x − c·v)/m · dt first, then x += v · dt using the new v. Use a fixed step of 1/120 s with an accumulator. Add a test with c = 0 that runs 60 s and asserts total energy stays within 5% of the initial value.
+</Prompt>

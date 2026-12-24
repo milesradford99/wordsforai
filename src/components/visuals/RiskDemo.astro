@@ -1,0 +1,56 @@
+---
+/** Interactive: the same treatment effect told as a relative and an absolute change, with 1,000 people drawn as dots. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { base: '不治疗时的风险（每 1,000 人）', rrr: '相对风险降低', rel: '风险降低', abs: '每 1,000 人里，从', to: '人降到', nnt: '需治疗人数（NNT）', nntx: '人接受治疗，才多避免 1 例', saved: '被避免的', still: '治疗后仍发生的' }
+  : { base: 'Risk without treatment (per 1,000)', rrr: 'Relative risk reduction', rel: 'lower risk', abs: 'Out of 1,000 people, from', to: 'down to', nnt: 'Number needed to treat', nntx: 'people treated to prevent one case', saved: 'Prevented', still: 'Still happen' };
+---
+<div class="rsk" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <div class="grid" data-g aria-hidden="true"></div>
+    <div class="side">
+      <div class="h"><b data-rel></b> {L.rel}</div>
+      <div class="h2" data-abs></div>
+      <div class="h2"><b data-nnt></b> <span data-nntx></span></div>
+      <p class="key"><i class="sv"></i>{L.saved} <i class="st"></i>{L.still}</p>
+    </div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="rng"><label>{L.base}<output data-bo></output></label><input data-b type="range" min="1" max="400" value="2" aria-label={L.base} /></div>
+    <div class="rng"><label>{L.rrr}<output data-ro></output></label><input data-r type="range" min="5" max="95" value="50" step="5" aria-label={L.rrr} /></div>
+  </div></div>
+</div>
+<style>
+  .wrap{display:flex;flex-wrap:wrap;gap:20px;padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;flex:1 1 340px;max-width:440px}
+  .grid :global(i){display:block;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
+  .grid :global(i.sv){background:var(--good)}
+  .grid :global(i.st){background:var(--acc)}
+  .side{flex:1 1 220px}
+  .h{font:700 40px/1.1 var(--font-sans)}
+  .h2{margin-top:12px;font-variant-numeric:tabular-nums}
+  .h2 b{font-size:22px}
+  .key{margin:14px 0 0;color:var(--mute);font-size:var(--fs--1);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .key i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .key .sv{background:var(--good)}.key .st{background:var(--acc);margin-left:8px}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.rsk')) {
+    const L = JSON.parse(root.dataset.l!), g = root.querySelector<HTMLElement>('[data-g]')!;
+    const dots = Array.from({ length: 1000 }, () => { const i = document.createElement('i'); g.append(i); return i; });
+    const b = root.querySelector<HTMLInputElement>('[data-b]')!, r = root.querySelector<HTMLInputElement>('[data-r]')!;
+    const draw = () => {
+      const base = Number(b.value), rr = Number(r.value) / 100, after = base * (1 - rr), saved = base - after;
+      root.querySelector('[data-bo]')!.textContent = base + ' / 1,000';
+      root.querySelector('[data-ro]')!.textContent = r.value + '%';
+      root.querySelector('[data-rel]')!.textContent = r.value + '%';
+      const f = (x: number) => (Math.round(x * 10) / 10).toString();
+      root.querySelector('[data-abs]')!.textContent = `${L.abs} ${f(base)} ${L.to} ${f(after)}`;
+      root.querySelector('[data-nnt]')!.textContent = String(Math.round(1000 / saved));
+      root.querySelector('[data-nntx]')!.textContent = L.nntx + ' (' + L.nnt + ')';
+      const s = Math.round(saved), st = Math.round(after);
+      dots.forEach((d, i) => { d.className = i < s ? 'sv' : i < s + st ? 'st' : ''; });
+    };
+    b.oninput = r.oninput = draw; draw();
+  }
+</script>

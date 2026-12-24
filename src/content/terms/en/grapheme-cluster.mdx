@@ -1,0 +1,95 @@
+---
+term: grapheme cluster
+zh: 字素簇
+discipline: software-engineering
+aliases: [extended grapheme cluster, user-perceived character, grapheme]
+summary: What a reader counts as one character, which can be ==several code points and many UTF-16 units== (a family emoji is 7 code points and 11 units), so length, truncation and cursor movement must count clusters.
+lever: [property]
+typical: 1 cluster = 1 to 10+ code points
+family: text segmentation
+visuals: [interactive]
+symptoms:
+  - the nickname got cut and ends in a question mark box
+  - the emoji turned into a different person when truncated
+  - the character counter says 12 but I only typed 6
+  - the flag became two letters
+related: [widows-and-orphans]
+sources:
+  - title: 'Unicode Standard Annex #29, Unicode Text Segmentation (Unicode 18.0.0, revision 49, 2026)'
+    url: https://www.unicode.org/reports/tr29/
+    note: user-perceived characters correspond to grapheme clusters; default clusters are extended grapheme clusters; GB9 no break before Extend; GB11 keeps emoji ZWJ sequences; GB12–13 pair regional indicators; each RGI emoji sequence is one cluster; 각 as one or three code points
+  - title: MDN, String length
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length
+    note: length is in UTF-16 code units; "😄".length is 2, [..."😄"].length is 1
+  - title: MDN, Intl.Segmenter
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter
+    note: locale-sensitive segmentation into graphemes, words or sentences; available across browsers since April 2024
+  - title: MDN, HTML attribute maxlength
+    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength
+    note: measured in UTF-16 code units, often but not always equal to the number of characters
+  - title: MySQL 8.4 Reference Manual, The utf8mb3 Character Set
+    url: https://dev.mysql.com/doc/refman/8.4/en/charset-unicode-utf8mb3.html
+    note: three bytes per character at most; BMP characters only, no supplementary characters; deprecated
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import GraphemeDemo from '../../../components/visuals/GraphemeDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Pick a string and drag N. Only the grapheme row always cuts between characters a reader would recognise; the other two leave half an emoji, a lone flag letter or a dropped accent." flush>
+  <GraphemeDemo />
+</Figure>
+
+## What it is
+
+A product asks for “display names up to 20 characters, truncated with an ellipsis in the header”. The obvious code is `name.length > 20 ? name.slice(0, 20) + '…' : name`, and it passes every test written in plain English. Then someone signs up as “Hi 👨‍👩‍👧‍👦 team”: JavaScript says that string is 19 long, and slicing it at 4 leaves “Hi ” plus half a surrogate pair, drawn as a replacement box.
+
+`length` counts UTF-16 code units, not characters. MDN’s own example: `"😄".length` is 2.<Cite n={2} /> Switching to `[...name]` counts code points, which fixes that emoji and still breaks the family one, because a family emoji is four people glued together with zero-width joiners: seven code points, eleven code units, one character on screen. A flag is two “regional indicator” letters; “ë” can be an `e` followed by a combining diaeresis; a Korean syllable can be one code point or three.<Cite n={1} />
+
+Unicode calls the thing a reader sees as one character a **grapheme cluster**, and Annex #29 gives the rules for finding its edges: never break before a combining mark, never inside an emoji ZWJ sequence, pair regional indicators two by two.<Cite n={1} /> You don’t implement those rules yourself. In JavaScript, `Intl.Segmenter` with `granularity: 'grapheme'` does it, and it has worked in every major browser since April 2024.<Cite n={3} />
+
+<Callout title="The same unit hides in other places">An HTML `maxlength` is also measured in UTF-16 units, so a 10-character limit can accept only five emoji.<Cite n={4} /> And MySQL’s old `utf8` (really `utf8mb3`) stores at most three bytes per character, so it cannot hold any emoji at all.<Cite n={5} /></Callout>
+
+## The three ways to count “Hi 👨‍👩‍👧‍👦 team”
+
+| Unit | What counts it | Count |
+|---|---|---|
+| UTF-16 code units | `.length`, `.slice()`, `maxlength` | **19** |
+| Code points | `[...s]`, `Array.from(s)` | **15** |
+| Grapheme clusters | `Intl.Segmenter`, what a reader sees | **9** |
+
+Bytes are a fourth unit: the same family emoji is 25 bytes in UTF-8.
+
+## Easily confused
+
+<Cards>
+  <Card term="code point" field="one level down">A single Unicode number, such as U+1F468 (man). Counting code points fixes surrogate pairs but still splits ZWJ sequences, flags and combining marks.</Card>
+  <Card term="Unicode normalization" field="a different problem">NFC and NFD decide whether “é” is stored as one code point or two. That changes `length`, but the reader still sees one cluster either way.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **`slice(0, n)` on user text** — cuts surrogate pairs and leaves a broken character at the end.
+2. **“Fixing” it with `Array.from`** — fine for 😄, still splits 👨‍👩‍👧‍👦 into separate people and 🇨🇳 into the letters C and N.
+3. **Reversing a string with `split('')`** — reverses code units, so every emoji and accent falls apart.
+4. **Counting the limit in one unit and storing it in another** — the form counts characters, the column counts bytes, and a name that passed validation fails on insert.
+
+## How to check it
+
+| Input | Expected behaviour |
+|---|---|
+| Truncate “Hi 👨‍👩‍👧‍👦 team” to 4 | <span class="ok">✓</span> “Hi 👨‍👩‍👧‍👦” with the whole family, or “Hi ” |
+| Truncate “Off to 🇨🇳🇯🇵” to 8 | <span class="ok">✓</span> ends with a whole flag, never a lone letter |
+| Count “Zoe” + U+0308 | <span class="ok">✓</span> 3 |
+| Save “👍🏽” to the database and read it back | <span class="ok">✓</span> the same two code points |
+| Any output of the truncation function | <span class="no">✕</span> a lone surrogate (`/[\uD800-\uDFFF]/` with no partner) or a trailing U+200D |
+
+## Say it to an AI
+
+<Prompt vague="Limit display names to 20 characters.">
+Treat user-visible length as grapheme clusters, not .length. Count and truncate with Intl.Segmenter(locale, \{ granularity: 'grapheme' \}); never use slice() or substring() on user text. Limit names to 20 clusters, enforce it on the server with the same rule, and make the database column utf8mb4 and size it in bytes, not characters: one family emoji is 25 bytes in UTF-8. Add tests: “Hi 👨‍👩‍👧‍👦 team” truncated to 4 keeps the whole family emoji; “Off to 🇨🇳🇯🇵” truncated to 8 ends on a whole flag; “Zoe\u0308” counts as 3; no output ever contains a lone surrogate.
+</Prompt>

@@ -1,0 +1,86 @@
+---
+term: subtitle reading speed
+zh: 字幕阅读速度
+discipline: film
+aliases: [characters per second, CPS, reading rate, subtitle timing]
+summary: How many characters a subtitle asks viewers to read each second; style guides set a ceiling, ==20 per second for English and 9 for Chinese== at Netflix, plus a maximum line length.
+lever: [metric, parameter]
+typical: English ≤ 20 cps, 42 per line; Simplified Chinese ≤ 9 cps, 16 per line
+family: reading load
+visuals: [interactive]
+symptoms:
+  - the subtitles disappear before I finish reading them
+  - viewers say they couldn't keep up
+  - the translated subtitles are much longer than the original
+  - captions cover half the screen
+related: [grapheme-cluster, measure]
+sources:
+  - title: Netflix, English (USA) Timed Text Style Guide
+    url: https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide
+    note: 42 characters per line; maximum two lines; reading speed up to 20 characters per second for adult programs, 17 for children's
+  - title: Netflix, Simplified Chinese Timed Text Style Guide
+    url: https://partnerhelp.netflixstudios.com/hc/en-us/articles/215986007-Simplified-Chinese-Timed-Text-Style-Guide
+    note: 16 characters per line; up to 9 characters per second for adult programs, 7 for children's; for SDH up to 11 and 9
+  - title: Netflix, Timed Text Style Guide, Subtitle Timing Guidelines
+    url: https://partnerhelp.netflixstudios.com/hc/en-us/articles/360051554394-Timed-Text-Style-Guide-Subtitle-Timing-Guidelines
+    note: minimum duration 20 frames (4/5 s); in-time within 1–2 frames of the first frame of audio
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SubtitleDemo from '../../../components/visuals/SubtitleDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Type a subtitle and set how long it stays up. The meter divides characters by seconds and compares it with Netflix's adult limits: 20 per second and 42 per line in English, 9 and 16 in Simplified Chinese." flush>
+  <SubtitleDemo />
+</Figure>
+
+## What it is
+
+A subtitle that matches the dialogue word for word can still fail, because the viewer has to read it while the line is spoken. If the actor says twelve words in a second and a half, a full transcript is gone before most people have read it.
+
+Reading speed puts a number on this: characters on screen divided by seconds on screen. Netflix's English guide allows up to 20 characters per second for adult programs and 17 for children's, with at most 42 characters per line and two lines.<Cite n={1} /> The Simplified Chinese guide allows 9 per second and 16 per line, because each character carries more.<Cite n={2} /> Subtitles must also stay up at least 20 frames.<Cite n={3} />
+
+The consequence is that good subtitles are condensed, not transcribed. When the speech is faster than the limit, the text is shortened until it fits, and the meaning is kept.
+
+<Callout title="The limit depends on the language">20 cps is an English number. Using it for Chinese allows more than twice the guide's limit.</Callout>
+
+## Numbers
+
+| | English (US) | Simplified Chinese |
+|---|---|---|
+| Adult programs | ≤ 20 cps<Cite n={1} /> | ≤ 9 cps<Cite n={2} /> |
+| Children's programs | ≤ 17 cps<Cite n={1} /> | ≤ 7 cps<Cite n={2} /> |
+| Characters per line | 42<Cite n={1} /> | 16<Cite n={2} /> |
+| Lines | 2 max<Cite n={1} /> | |
+| Minimum duration | 20 frames<Cite n={3} /> | 20 frames<Cite n={3} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="words per minute" field="speech rate">How fast someone talks. Reading speed is about the text and its time on screen, which can be longer than the speech.</Card>
+  <Card term="line length" field="layout">A separate limit. A short subtitle can pass the line limit and still be too fast if it flashes by.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Counting words instead of characters**: the guides count characters.
+2. **Reusing English limits for other languages**: each Netflix language guide sets its own.
+3. **Timing out of the audio only**: a subtitle can stay a little after the speech ends to meet the reading speed, within the timing rules.<Cite n={3} />
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Every cue: characters ÷ duration | <span class="ok">✓</span> at or below the language's limit |
+| Every line | <span class="ok">✓</span> at or below the line limit; at most 2 lines |
+| Every cue's duration | <span class="ok">✓</span> at least 20 frames |
+
+## Say it to an AI
+
+<Prompt vague="Translate these English subtitles into Chinese.">
+Translate into Simplified Chinese subtitles that meet Netflix's adult limits: at most 9 characters per second (characters on screen ÷ cue duration), at most 16 characters per line, at most 2 lines. Keep the original timings; where a cue would exceed 9 cps, condense the wording rather than extend the time. Output an SRT file plus a table of each cue's cps so I can check them.
+</Prompt>

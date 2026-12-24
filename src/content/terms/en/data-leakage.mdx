@@ -1,0 +1,86 @@
+---
+term: data leakage
+zh: 数据泄漏
+discipline: data-ai
+aliases: [target leakage, train–test contamination, leakage]
+summary: Letting information the model will not have at prediction time ==shape the model or its evaluation==; the most common form is fitting a preprocessing step on all the data before splitting, which makes noise look predictive.
+lever: [anti-pattern]
+typical: on coin-flip labels, 0.76 accuracy with the leak, 0.5 without
+family: honest evaluation
+visuals: [interactive]
+symptoms:
+  - the model scored 95% in the notebook and is useless in production
+  - accuracy dropped as soon as we used new data
+  - the validation score is suspiciously high
+  - the scaler was fitted before the train test split
+related: [specification-gaming, vacuously-true]
+sources:
+  - title: scikit-learn, Common pitfalls and recommended practices (Data leakage)
+    url: https://scikit-learn.org/stable/common_pitfalls.html
+    note: information not available at prediction time used to build the model; never call fit on the test data; split first; Pipeline; 200 samples, 10,000 features, random labels, SelectKBest(k=25) before split gives 0.76, after split 0.5
+  - title: Sayash Kapoor and Arvind Narayanan, Leakage and the Reproducibility Crisis in ML-based Science (Patterns, 2023; project page)
+    url: https://reproducible.cs.princeton.edu/
+    note: 41 papers from 30 fields found errors affecting 648 papers (table updated May 2024); taxonomy of 8 leakage types, including no clean train–test separation and illegitimate features
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LeakageDemo from '../../../components/visuals/LeakageDemo.astro';
+
+<Figure n={1} kind="interactive" caption="The data is pure noise, so nothing can be learned. Run it a few times in each order: picking columns before the split reliably “finds” a signal; picking them after gives a coin flip." flush>
+  <LeakageDemo />
+</Figure>
+
+## What it is
+
+The quickest notebook for “build a churn model from this CSV” starts like this: load the data, `StandardScaler().fit_transform(X)`, maybe `SelectKBest` or PCA, then `train_test_split`. The score at the end looks great. The problem is the order. By the time the data is split, the scaler has already seen the test rows’ means and the feature selector has already chosen the columns that happen to line up with the test labels.
+
+scikit-learn defines leakage as using “information that would not be available at prediction time” when building the model, which produces “overly optimistic performance estimates”. Its rule is blunt: “never call `fit` on the test data”, and split before any preprocessing.<Cite n={1} /> It also gives the cleanest demonstration there is. With 200 rows, 10,000 columns of random numbers and random labels, choosing the 25 best columns before splitting gives 0.76 test accuracy. Choosing them after the split, on training rows only, gives 0.5, which is the truth: there is nothing to learn.<Cite n={1} /> The figure above repeats that experiment in your browser with a simpler classifier.
+
+The non-obvious part is how little it takes. Nobody copied test rows into the training set. One `fit` call, placed one line too early, let the test set vote on which features to keep.
+
+<Callout title="It is not just a beginner’s bug">Kapoor and Narayanan’s survey of machine-learning-based science lists leakage errors found in 41 papers across 30 fields, together affecting 648 papers.<Cite n={2} /></Callout>
+
+## Where it gets in
+
+| Source | Example | Fix |
+|---|---|---|
+| Preprocessing fitted on all rows | scaler, imputer, PCA, feature selection, target encoding | put every step in a `Pipeline` and fit it on training rows only<Cite n={1} /> |
+| Rows from one entity on both sides | the same patient’s scans in train and test | split by entity (`GroupKFold`) |
+| Time order ignored | a random split on data where the future predicts the past | split by time; train only on the past |
+| Illegitimate features | a column filled in after the outcome, such as “refund issued” to predict churn | drop anything not known at prediction time<Cite n={2} /> |
+| Tuning on the test set | picking the model with the best test score | tune on validation folds; touch test once |
+
+## Easily confused
+
+<Cards>
+  <Card term="overfitting" field="memorising the training set">Overfitting shows up as a gap: great on training data, worse on test. Leakage hides that gap, because the test score is inflated too.</Card>
+  <Card term="specification gaming" field="optimising the check">A leaked evaluation is a check that can be passed without doing the task, the same shape as an agent editing its own tests.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **`fit_transform` on the whole dataframe, then split** — the textbook leak, and the order the quickest notebook uses.
+2. **Cross-validating after preprocessing** — every fold’s validation rows helped fit the scaler or selector. Put the preprocessing inside the pipeline that is cross-validated.
+3. **Random split on time series** — tomorrow’s rows end up in training for yesterday’s predictions.
+4. **Reporting the test score you tuned on** — after twenty tries, the best test score is partly selection.
+
+## How to check it
+
+| Check | Expected result |
+|---|---|
+| Shuffle the labels and rerun the whole notebook | <span class="ok">✓</span> score falls to chance (0.5 for balanced binary); anything well above means a leak |
+| Search for `fit` or `fit_transform` before the split | <span class="ok">✓</span> none; all fitting happens inside a `Pipeline` on training rows |
+| Grouped data | <span class="ok">✓</span> no entity id appears in both train and test |
+| Time-stamped data | <span class="ok">✓</span> every test timestamp is later than every training timestamp |
+| Each feature | <span class="ok">✓</span> available at the moment of prediction; <span class="no">✕</span> filled in after the outcome |
+
+## Say it to an AI
+
+<Prompt vague="Build a model to predict churn and tell me how accurate it is.">
+Split before any preprocessing: hold out the last 20% of customers by signup date as the test set and do not look at it until the end. Put every preprocessing step (imputation, scaling, encoding, feature selection) inside a scikit-learn Pipeline and only ever fit it on training rows; tune with TimeSeriesSplit cross-validation on the training set. Drop any column that is filled in after the churn date. Before reporting, rerun the whole pipeline with the churn labels randomly shuffled and show that the score falls to about the base rate; if it does not, find the leak. Report the held-out test score once.
+</Prompt>

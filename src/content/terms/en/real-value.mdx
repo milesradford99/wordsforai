@@ -1,0 +1,83 @@
+---
+term: real value
+zh: 实际值
+discipline: economics
+aliases: [inflation-adjusted, constant dollars, real terms, nominal vs real]
+summary: A money amount expressed in ==the purchasing power of one base year==, by dividing by a price index; comparing amounts across years without it compares the size of the currency, not the size of the thing.
+lever: [property]
+typical: real = nominal × CPI(base year) ÷ CPI(that year)
+family: units of comparison
+visuals: [interactive]
+symptoms:
+  - the chart says salaries tripled since 1990
+  - the highest-grossing films are all recent
+  - prices are at a record high again
+  - we spend more on this than ever before
+related: [absolute-risk-reduction, compound-annual-growth-rate]
+sources:
+  - title: Wikipedia, Real versus nominal value (economics)
+    url: https://en.wikipedia.org/wiki/Real_versus_nominal_value_(economics)
+    note: nominal value is in money amounts, real value against the goods it buys; real value = P0 × Qt ÷ Pt; wage $10 to $16 while prices rise from 1.00 to 1.333 is a real rise of 20%
+  - title: FRED, Consumer Price Index for All Urban Consumers (CPIAUCSL), annual average
+    url: https://fred.stlouisfed.org/series/CPIAUCSL
+    note: 1970 38.842, 1980 82.383, 1990 130.658, 2000 172.192, 2010 218.076, 2020 258.856, 2024 313.698 (index 1982–84 = 100)
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RealValueDemo from '../../../components/visuals/RealValueDemo.astro';
+
+<Figure n={1} kind="interactive" caption="The bars are one salary that rises 30% every decade. In nominal dollars it climbs steadily; switch to real 2024 dollars and the same salary loses ground. Drag the year to convert $10,000." flush>
+  <RealValueDemo />
+</Figure>
+
+## What it is
+
+Chart thirty years of prices, wages or revenues straight from the table and the line goes up and to the right, and the caption says it tripled. Part of that rise is real. Part of it is only the dollar getting smaller.
+
+Economists separate the two. A **nominal** value is the amount of money; a **real** value is that amount measured by what it can buy, found by dividing by a price index and multiplying by the index for the year you want to express it in.<Cite n={1} /> With the US consumer price index, $10,000 in 1980 is worth about $38,000 in 2024 dollars, because the index went from 82.4 to 313.7.<Cite n={2} />
+
+The non-obvious part is how much this can reverse a story. A salary that rose 30% every decade from $20,000 in 1970 reached about $74,000 by 2020. In 2024 dollars, it went from about $162,000 to about $90,000: it lost almost half its buying power.<Cite n={2} /> The nominal chart and the real chart do not just differ in slope; they point in opposite directions.
+
+<Callout title="Pick one base year and say it">“In 2024 dollars” is part of the number. Without it, a reader cannot tell whether a figure has been adjusted, or to when.</Callout>
+
+## How to do it
+
+| Step | Detail |
+|---|---|
+| Choose a price index that fits | consumer prices (CPI) for household spending and wages; other deflators for GDP or specific sectors |
+| Choose a base year | usually the latest full year, so the numbers feel familiar |
+| Convert | real = nominal × index(base) ÷ index(year)<Cite n={1} /> |
+| Label | axis or caption says “real, 2024 dollars” or “nominal” |
+
+## Easily confused
+
+<Cards>
+  <Card term="growth rate" field="real growth vs nominal growth">A wage that rises from $10 to $16 while prices rise by a third grows 60% in nominal terms and 20% in real terms.<Cite n={1} /></Card>
+  <Card term="purchasing power parity" field="across countries">Adjusts between currencies and price levels of different countries at one time. Real value adjusts one currency across time.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **“Record high” on a nominal series** — almost any price is at a nominal record most years.
+2. **Mixing adjusted and unadjusted columns** — revenue in real terms divided by costs in nominal terms.
+3. **The wrong index** — deflating house prices by consumer prices answers a different question from deflating them by incomes.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Any money series spanning five years or more | <span class="ok">✓</span> labelled real (with base year and index) or explicitly nominal |
+| $10,000 in 1980 expressed in 2024 dollars with CPI-U | <span class="ok">✓</span> about $38,000 |
+| Claims of “highest ever” or “tripled” | <span class="ok">✓</span> still true in real terms, or rewritten |
+| Ratios | <span class="ok">✓</span> numerator and denominator in the same terms |
+
+## Say it to an AI
+
+<Prompt vague="Make a chart of average salaries from 1990 to 2024.">
+Plot both nominal and real values, with real values in 2024 dollars using the annual-average CPI-U (FRED series CPIAUCSL): real = nominal × CPI(2024) ÷ CPI(year). Label the axis “2024 dollars” and name the index in the caption. Any statement about growth or a record must hold in real terms; give the real compound annual growth rate next to the nominal one.
+</Prompt>

@@ -1,0 +1,84 @@
+---
+term: positive predictive value
+zh: 阳性预测值
+discipline: statistics
+aliases: [PPV, precision, base rate neglect, base rate fallacy]
+summary: The share of positive results that are really positive; it depends on ==how common the condition is==, so a “95% accurate” test can be wrong about most of the people it flags.
+lever: [metric]
+typical: 1% prevalence, 90% sensitivity, 9% false positives → about 1 in 10 positives is real
+family: conditional probability
+visuals: [interactive]
+symptoms:
+  - the test is 99% accurate but most alerts are false alarms
+  - the fraud model has 99% accuracy and catches nothing
+  - a positive result means I almost certainly have it, right
+  - the dashboard says accuracy, not how many flags were right
+related: [absolute-risk-reduction, optional-stopping, vacuously-true]
+sources:
+  - title: Gerd Gigerenzer et al., “Helping Doctors and Patients Make Sense of Health Statistics”, Psychological Science in the Public Interest 8(2), 2007
+    url: https://www.stat.berkeley.edu/~aldous/157/Papers/health_stats.pdf
+    note: mammography with 1% prevalence, 90% sensitivity, 9% false-positive rate; best answer about 1 in 10 positives has cancer; of 160 gynecologists most answered 90% or 81%, 21% found the best answer; after training in natural frequencies 87% did; 10 of 1,000 have cancer, 9 test positive, about 89 of 990 false positives
+  - title: Wikipedia, Base rate fallacy
+    url: https://en.wikipedia.org/wiki/Base_rate_fallacy
+    note: 5% false positives, 2% infected in 1,000 people gives 20 true and 49 false positives, about 29%; at 40% prevalence about 93%
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import PpvDemo from '../../../components/visuals/PpvDemo.astro';
+
+<Figure n={1} kind="interactive" caption="The starting values are the mammography numbers given to 160 gynecologists. Drag prevalence up and down: the test never changes, but the share of real positives swings from a few percent to most of them." flush>
+  <PpvDemo />
+</Figure>
+
+## What it is
+
+In 2007, 160 gynecologists were given three numbers about breast cancer screening: 1% of the women screened have cancer, the test catches 90% of them, and it wrongly flags 9% of the rest. Then the question: a woman tests positive; what are the chances she has cancer? Most answered 90% or 81%. The best answer is about 1 in 10, and only 21% of them got it.<Cite n={1} />
+
+The number they were asked for is the **positive predictive value**: of everyone the test flags, what share really has the condition. It is not a property of the test alone. Out of 1,000 women, 10 have cancer and 9 of them test positive; of the 990 who do not, about 89 are flagged anyway. The 89 false alarms swamp the 9 real cases, because the healthy group is a hundred times larger. Ignoring that size difference has its own name: base rate neglect.<Cite n={2} />
+
+The same test can be trustworthy or nearly useless depending on who takes it. Wikipedia’s example: a test with 5% false positives gives about 29% real positives when 2% of people are infected, and about 93% when 40% are.<Cite n={2} />
+
+<Callout title="The same trap in a classifier report">Judge a fraud or spam classifier by accuracy and the trap returns. When 1% of transactions are fraud, a model that never flags anything is 99% accurate. Precision, the machine-learning name for PPV, is the number that says how many flags were worth opening.</Callout>
+
+## How to work it out
+
+Count people instead of multiplying probabilities. Gigerenzer’s team calls these natural frequencies, and after a session learning to use them, 87% of the gynecologists gave the 1-in-10 answer.<Cite n={1} />
+
+| Out of 1,000 | Condition | No condition |
+|---|---|---|
+| How many | 10 | 990 |
+| Test positive | 9 (sensitivity 90%) | 89 (false-positive rate 9%) |
+| **PPV** | 9 ÷ (9 + 89) ≈ **9%** | |
+
+## Easily confused
+
+<Cards>
+  <Card term="sensitivity" field="the other direction">Of those who have it, how many test positive. Sensitivity is about the test; PPV is about the person holding a positive result.</Card>
+  <Card term="accuracy" field="the number that hides the problem">The share of all results that are right. With rare conditions it is dominated by the easy negatives and says almost nothing about the positives.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Quoting sensitivity as if it were PPV** — “the test is 90% accurate, so a positive is 90% likely”.
+2. **Reporting accuracy on imbalanced data** — a classifier for a 1% class can score 99% by never saying yes.
+3. **Carrying a PPV between populations** — a figure measured in a hospital, where many patients are sick, is far too optimistic for screening healthy people.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Any claim about what a positive result means | <span class="ok">✓</span> states prevalence and PPV for the population being tested |
+| A classifier report on a class under 10% | <span class="ok">✓</span> precision and recall per class, plus a confusion matrix; <span class="no">✕</span> accuracy alone |
+| Mammography numbers above | <span class="ok">✓</span> PPV computed as 9–10% |
+| Same test, prevalence raised from 2% to 40% | <span class="ok">✓</span> PPV moves from about 29% to about 93%<Cite n={2} /> |
+
+## Say it to an AI
+
+<Prompt vague="How accurate is our fraud model?">
+Fraud is about 1% of transactions, so do not report accuracy on its own. Give a confusion matrix on the held-out set, precision (positive predictive value) and recall for the fraud class, and the precision you expect at a 0.5% and a 2% fraud rate. Also explain in natural frequencies: out of 10,000 transactions, how many are flagged, how many of the flagged are real fraud, and how many frauds are missed.
+</Prompt>

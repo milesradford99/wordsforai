@@ -1,0 +1,93 @@
+---
+term: row-level security
+zh: 行级安全
+discipline: security
+aliases: [RLS, row security policy, Supabase RLS]
+summary: Access rules kept inside the database that decide ==which rows each signed-in user may read or write==; when the browser talks to the database directly, they are the only thing standing between a public key and every user’s data.
+lever: [property]
+typical: enabled on every exposed table, with a policy for each of select, insert, update, delete
+family: access control
+visuals: [interactive]
+symptoms:
+  - anyone with the URL from the page can download all our users
+  - the app worked until I turned on RLS, then every list was empty
+  - I can see other people's notes when I change the id
+  - the key is in the front-end code, is that OK
+related: [graceful-degradation, read-your-writes]
+sources:
+  - title: Supabase documentation, API keys
+    url: https://supabase.com/docs/guides/api/api-keys
+    note: publishable key is safe to expose in a web page or mobile app; anyone can read it, so it only reaches what Row Level Security allows; enable RLS on every table before you deploy
+  - title: Supabase documentation, Row Level Security
+    url: https://supabase.com/docs/guides/database/postgres/row-level-security
+    note: enable RLS on every table in an exposed schema; a table without RLS is readable and writable by any role with a grant; with RLS on and no policies, no data is accessible with a publishable key; service_role bypasses RLS, keep it server-side
+  - title: PostgreSQL documentation, Row Security Policies
+    url: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+    note: if no policy exists, default deny; owners and BYPASSRLS roles bypass unless FORCE ROW LEVEL SECURITY; USING filters existing rows, WITH CHECK limits new or modified rows
+  - title: NVD, CVE-2025-48757
+    url: https://nvd.nist.gov/vuln/detail/CVE-2025-48757
+    note: insufficient RLS policy in Lovable-generated sites let unauthenticated attackers read or write arbitrary tables; CVSS 3.1 9.3; disputed by the supplier
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RlsDemo from '../../../components/visuals/RlsDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Run the same query as a visitor, as Ana and as Ben. With RLS off everyone sees everything; with RLS on and no policy nobody sees anything; only the owner policy gives each person their own rows." flush>
+  <RlsDemo />
+</Figure>
+
+## What it is
+
+Apps built with Supabase, Firebase and their kind skip the usual back end: the page holds a key and queries the database straight from the browser. That sounds alarming and is fine by design. Supabase says its publishable key is “safe to expose” in a web page or mobile app, because “anyone can read it, so it only reaches what Row Level Security allows”.<Cite n={1} />
+
+That last clause carries all the weight. Row-level security (RLS) is a set of policies inside the database, written as SQL conditions such as `auth.uid() = user_id`, that the database checks on every row of every query. With RLS off, a table is “readable and writable by any role with a grant on it”, which in practice means anyone who opens the page’s source.<Cite n={2} /> In 2025 this exact gap in AI-generated sites got its own CVE, scored 9.3 out of 10: unauthenticated attackers could “read or write to arbitrary database tables”. The vendor disputes it, saying each app’s owner is responsible for its policies.<Cite n={4} />
+
+The trap that leads there is not obvious. Turn RLS on without writing a policy and the database falls back to deny-all: “no rows are visible or can be modified”.<Cite n={3} /> Every list in the app goes empty. From inside a coding session that looks like RLS broke the app, and the quickest ways to make it “work” again are to switch RLS off, add a policy that returns `true` for everyone, or swap in the `service_role` key, which bypasses RLS entirely and must never leave the server.<Cite n={2} />
+
+<Callout title="Reading and writing are separate rules">A policy’s `USING` clause filters the rows you can see and change; `WITH CHECK` limits the rows you can create or turn into.<Cite n={3} /> An update policy without `WITH CHECK` can let a user move their row to someone else, and an insert policy without it can let them create rows in someone else’s name.</Callout>
+
+## Key rules
+
+| Rule | Why |
+|---|---|
+| RLS on for every table in an exposed schema, before the first deploy | without it the public key reads and writes the table<Cite n={1} /><Cite n={2} /> |
+| One policy per operation: select, insert, update, delete | deny-all is the default for anything you leave out<Cite n={3} /> |
+| Ownership in the policy, not in the query | a `where user_id = me` in the front end is a suggestion; anyone can send a query without it |
+| `WITH CHECK` on insert and update | stops users writing rows they would not be allowed to read<Cite n={3} /> |
+| `service_role` and other secret keys only on the server | they bypass RLS<Cite n={2} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="authentication" field="who you are">Requiring sign-in only proves who is asking. Without RLS, a signed-in user can still read every other user’s rows.</Card>
+  <Card term="IDOR / broken object-level authorization" field="the same failure in a classic API">A server endpoint that checks you are logged in but not that `/notes/42` is yours. RLS moves that ownership check into the database, so no endpoint can forget it.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Filtering in the client** — the page asks only for the user’s rows, so testing in the app looks right, while a direct query with the same key returns everything.
+2. **Turning RLS off because lists went empty** — the empty lists were deny-all working as designed; the missing piece was a policy.
+3. **`using (true)`** — a policy that lets everyone see everything, written to make an error go away.
+4. **The secret key in a front-end environment variable** — anything bundled into the page is public, and this key ignores RLS.
+
+## How to check it
+
+| Test (with the public key, from outside the app) | Expected behaviour |
+|---|---|
+| `select` every table with no user token | <span class="ok">✓</span> 0 rows, except tables meant to be public |
+| `select` as user B on user A’s rows | <span class="ok">✓</span> 0 rows |
+| `insert` as B with `user_id` set to A | <span class="ok">✓</span> rejected |
+| `update` B’s own row to set `user_id` to A | <span class="ok">✓</span> rejected |
+| Search the built front end for the secret key | <span class="no">✕</span> any match |
+| Query the catalog for tables with RLS disabled in exposed schemas | <span class="ok">✓</span> none |
+
+## Say it to an AI
+
+<Prompt vague="Make sure users can only see their own data.">
+The browser talks to Supabase directly, so enforce ownership with row-level security, not in queries. Enable RLS on every table in the public schema. For each table with a user_id column, add four policies: select and delete using (auth.uid() = user_id), insert with check (auth.uid() = user_id), update using and with check (auth.uid() = user_id). Never use the service_role key outside server code. Then write a test script that uses only the publishable key: as an anonymous client every private table returns 0 rows; signed in as user B, selecting user A’s rows returns 0 rows; inserting or updating a row with user_id = A fails. Also list any table in the public schema with RLS disabled and fail if there is one.
+</Prompt>

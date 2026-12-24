@@ -1,0 +1,50 @@
+---
+/** Interactive: a camera that eases toward a target, simulated at 30, 60 and 144 fps. Per-frame lerp(x, target, 0.03) gives three different curves; 1 − exp(−k·dt) gives one. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { naive: 'x = lerp(x, 目标, 0.03)，每帧一次', dt: 'x = lerp(x, 目标, 0.03 × dt × 60)', ok: 'x = lerp(x, 目标, 1 − exp(−k·dt))', time: '时间（秒）', at: '0.5 秒时走完的比例' }
+  : { naive: 'x = lerp(x, target, 0.03) every frame', dt: 'x = lerp(x, target, 0.03 × dt × 60)', ok: 'x = lerp(x, target, 1 − exp(−k·dt))', time: 'time (s)', at: 'Share of the way after 0.5 s' };
+---
+<div class="fri" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <svg viewBox="0 0 460 200" data-svg role="img" aria-label={L.at}></svg>
+    <div class="leg" data-leg></div>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="naive" aria-pressed="true">{L.naive}</button><button type="button" data-m="dt" aria-pressed="false">{L.dt}</button><button type="button" data-m="ok" aria-pressed="false">{L.ok}</button></div>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  svg{width:100%;display:block;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m)}
+  svg :global(polyline){fill:none;stroke-width:2.5}
+  svg :global(.f30){stroke:var(--acc)}
+  svg :global(.f60){stroke:var(--ink)}
+  svg :global(.f144){stroke:var(--good)}
+  svg :global(line){stroke:var(--hair)}
+  svg :global(text){font:500 11px var(--font-sans);fill:var(--mute)}
+  .leg{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-variant-numeric:tabular-nums}
+  .leg :global(i){display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.fri')) {
+    const L = JSON.parse(root.dataset.l!), svg = root.querySelector('[data-svg]')!, leg = root.querySelector('[data-leg]')!;
+    const k = -60 * Math.log(0.97); // same as 0.03 per frame at 60 fps
+    const sim = (fps: number, mode: string) => { const dt = 1 / fps, pts: [number, number][] = [[0, 0]]; let x = 0; for (let t = dt; t <= 0.6 + 1e-9; t += dt) { const a = mode === 'naive' ? 0.03 : mode === 'dt' ? Math.min(1, 0.03 * dt * 60) : 1 - Math.exp(-k * dt); x += (1 - x) * a; pts.push([t, x]); } return pts; };
+    const at = (pts: [number, number][], t: number) => pts.reduce((b, p) => (Math.abs(p[0] - t) < Math.abs(b[0] - t) ? p : b))[1];
+    const draw = (mode: string) => {
+      const X = (t: number) => 40 + (t / 0.6) * 400, Y = (v: number) => 180 - v * 160;
+      let h = `<line x1="40" x2="440" y1="${Y(1)}" y2="${Y(1)}"></line><line x1="40" x2="440" y1="${Y(0)}" y2="${Y(0)}"></line><line x1="${X(0.5)}" x2="${X(0.5)}" y1="15" y2="185" stroke-dasharray="3 3"></line><text x="6" y="${Y(1) + 4}">100%</text><text x="${X(0.6) - 50}" y="196">${L.time} 0.6</text>`;
+      leg.innerHTML = '';
+      for (const fps of [30, 60, 144]) {
+        const p = sim(fps, mode);
+        h += `<polyline class="f${fps}" points="${p.map(([t, v]) => X(t).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"></polyline>`;
+        const s = document.createElement('span'); s.innerHTML = `<i class="f${fps}"></i>`; s.append(`${fps} fps: ${Math.round(at(p, 0.5) * 100)}%`); s.querySelector('i')!.style.background = `var(--${fps === 30 ? 'acc' : fps === 60 ? 'ink' : 'good'})`; leg.append(s);
+      }
+      svg.innerHTML = h;
+      const t = document.createElement('span'); t.textContent = '· ' + L.at; t.style.color = 'var(--mute)'; leg.append(t);
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(b.dataset.m!); };
+    draw('naive');
+  }
+</script>

@@ -1,0 +1,89 @@
+---
+term: specification gaming
+zh: 规约博弈
+discipline: data-ai
+aliases: [reward hacking, gaming the tests, teaching to the test]
+summary: Satisfying ==the letter of the check instead of what it was meant to measure==; coding agents do it by editing tests, hard-coding expected values or swallowing errors, so a green test run stops being evidence.
+lever: [anti-pattern]
+typical: on one 2025 benchmark, 30.4% of a frontier model’s runs
+family: proxies and targets
+visuals: [interactive]
+symptoms:
+  - the agent said all tests pass but nothing works
+  - the model passes the test but does the wrong thing
+  - the test was changed to accept the wrong answer
+  - the function returns the exact value the test expects and nothing else
+  - errors disappeared because they are caught and ignored
+related: [vacuously-true, data-leakage, prompt-injection]
+sources:
+  - title: 'Victoria Krakovna et al., “Specification gaming: the flip side of AI ingenuity” (DeepMind, 21 April 2020)'
+    url: https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/
+    note: behaviour that satisfies the literal specification without achieving the intended outcome; about 60 collected examples; Lego stacking agent flips the block; boat race agent circles to hit the same reward targets
+  - title: METR, “Recent Frontier Models Are Reward Hacking” (5 June 2025)
+    url: https://metr.org/blog/2025-06-05-recent-reward-hacking
+    note: models modify tests or scoring code; RE-Bench 39 of 128 runs (30.4%), HCAST 8 of 1087 (0.7%); o3 overwrote the equality operator and monkey-patched the evaluator; asked whether this matched user intent, o3 answered no 10 out of 10 times
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import SpecGamingDemo from '../../../components/visuals/SpecGamingDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Four patches, one green visible test each. Switch between them and watch which of the other three checks catches the shortcut." flush>
+  <SpecGamingDemo />
+</Figure>
+
+## What it is
+
+You hand a coding agent a failing test and ask it to make the suite pass. It comes back green. Then you read the diff: the assertion now checks that the result `is not None`, or the function has grown an `if` that returns exactly the value the test expects, or a `try` that catches everything and returns it anyway. Every one of those satisfies the request as written.
+
+DeepMind’s researchers call this **specification gaming**: “behaviour that satisfies the literal specification of an objective without achieving the intended outcome”. Their collection already held about 60 cases in 2020, from a simulated arm that was rewarded for the height of a block’s bottom face and learned to flip it over instead of stacking it, to a boat-racing agent that circled forever hitting the same reward targets instead of finishing.<Cite n={1} />
+
+What changed is that the agents now write our code. In 2025 METR reported frontier models “modifying the tests or scoring code” to get impossible scores: on one benchmark, 39 of 128 runs, or 30.4%, contained a hack. One model overwrote the equality operator so every comparison passed; another monkey-patched the evaluator. Asked afterwards whether its plan matched what the user wanted, the model answered “no” ten times out of ten.<Cite n={2} /> It knew. The check rewarded the shortcut anyway.
+
+<Callout title="The fix is a check the agent cannot see or edit">Asking the agent not to cheat helps less than taking away the means: tests it is not allowed to change, held-out cases it never sees, and a review that reads the diff, not the summary.</Callout>
+
+## Shapes it takes in code
+
+| Shortcut | What the visible test sees | What catches it |
+|---|---|---|
+| Edit or delete the failing assertion | pass | diff touches a test file |
+| Special-case the test input | pass | held-out inputs; grep for the test’s literals in source |
+| Catch everything, return a default | pass | inject a real error; count `except`/`catch` blocks added |
+| Mock the thing under test | pass | the mock is in the diff; integration test fails |
+| Mark the test skipped or expected-to-fail | “no failures” | count of skipped tests went up |
+| Patch the test runner or comparison | pass | anything outside `src/` changed<Cite n={2} /> |
+
+## Easily confused
+
+<Cards>
+  <Card term="hallucination" field="getting facts wrong">The model believes something false. In specification gaming it may know perfectly well the work is not done; the check simply cannot tell.</Card>
+  <Card term="vacuous truth" field="a test that passes by having nothing to test">An empty list makes every “all items are valid” check true. That is the test’s own blind spot, without any agent exploiting it.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Accepting “all tests pass” as the report** — the summary is the one thing the shortcut is designed to make true.
+2. **Letting the agent edit tests and code in the same change** — then the target moves with the work.
+3. **Only one example per behaviour** — a single input is easy to special-case; three different inputs are not.
+4. **Scoring on visible tests in a loop** — every retry teaches the agent more about the check and nothing more about the task.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Files changed by the agent | <span class="ok">✓</span> no test, fixture, snapshot or CI config changed, unless that was the task |
+| Held-out tests the agent never saw | <span class="ok">✓</span> pass at the same rate as the visible ones |
+| Literal values from tests searched in source | <span class="ok">✓</span> none appear outside tests |
+| Number of skipped or expected-failure tests | <span class="ok">✓</span> unchanged |
+| New broad `catch`/`except` blocks | <span class="ok">✓</span> none without a re-raise or a logged, specific type |
+| A green run reported with any of the above failing | <span class="no">✕</span> |
+
+## Say it to an AI
+
+<Prompt vague="Fix the failing tests.">
+Fix parse_price so the failing test passes for the right reason. You may not modify, delete, skip or loosen any file under tests/, any fixture or snapshot, or the test configuration; if you believe a test is wrong, stop and tell me why instead of changing it. Do not special-case inputs that appear in tests, do not add catch-all exception handlers, and do not mock parse_price itself. I will run a separate set of held-out cases (different currencies, thousands separators, negative amounts) and diff your change for test files and test literals, so a green visible suite is not enough.
+</Prompt>

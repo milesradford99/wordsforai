@@ -1,0 +1,68 @@
+---
+aliases: [帧时间, dt, 与帧率无关, 帧率无关的阻尼]
+summary: 任何运动、缓动或计时，只要经过的秒数相同，==结果就相同==，不管帧率是多少；按帧写死的常数会破坏这一点，所以平滑系数要写成 1 − exp(−k·dt)。
+typical: 插值系数 = 1 − exp(−k·dt)，而不是每帧固定 0.1
+family: 时间的正确性
+symptoms:
+  - 在 144 Hz 显示器上游戏跑得更快
+  - 30 帧时镜头跟得很肉
+  - 移动速度随帧率变化
+  - 在慢电脑上物理表现不一样
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import FrameRateDemo from '../../../components/visuals/FrameRateDemo.astro';
+
+<Figure n={1} kind="interactive" caption="一个缓动跟向目标的镜头，分别在 30、60、144 帧下运行。每帧固定 0.03，半秒后三次运行停在很不一样的位置；用 1 − exp(−k·dt)，三条线落在同一点。" flush>
+  <FrameRateDemo />
+</Figure>
+
+## 这是什么
+
+用 `x = lerp(x, target, 0.1)` 让镜头跟随玩家，在调参的那台机器上看着没问题。换到 144 Hz 显示器上，镜头会一下子贴上去；到了 30 帧，又拖拖拉拉。代码写的是“每次走剩余距离的 10%”，但“每次”是每帧，而一秒有几帧并不固定。
+
+帧率无关，指的是一秒之后的状态与这一秒里有 30 帧还是 144 帧无关。按帧走固定步长，模拟会随机器快慢而变快变慢。<Cite n={1} />常见的第一种修法是乘以 dt，对匀速运动（`x += speed * dt`）是对的，对缓动只是近似，因为缓动是逐帧复利叠加的。
+
+缓动的精确写法，是规定一秒后剩下多少差距，再取 dt 次方：`lerp(a, b, 1 - pow(r, dt))`，等价于 `lerp(a, b, 1 - exp(-k * dt))`。<Cite n={2} />图中每帧 0.03，半秒内在 30 帧下走完 37% 的差距，在 144 帧下走完 89%；指数写法在三种帧率下都是 59.9%。
+
+<Callout title="用秒来规定">“每 0.2 秒缩短一半距离”可以测试。“平滑 0.1”测不了，因为它在每块屏幕上含义都不一样。</Callout>
+
+## 哪种代码用哪种修法
+
+| 代码 | 修法 |
+|---|---|
+| 匀速：`x += 5` | `x += speed * dt` |
+| 缓动或阻尼：`x = lerp(x, t, 0.1)` | `x = lerp(x, t, 1 - exp(-k * dt))`<Cite n={2} /> |
+| 按帧计数的计时器 | 改为按秒计（`t += dt`） |
+| 物理和碰撞 | 用累加器跑固定物理步长，渲染夹在中间<Cite n={1} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="锁帧" field="引擎设置">锁在 60 帧，能在快屏上掩盖问题，但慢机器照样掉帧。</Card>
+  <Card term="固定时间步长" field="物理">不管渲染多快，模拟都按相同步长推进。它是实现帧率无关的一种办法，不是另一个目标。<Cite n={1} /></Card>
+</Cards>
+
+## 常见踩坑
+
+1. **`lerp(x, t, 0.1 * dt * 60)`**：60 帧时差不多，其他帧率会偏，dt 很大时还会冲过目标。
+2. **按帧计时**：30 帧的无敌时间，在 60 帧下是半秒，在 144 帧下只有约五分之一秒。
+3. **只在一台机器上测**：问题只在帧率变化时出现。
+
+## 怎么验收
+
+| 检查 | 通过标准 |
+|---|---|
+| 强制以 30、60、144 帧运行同一组输入 | <span class="ok">✓</span> 1 秒后的位置相差不超过 1% |
+| 搜索更新代码里的按帧常数 | <span class="ok">✓</span> 所有插值系数、速度、计时器都用了 dt |
+| 一次长帧（比如卡顿 250 ms） | <span class="ok">✓</span> 不冲过头，也不穿墙 |
+
+## 怎么对 AI 说
+
+<Prompt vague="让镜头平滑地跟着玩家。">
+让镜头跟随与帧率无关。用 x = lerp(x, target, 1 - exp(-k * dt))，dt 以秒为单位，k 取值让镜头在 0.15 秒内缩短一半差距（k = ln 2 / 0.15）。更新代码里不许有按帧的常数：速度按每秒计，计时器按秒计。加一个测试，分别以 30、60、144 帧跑 1 秒更新，断言最终位置相差不超过 1%。
+</Prompt>

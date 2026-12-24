@@ -1,0 +1,72 @@
+---
+aliases: [扩展字素簇, 用户感知字符, 字素]
+summary: 读者眼里的“一个字”，背后可能是==好几个码点、十几个 UTF-16 单元==（一个家庭 emoji 是 7 个码点、11 个单元），所以计数、截断、光标移动都要按字素簇来。
+typical: 1 个字素簇 = 1 到 10 多个码点
+family: 文本切分
+symptoms:
+  - 昵称被截断后，结尾多了个问号方块
+  - emoji 一截断就变成了另一个人
+  - 字数统计说 12 个，我明明只打了 6 个
+  - 国旗变成了两个字母
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import GraphemeDemo from '../../../components/visuals/GraphemeDemo.astro';
+
+<Figure n={1} kind="interactive" caption="选一段文本，拖动 N。只有字素簇那一行总是切在读者认得出的字之间；另外两行会留下半个 emoji、落单的国旗字母，或者丢掉附加符号。" flush>
+  <GraphemeDemo />
+</Figure>
+
+## 这是什么
+
+需求写着“昵称最多 20 个字，在顶栏超长时加省略号”。最直接的写法是 `name.length > 20 ? name.slice(0, 20) + '…' : name`，用普通英文写的测试全部通过。直到有人注册了“Hi 👨‍👩‍👧‍👦 team”：JavaScript 说这串字长度是 19，在第 4 位切下去，剩下“Hi ”加半个代理对，屏幕上就是一个替换方块。
+
+`length` 数的是 UTF-16 码元，不是字。MDN 自己的例子：`"😄".length` 等于 2。<Cite n={2} />改成 `[...name]` 是按码点数，这修好了笑脸，却修不好家庭 emoji：它是四个人用零宽连接符粘在一起的，7 个码点、11 个码元，屏幕上只有一个字。国旗是两个“区域指示符”字母；“ë”可以是一个 `e` 加一个组合分音符；一个韩文音节可以是一个码点，也可以是三个。<Cite n={1} />
+
+Unicode 把读者眼里的一个字叫作**字素簇（grapheme cluster）**，并在附录 #29 里规定了它的边界：组合符号前不断开，emoji 的 ZWJ 序列中间不断开，区域指示符两两配对。<Cite n={1} />这些规则不用自己实现。JavaScript 里用 `Intl.Segmenter` 并设 `granularity: 'grapheme'` 就行，2024 年 4 月起所有主流浏览器都支持。<Cite n={3} />
+
+<Callout title="同样的单位还藏在别处">HTML 的 `maxlength` 也按 UTF-16 码元计，所以限制 10 个字的输入框可能只装得下 5 个 emoji。<Cite n={4} />MySQL 老的 `utf8`（实际是 `utf8mb3`）每个字符最多 3 个字节，根本存不了 emoji。<Cite n={5} /></Callout>
+
+## 同一串“Hi 👨‍👩‍👧‍👦 team”，三种数法
+
+| 单位 | 谁在用它数 | 结果 |
+|---|---|---|
+| UTF-16 码元 | `.length`、`.slice()`、`maxlength` | **19** |
+| 码点 | `[...s]`、`Array.from(s)` | **15** |
+| 字素簇 | `Intl.Segmenter`，也就是读者看到的 | **9** |
+
+字节是第四种单位：同一个家庭 emoji 在 UTF-8 里占 25 个字节。
+
+## 容易混淆
+
+<Cards>
+  <Card term="码点" field="低一层">一个 Unicode 编号，比如 U+1F468（男人）。按码点数能解决代理对，但照样会拆开 ZWJ 序列、国旗和组合符号。</Card>
+  <Card term="Unicode 规范化" field="另一个问题">NFC 和 NFD 决定“é”存成一个码点还是两个。这会改变 `length`，但读者看到的始终是一个字素簇。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **对用户文本用 `slice(0, n)`**：切断代理对，结尾留下一个坏字符。
+2. **用 `Array.from` 来“修”**：笑脸修好了，👨‍👩‍👧‍👦 还是被拆成几个人，🇨🇳 被拆成字母 C 和 N。
+3. **用 `split('')` 反转字符串**：按码元反转，所有 emoji 和附加符号都会散架。
+4. **按一种单位限制、按另一种单位存储**：表单按字数，数据库字段按字节，通过校验的名字插入时却失败。
+
+## 怎么验收
+
+| 输入 | 预期 |
+|---|---|
+| 把“Hi 👨‍👩‍👧‍👦 team”截到 4 | <span class="ok">✓</span> 得到带完整一家人的“Hi 👨‍👩‍👧‍👦”，或者“Hi ” |
+| 把“出发 🇨🇳🇯🇵”截到 4 | <span class="ok">✓</span> 以一面完整的国旗结尾，不会剩一个字母 |
+| 数“Zoe”+ U+0308 | <span class="ok">✓</span> 3 |
+| 把“👍🏽”存进数据库再读出来 | <span class="ok">✓</span> 还是同样两个码点 |
+| 截断函数的任何输出 | <span class="no">✕</span> 出现落单的代理项（`/[\uD800-\uDFFF]/` 没有配对），或以 U+200D 结尾 |
+
+## 怎么对 AI 说
+
+<Prompt vague="昵称最多 20 个字。">
+用户看得到的长度一律按字素簇算，不要用 .length。计数和截断都用 Intl.Segmenter(locale, \{ granularity: 'grapheme' \})，不要对用户文本用 slice() 或 substring()。昵称上限 20 个字素簇，服务端用同样的规则再校验一遍；数据库字段用 utf8mb4，并且按字节留足空间：一个家庭 emoji 在 UTF-8 里就是 25 字节。加测试：“Hi 👨‍👩‍👧‍👦 team”截到 4 个时保留完整的家庭 emoji；“出发 🇨🇳🇯🇵”截到 4 个时以完整国旗结尾；“Zoe\u0308”计为 3；任何输出都不能含有落单的代理项。
+</Prompt>

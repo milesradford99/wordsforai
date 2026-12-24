@@ -1,0 +1,79 @@
+---
+term: largest remainder method
+zh: 最大余数法
+discipline: policy
+aliases: [Hamilton method, Hare–Niemeyer method, rounding to sum to 100]
+summary: 'A way to round shares so they ==add up to exactly the total==: give everyone the whole part, then hand the leftover units to the largest fractional remainders. Rounding each share on its own gives 99% or 101%.'
+lever: [pattern]
+typical: three equal answers → 33%, 33%, 34%, not 33%, 33%, 33%
+family: apportionment
+visuals: [interactive]
+symptoms:
+  - the percentages in the pie chart add up to 101%
+  - the survey table totals 99%
+  - splitting the bill leaves one cent over
+  - the seat counts do not add up to the size of the committee
+related: [tabular-figures, data-ink-ratio]
+sources:
+  - title: Wikipedia, Largest remainders method
+    url: https://en.wikipedia.org/wiki/Largest_remainders_method
+    note: divide by a quota, give each party the integer part, then remaining seats to the largest remainders; with the Hare quota it is Hamilton’s method, devised by Alexander Hamilton in 1792; Alabama paradox, where adding a seat makes a party lose one (25 vs 26 seats example)
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import LargestRemainderDemo from '../../../components/visuals/LargestRemainderDemo.astro';
+
+<Figure n={1} kind="interactive" caption="Each data set rounded two ways. The left column rounds every share on its own and misses 100 by one or two; the right column hands the leftover points to the largest remainders (underlined) and always lands on 100." flush>
+  <LargestRemainderDemo />
+</Figure>
+
+## What it is
+
+A survey has three answers and each got exactly a third of the votes. A chart that rounds each share labels them 33%, 33%, 33%, and the total row underneath says 99%. Change the data and the same code prints 101%. Nothing is wrong with each label on its own; `Math.round` was applied to each share separately, and separate rounding errors do not cancel.
+
+Parliaments met this problem long before dashboards did, because a seat cannot be split. One of the oldest fixes was devised by Alexander Hamilton in 1792 and is known as the **largest remainder method**: work out everyone’s exact share, give each the whole number part, then hand the seats still left over, one at a time, to the shares with the largest fractional remainders.<Cite n={1} /> Swap seats for percentage points and it rounds a column so that it sums to exactly 100.
+
+For three equal answers, each exact share is 33.33. Everyone gets 33, one point is left, and it goes to whichever has the largest remainder; with a tie, you pick a rule and apply it consistently. The result reads 33, 33, 34 and adds up.
+
+<Callout title="It has a famous quirk">Hamilton’s method can take a seat away from a party when the total number of seats grows, the Alabama paradox. Wikipedia’s example: at 25 seats two parties get 3 each, at 26 seats they get 2 each.<Cite n={1} /> For labelling a chart this rarely matters; for allocating anything people fight over, read about the alternatives first.</Callout>
+
+## How to do it
+
+1. Compute exact shares in the units you will show: percent, tenths of a percent, cents, seats.
+2. Take the floor of each.
+3. Subtract their sum from the total: that many units are left.
+4. Give one unit each to the shares with the largest remainders, breaking ties by a fixed rule (largest original count, then order).<Cite n={1} />
+
+The same steps split a bill so the parts add up to the cent, or allocate inventory across stores.
+
+## Easily confused
+
+<Cards>
+  <Card term="banker’s rounding" field="a rule for single numbers">Rounds .5 to the nearest even digit to avoid bias across many numbers. It still rounds each number alone, so a column can still miss its total.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **`Math.round` on each percentage** — the total drifts to 99 or 101.
+2. **Fixing the total by adjusting the last row** — the last category absorbs everyone’s error, sometimes by more than one point.
+3. **Rounding twice** — rounding to one decimal, then to whole numbers, compounds the error.
+
+## How to check it
+
+| Input | Expected |
+|---|---|
+| Three equal counts | <span class="ok">✓</span> 33, 33, 34 (in some fixed order); total 100 |
+| Counts 205, 205, 205, 385 | <span class="ok">✓</span> total exactly 100; <span class="no">✕</span> 21, 21, 21, 39 = 102 |
+| Any data set, any number of decimals | <span class="ok">✓</span> displayed values sum to 100 at that precision |
+| Every displayed value | <span class="ok">✓</span> within one unit of its exact share |
+
+## Say it to an AI
+
+<Prompt vague="Show the survey results as percentages.">
+Display shares as whole percentages that always sum to exactly 100, using the largest remainder method: floor each exact percentage, then add 1 to the categories with the largest fractional parts until the total is 100, breaking ties by larger raw count and then by display order. Never adjust just the last row. Add tests: three equal counts give 33/33/34 summing to 100; counts 205, 205, 205, 385 sum to 100; with one decimal place the column sums to 100.0; no value differs from its exact share by more than one unit.
+</Prompt>

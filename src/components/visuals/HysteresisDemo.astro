@@ -1,0 +1,50 @@
+---
+/** Interactive: a noisy scroll position hovering around 80 px drives a header that hides and shows. One threshold flips it on every wobble; two thresholds with a dead band flip it once. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { band: '死区宽度（两个阈值之间）', flips: '顶栏切换次数', pos: '滚动位置（px）', shown: '显示', hidden: '隐藏', one: '单一阈值 80 px', two: '隐藏于 > ', two2: '，显示于 < ' }
+  : { band: 'Dead band (gap between thresholds)', flips: 'Header state changes', pos: 'scroll position (px)', shown: 'shown', hidden: 'hidden', one: 'One threshold at 80 px', two: 'hide above ', two2: ', show below ' };
+---
+<div class="hys" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <svg viewBox="0 0 460 210" data-svg role="img" aria-label={L.pos}></svg>
+    <p class="out"><span data-rule></span> · {L.flips}: <b data-f></b></p>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="rng"><label>{L.band}<output data-bo></output></label><input data-b type="range" min="0" max="40" value="0" step="2" aria-label={L.band} /></div>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  svg{width:100%;display:block;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m)}
+  svg :global(.sig){fill:none;stroke:var(--ink);stroke-width:1.5}
+  svg :global(.th){stroke:var(--acc);stroke-dasharray:4 3}
+  svg :global(.band){fill:color-mix(in srgb,var(--good) 14%,transparent)}
+  svg :global(.st){fill:none;stroke:var(--acc);stroke-width:3}
+  svg :global(text){font:500 11px var(--font-sans);fill:var(--mute)}
+  .out{margin:12px 0 0;font-variant-numeric:tabular-nums}
+  .out b{font-size:22px;color:var(--acc)}
+  .hys.ok .out b{color:var(--good)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.hys')) {
+    const L = JSON.parse(root.dataset.l!), svg = root.querySelector('[data-svg]')!, b = root.querySelector<HTMLInputElement>('[data-b]')!;
+    let s = 3; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const N = 220, sig = Array.from({ length: N }, (_, i) => { const base = i < 40 ? 20 + i * 1.5 : i < 170 ? 80 + 6 * Math.sin(i / 9) : 80 + (i - 170) * 1.8; return base + (r() - 0.5) * 10; });
+    const draw = () => {
+      const w = Number(b.value), hi = 80 + w / 2, lo = 80 - w / 2; let hidden = false, flips = 0; const st: number[] = [];
+      for (const v of sig) { const nh = w === 0 ? v > 80 : hidden ? v >= lo : v > hi; if (nh !== hidden) { flips++; hidden = nh; } st.push(hidden ? 1 : 0); }
+      const X = (i: number) => 30 + (i / (N - 1)) * 420, Y = (v: number) => 150 - (v / 180) * 140;
+      let h = w ? `<rect class="band" x="30" width="420" y="${Y(hi)}" height="${Y(lo) - Y(hi)}"></rect>` : '';
+      h += (w ? [hi, lo] : [80]).map((t) => `<line class="th" x1="30" x2="450" y1="${Y(t)}" y2="${Y(t)}"></line>`).join('');
+      h += `<polyline class="sig" points="${sig.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"></polyline>`;
+      h += `<polyline class="st" points="${st.map((v, i) => X(i).toFixed(1) + ',' + (200 - v * 26)).join(' ')}"></polyline><text x="2" y="178">${L.hidden}</text><text x="2" y="204">${L.shown}</text>`;
+      svg.innerHTML = h;
+      root.querySelector('[data-bo]')!.textContent = w + ' px';
+      root.querySelector('[data-rule]')!.textContent = w ? L.two + hi + ' px' + L.two2 + lo + ' px' : L.one;
+      root.querySelector('[data-f]')!.textContent = String(flips);
+      root.classList.toggle('ok', flips <= 2);
+    };
+    b.oninput = draw; draw();
+  }
+</script>

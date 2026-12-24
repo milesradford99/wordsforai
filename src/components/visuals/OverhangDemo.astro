@@ -1,0 +1,61 @@
+---
+/** Interactive: the bottom edge of a printed part, rounded with a fillet or cut with a chamfer. Every bit of the underside steeper than the printer's limit (measured from vertical) is drawn as unsupported. */
+const zh = Astro.currentLocale === 'zh';
+const L = zh
+  ? { fillet: '圆角', chamfer: '45° 倒角', lim: '打印机能挂住的最大悬垂角', bed: '打印床', bad: '超过上限、悬空打印的部分', ok: '每一段都在上限以内', of: '的边缘轮廓' }
+  : { fillet: 'Fillet', chamfer: '45° chamfer', lim: 'Steepest overhang the printer holds', bed: 'bed', bad: 'of the edge is past the limit and prints in mid-air', ok: 'Every part of the edge is within the limit', of: 'edge profile' };
+---
+<div class="ovh" data-l={JSON.stringify(L)}>
+  <div class="wrap">
+    <svg viewBox="0 0 460 220" data-svg role="img" aria-label={L.of}></svg>
+    <p class="verdict" data-v></p>
+  </div>
+  <div class="panel"><div class="ctl">
+    <div class="seg" role="group"><button type="button" data-m="fillet" aria-pressed="true">{L.fillet}</button><button type="button" data-m="chamfer" aria-pressed="false">{L.chamfer}</button></div>
+    <div class="rng"><label>{L.lim}<output data-lo></output></label><input data-l type="range" min="30" max="75" step="5" value="45" aria-label={L.lim} /></div>
+  </div></div>
+</div>
+<style>
+  .wrap{padding:20px;background:color-mix(in srgb,var(--ink) 5%,var(--bg))}
+  svg{width:100%;display:block;background:var(--bg);border:1px solid var(--hair);border-radius:var(--radius-m)}
+  svg :global(.body){fill:var(--tint);stroke:none}
+  svg :global(.okp){fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+  svg :global(.badp){fill:none;stroke:var(--acc);stroke-width:7;stroke-dasharray:2 5;stroke-linecap:round}
+  svg :global(.dot){fill:var(--acc)}
+  svg :global(.bed){stroke:var(--mute);stroke-width:3}
+  svg :global(.guide){stroke:var(--mute);stroke-dasharray:4 3}
+  svg :global(text){font:500 11px var(--font-sans);fill:var(--mute)}
+  .verdict{margin:12px 0 0;font-weight:600}.verdict.good{color:var(--good)}.verdict.bad{color:var(--acc)}
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.ovh')) {
+    const L = JSON.parse(root.dataset.l!), svg = root.querySelector('[data-svg]')!, lim = root.querySelector<HTMLInputElement>('[data-l]')!;
+    let mode = 'fillet';
+    const draw = () => {
+      const a = Number(lim.value), R = 120, cx = 120, cy = 70, bedY = cy + R; // wall at x=cx+R from y=20 down to cy, then edge to the bed
+      let h = `<path class="body" d="M 20 20 L ${cx + R} 20 L ${cx + R} ${cy} ${mode === 'fillet' ? `A ${R} ${R} 0 0 1 ${cx} ${bedY}` : `L ${cx} ${bedY}`} L 20 ${bedY} Z"></path>`;
+      h += `<line class="bed" x1="10" x2="450" y1="${bedY + 2}" y2="${bedY + 2}"></line><text x="380" y="${bedY - 6}">${L.bed}</text>`;
+      h += `<line class="okp" x1="${cx + R}" y1="20" x2="${cx + R}" y2="${cy}"></line>`;
+      let badShare = 0;
+      if (mode === 'fillet') {
+        // angle from vertical along the arc: 0 at the wall, 90 where it meets the bed
+        const pt = (t: number) => [cx + R * Math.cos((t * Math.PI) / 180), cy + R * Math.sin((t * Math.PI) / 180)].map((v) => v.toFixed(1)).join(' ');
+        h += `<path class="okp" d="M ${pt(0)} A ${R} ${R} 0 0 1 ${pt(a)}"></path><path class="badp" d="M ${pt(a)} A ${R} ${R} 0 0 1 ${pt(90)}"></path>`;
+        badShare = (90 - a) / 90;
+        const [gx, gy] = pt(a).split(' ').map(Number);
+        h += `<circle class="dot" cx="${gx}" cy="${gy}" r="4"></circle><text x="${gx + 12}" y="${gy + 4}">${a}°</text>`;
+      } else {
+        const bad = a < 45;
+        h += `<line class="${bad ? 'badp' : 'okp'}" x1="${cx + R}" y1="${cy}" x2="${cx}" y2="${bedY}"></line><text x="${cx + R / 2 + 14}" y="${cy + R / 2}">45°</text>`;
+        badShare = bad ? 1 : 0;
+      }
+      svg.innerHTML = h;
+      root.querySelector('[data-lo]')!.textContent = a + '°';
+      const v = root.querySelector<HTMLElement>('[data-v]')!;
+      v.className = 'verdict ' + (badShare > 0 ? 'bad' : 'good');
+      v.textContent = badShare > 0 ? Math.round(badShare * 100) + '% ' + L.bad : L.ok;
+    };
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-m]')) b.onclick = () => { mode = b.dataset.m!; root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+    lim.oninput = draw; draw();
+  }
+</script>

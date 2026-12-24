@@ -1,0 +1,73 @@
+---
+aliases: [RLS, 行安全策略, Supabase RLS]
+summary: 写在数据库里的访问规则，决定==每个登录用户能读写哪些行==；当浏览器直接连数据库时，它是公开 key 和所有用户数据之间唯一的一道门。
+typical: 每张对外暴露的表都开启，并为 select、insert、update、delete 各写一条策略
+family: 访问控制
+symptoms:
+  - 谁拿到页面里的地址都能把全部用户下载下来
+  - 一开 RLS 应用就坏了，所有列表都是空的
+  - 改一下 id 就能看到别人的笔记
+  - key 写在前端代码里，这样没问题吗
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import RlsDemo from '../../../components/visuals/RlsDemo.astro';
+
+<Figure n={1} kind="interactive" caption="分别以访客、小林、阿明的身份跑同一条查询。RLS 关着，谁都看得到全部；RLS 开着但没有策略，谁都看不到；只有“只能看自己的”策略让每个人看到自己的行。" flush>
+  <RlsDemo />
+</Figure>
+
+## 这是什么
+
+用 Supabase、Firebase 这类服务做的应用，往往省掉了传统后端：页面里放一个 key，直接从浏览器查数据库。听起来吓人，其实设计上没问题。Supabase 说它的公开 key（publishable key）可以“放心暴露”在网页或手机 App 里，因为“谁都能读到它，所以它只能碰到行级安全允许的数据”。<Cite n={1} />
+
+分量全在后半句。**行级安全（row-level security，RLS）**是数据库里的一组策略，用 SQL 条件来写，比如 `auth.uid() = user_id`，数据库对每次查询的每一行都会检查。RLS 关着的表，“任何有授权的角色都能读写”，实际上就是任何打开页面源码的人。<Cite n={2} />2025 年，AI 生成的网站里正是这个缺口单独领到了一个 CVE，评分 9.3（满分 10）：未登录的攻击者可以“读写生成站点的任意数据表”。厂商对此有异议，认为策略是每个应用作者自己的责任。<Cite n={4} />
+
+通往这个缺口的陷阱并不显眼。开了 RLS 却不写策略，数据库就退回到全部拒绝：“没有任何行可见或可修改”。<Cite n={3} />应用里所有列表一下子全空。在写代码的过程中，这看起来像是 RLS 把应用弄坏了，而让它“恢复正常”最快的办法有三个：关掉 RLS；加一条对所有人都返回 `true` 的策略；或者换成 `service_role` key。最后这个 key 会完全绕过 RLS，绝不能离开服务器。<Cite n={2} />
+
+<Callout title="读和写是两条规则">策略里的 `USING` 筛选你能看到、能改动的行；`WITH CHECK` 限制你能创建、或者把行改成什么样。<Cite n={3} />update 策略没有 `WITH CHECK`，用户就可能把自己的行改到别人名下；insert 策略没有它，用户就能以别人的名义建行。</Callout>
+
+## 落地要点
+
+| 规则 | 原因 |
+|---|---|
+| 对外暴露的每张表都开 RLS，在第一次部署之前 | 不开，公开 key 就能读写这张表<Cite n={1} /><Cite n={2} /> |
+| select、insert、update、delete 各一条策略 | 没写到的操作默认全拒<Cite n={3} /> |
+| 归属判断写在策略里，不写在查询里 | 前端的 `where user_id = me` 只是一种建议，谁都可以不带它直接查 |
+| insert 和 update 加 `WITH CHECK` | 防止用户写入他本来读不到的行<Cite n={3} /> |
+| `service_role` 等密钥只放服务器 | 它们会绕过 RLS<Cite n={2} /> |
+
+## 容易混淆
+
+<Cards>
+  <Card term="身份认证" field="你是谁">要求登录只能证明是谁在问。没有 RLS，登录用户照样能读到所有人的行。</Card>
+  <Card term="IDOR / 对象级越权" field="传统 API 里的同一种错">服务端接口只检查你登录了没有，不检查 `/notes/42` 是不是你的。RLS 把这个归属检查挪进了数据库，任何接口都忘不掉它。</Card>
+</Cards>
+
+## 常见踩坑
+
+1. **在客户端过滤**：页面只查当前用户的行，在应用里测起来一切正常；拿同一个 key 直接查，全表都出来了。
+2. **列表变空就关掉 RLS**：空列表正是全拒在按设计工作，缺的是一条策略。
+3. **`using (true)`**：为了让报错消失而写的策略，等于让所有人看所有东西。
+4. **把密钥放进前端环境变量**：打包进页面的一切都是公开的，而这个 key 无视 RLS。
+
+## 怎么验收
+
+| 测试（只用公开 key，从应用外部发起） | 预期 |
+|---|---|
+| 不带用户 token，对每张表 `select` | <span class="ok">✓</span> 0 行，本来就公开的表除外 |
+| 以用户 B 身份查询用户 A 的行 | <span class="ok">✓</span> 0 行 |
+| 以 B 身份 `insert` 一行，`user_id` 设为 A | <span class="ok">✓</span> 被拒绝 |
+| B 把自己的行 `update` 成 `user_id` = A | <span class="ok">✓</span> 被拒绝 |
+| 在打包后的前端里搜索密钥 | <span class="no">✕</span> 有任何匹配 |
+| 查系统目录，找对外 schema 里没开 RLS 的表 | <span class="ok">✓</span> 一张都没有 |
+
+## 怎么对 AI 说
+
+<Prompt vague="确保用户只能看到自己的数据。">
+浏览器直接连 Supabase，所以归属要用行级安全来保证，不要靠查询条件。public schema 里每张表都开启 RLS。每张有 user_id 的表加四条策略：select 和 delete 用 using (auth.uid() = user_id)，insert 用 with check (auth.uid() = user_id)，update 同时写 using 和 with check (auth.uid() = user_id)。service_role key 只能出现在服务端代码里。然后写一个只用公开 key 的测试脚本：匿名客户端查每张私有表都是 0 行；以用户 B 登录，查用户 A 的行是 0 行；插入或更新 user_id = A 的行会失败。再列出 public schema 里所有没开 RLS 的表，只要有一张就判失败。
+</Prompt>

@@ -1,0 +1,79 @@
+---
+term: overhang angle
+zh: 悬垂角
+discipline: mechanical
+aliases: [overhang, unsupported angle, 45-degree rule, self-supporting angle]
+summary: How far a 3D-printed surface leans out past the layer below it; beyond about ==45 to 60 degrees== it sags without support, which is why bottom edges get chamfers rather than fillets.
+lever: [parameter]
+typical: ≤ 45° from vertical for a typical 0.4 mm nozzle
+family: manufacturability
+visuals: [interactive]
+symptoms:
+  - the underside of the print is droopy
+  - the rounded bottom edge came out ugly
+  - the slicer added supports everywhere
+  - the hole printed sideways is oval at the top
+related: [concentric-radius]
+sources:
+  - title: Prusa Knowledge Base, Modeling with 3D printing in mind
+    url: https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135
+    note: overhangs between 45 and 60 degrees print without support depending on nozzle and settings; less than 45 for a 0.25 mm nozzle; up to 75 on Prusa models with Nextruder and 360° cooling; fillets oriented toward the print bed create a very steep overhang, so use a chamfer
+updated: 2026-12
+---
+import Figure from '../../../components/Figure.astro';
+import Callout from '../../../components/Callout.astro';
+import Cite from '../../../components/Cite.astro';
+import Cards from '../../../components/Cards.astro';
+import Card from '../../../components/Card.astro';
+import Prompt from '../../../components/Prompt.astro';
+import OverhangDemo from '../../../components/visuals/OverhangDemo.astro';
+
+<Figure n={1} kind="interactive" caption="The bottom edge of a printed part. A fillet curves until it is flat against the bed, so its lowest part is always past the limit. A 45° chamfer stays within it. Drag the limit to match your printer." flush>
+  <OverhangDemo />
+</Figure>
+
+## What it is
+
+A part that looks clean in CAD can print with a droopy, stringy underside. Each layer of a filament printer has to sit on the one below it. If a wall leans out too far, the new layer is laid on air.
+
+The overhang angle is how far a surface leans out from vertical. Prusa's guide gives 45 to 60 degrees as what prints without support, depending on nozzle and settings, less than 45 for a 0.25 mm nozzle, and up to 75 on its newer printers with strong cooling.<Cite n={1} /> On this site the angle is measured from vertical: 0° is a straight wall, 90° is a flat ceiling.
+
+The design consequence is that rounding the bottom edge of a part is a trap. A fillet facing the bed ends almost horizontal, which is a very steep overhang, so the guide recommends a chamfer instead.<Cite n={1} /> The same edge on the top of the part is fine either way.
+
+<Callout title="Say which way is up">An overhang limit only means something once the print orientation is fixed. State both.</Callout>
+
+## Numbers
+
+| Situation | Self-supporting up to |
+|---|---|
+| Typical 0.4 mm nozzle | 45 to 60°<Cite n={1} /> |
+| 0.25 mm nozzle | under 45°<Cite n={1} /> |
+| Prusa printers with Nextruder and 360° cooling | 75°<Cite n={1} /> |
+| Design rule to aim for (the site's own starting value) | 45° unless the printer is known |
+
+## Easily confused
+
+<Cards>
+  <Card term="bridge" field="3D printing">A horizontal span between two supports. Short bridges print fine even though they are 90° overhangs, because both ends are held.<Cite n={1} /></Card>
+  <Card term="draft angle" field="injection moulding">A slight taper so a part releases from a mould. It is about removing the part, not about layers sagging.</Card>
+</Cards>
+
+## Common mistakes
+
+1. **Fillets on edges that touch the bed**: use a 45° chamfer.<Cite n={1} />
+2. **Horizontal holes**: the top of a round hole is a 90° overhang; a teardrop or diamond top keeps it within the limit.
+3. **Measuring from horizontal**: 30° from horizontal is 60° from vertical. Say which.
+
+## How to check it
+
+| Check | Pass |
+|---|---|
+| Overhang analysis in the slicer, in print orientation | <span class="ok">✓</span> no unsupported faces past the limit |
+| Edges touching the bed | <span class="ok">✓</span> chamfered, not filleted |
+| Horizontal round holes | <span class="ok">✓</span> teardrop or flat top |
+
+## Say it to an AI
+
+<Prompt vague="Design a small enclosure I can 3D print.">
+Design it to print without supports in the stated orientation (lid face up). No surface may overhang more than 45° from vertical. Chamfer every edge that touches the bed at 45° instead of filleting it; fillets are fine on top edges. Give horizontal holes a teardrop top. List the print orientation and any surface that still needs support.
+</Prompt>
