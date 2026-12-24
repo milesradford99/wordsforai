@@ -41,7 +41,7 @@ import MeasureDemo from '../../../components/visuals/MeasureDemo.astro';
 
 ## What it is
 
-AI-built blogs, docs pages and dashboards usually set the article container to `width: 100%` with some padding. On a phone it looks fine. On a 1440 px screen each line of 16 px text runs to 150 characters, and reading becomes work: at the end of every line the eye has to sweep all the way back and find the start of the next one.
+Set an article container to `width: 100%` with some padding and it seems finished. On a phone it looks fine. On a 1440 px screen each line of 16 px text runs to 150 characters, and reading becomes work: at the end of every line the eye has to sweep all the way back and find the start of the next one.
 
 Typographers call the length of a line the measure. Bringhurst's rule of thumb is 45 to 75 characters for single-column text, with 66 as the ideal; WCAG's enhanced level caps it at 80, or 40 for Chinese, Japanese and Korean, whose glyphs are roughly twice as wide.<Cite n={1} /><Cite n={2} /> The fix is a property on the text, not the page: `max-width: 66ch` for English, about `36em` for Chinese.
 

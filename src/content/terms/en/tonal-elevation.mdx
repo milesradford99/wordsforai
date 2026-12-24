@@ -40,9 +40,9 @@ import TonalElevationDemo from '../../../components/visuals/TonalElevationDemo.a
 
 ## What it is
 
-In a light theme, a card floats off a white page because it casts a dark shadow. Ask an AI to add a dark mode and it usually inverts the background to `#121212` while keeping the same `box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)`. A black shadow on a near-black canvas is invisible, so cards, sidebars, dropdowns, and modals collapse into one flat sheet.
+In a light theme, a card floats off a white page because it casts a dark shadow. Now add a dark mode by inverting the background to `#121212` and keeping the same `box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)`. A black shadow on a near-black canvas is invisible, so cards, sidebars, dropdowns, and modals collapse into one flat sheet.
 
-The AI’s second instinct is to outline every box with a bright `#444` border, which solves separation at the cost of turning the screen into a wireframe. **Tonal elevation** uses a simpler physical cue: in a dark space lit from above, a surface closer to you catches more light. Each step up in the stack—recessed sidebar, main canvas, card, floating modal—gets measurably lighter, with hairline borders kept whisper-quiet.<Cite n={1} /><Cite n={2} />
+The next idea is to outline every box with a bright `#444` border, which solves separation at the cost of turning the screen into a wireframe. **Tonal elevation** uses a simpler physical cue: in a dark space lit from above, a surface closer to you catches more light. Each step up in the stack—recessed sidebar, main canvas, card, floating modal—gets measurably lighter, with hairline borders kept whisper-quiet.<Cite n={1} /><Cite n={2} />
 
 <Callout title="Dim the chrome, lift the work">Elevation isn’t only for modals. Linear’s 2026 refresh deliberately stepped its navigation sidebar a few notches dimmer than the main canvas so navigation recedes once you reach your destination.<Cite n={3} /></Callout>
 

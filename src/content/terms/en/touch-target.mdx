@@ -41,7 +41,7 @@ import TouchTargetDemo from '../../../components/visuals/TouchTargetDemo.astro';
 
 ## What it is
 
-The close button on an AI-built modal is usually an × icon in a `<button>` with no padding: 16 by 16 pixels you can see, and the same 16 by 16 you can hit. Toolbars are the same, five 16 px icons with 8 px gaps. On a phone a fingertip lands a few pixels off almost every time, so taps fall in the gaps or on the neighbour.
+Put an × icon in a `<button>` with no padding and you have a close button: 16 by 16 pixels you can see, and the same 16 by 16 you can hit. Toolbars are the same, five 16 px icons with 8 px gaps. On a phone a fingertip lands a few pixels off almost every time, so taps fall in the gaps or on the neighbour.
 
 The fix is to separate how big a control looks from how big it is. The visible icon stays 16 px; the touch target around it grows. React Native calls the extra margin `hitSlop`, Android uses a `TouchDelegate`, and on the web it is padding or a pseudo-element on the button.<Cite n={3} /><Cite n={2} /> WCAG measures exactly this: the target is the region that accepts the pointer, and it counts even where you can't see it.<Cite n={1} />
 

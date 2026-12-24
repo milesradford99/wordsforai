@@ -3,13 +3,13 @@ term: metadiscourse
 zh: 元话语
 discipline: linguistics
 aliases: [metatext, discourse about discourse, signposting and hedging]
-summary: Language that talks about ==the text, interface or author instead of the subject itself==—useful for structure, but AI overloads it with self-narration and defensive hedges.
+summary: Language that talks about ==the text, interface or author instead of the subject itself==—useful for structure, but easy to overload with self-narration and defensive hedges.
 lever: [property]
 typical: keep structural signposts; cut self-narration and defensive hedges
 family: clarity and concision
 visuals: [interactive]
 symptoms:
-  - AI writes “In this section, we will…” before saying anything
+  - it says “In this section, we will…” before saying anything
   - every claim is wrapped in “it is important to note”, “may”, or “generally”
   - apps, slides and video scripts narrate their own purpose instead of showing it
   - copy feels defensive, padded, or unmistakably AI-written
@@ -44,11 +44,11 @@ import MetadiscourseDemo from '../../../components/visuals/MetadiscourseDemo.ast
 
 ## What it is
 
-Read almost any AI-generated slide, product panel, or video script and you see the same two habits before a single concrete fact appears. First, it narrates what it is doing: “In this section, we will explore…”, “This panel is designed to help you…”. Second, it wraps every claim in caution to sound rigorous and avoid liability: “It is worth noting that…”, “may generally help…”, “results may vary; for reference only”.
+Some slides, product panels, and video scripts show two habits before a single concrete fact appears. First, the text narrates what it is doing: “In this section, we will explore…”, “This panel is designed to help you…”. Second, it wraps every claim in caution to sound rigorous and avoid liability: “It is worth noting that…”, “may generally help…”, “results may vary; for reference only”.
 
 Linguists call that entire layer **metadiscourse**: discourse about discourse—the words a writer or speaker uses to refer to the text, the interface, their own intentions, or their confidence, rather than to the subject itself.<Cite n={1} /> Every message has two layers: **propositional content** (what is true in the world: “Redis cut P95 latency from 420 ms to 65 ms”) and **metadiscourse** (commentary about how you are presenting it: “In this slide we will show that, generally speaking, Redis may help reduce latency”).<Cite n={1} />
 
-Joseph M. Williams summed up the trade-off in Style: “Everything you write needs metadiscourse, but too much buries your ideas.”<Cite n={1} /> AI models routinely bury the ideas. Post-training rewards responses that sound polite, structured and hard to falsify, so the model inflates two specific kinds of metadiscourse across apps, decks and scripts: **frame announcements** that explain what an obvious element is for, and **defensive hedges** that soften verified facts into vague possibilities.<Cite n={2} /><Cite n={3} />
+Joseph M. Williams summed up the trade-off in Style: “Everything you write needs metadiscourse, but too much buries your ideas.”<Cite n={1} /> Two kinds do most of the burying in apps, decks and scripts: **frame announcements** that explain what an obvious element is for, and **defensive hedges** that soften verified facts into vague possibilities.<Cite n={2} /><Cite n={3} />
 
 <Callout title="Do not cut all metadiscourse">Transitions (“however”, “therefore”), real uncertainty (“in a 20-user sample, conversion rose 4%”), and genuine legal or safety caveats earn their place. The defect is unearned metadiscourse: announcing what the next line already shows, or hedging a deterministic fact.</Callout>
 

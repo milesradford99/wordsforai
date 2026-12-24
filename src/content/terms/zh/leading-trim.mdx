@@ -25,7 +25,7 @@ import LeadingTrimDemo from '../../../components/visuals/LeadingTrimDemo.astro';
 
 ## 这是什么
 
-卡片明明四边都写了 `padding: 16px`，配上 24px、`line-height: 1.3` 的标题——这也是 AI 最常交出来的写法——看着却总是上面空出一大截。拿 Geist 字体在 Chromium 里实测：第一个大写字母离卡片上沿足有 22px，离左沿却只有 17px。多出来的 6px 不是代码多写了，而是字体自己带进来的。
+卡片明明四边都写了 `padding: 16px`，配上 24px、`line-height: 1.3` 的标题，这是再普通不过的写法，看着却总是上面空出一大截。拿 Geist 字体在 Chromium 里实测：第一个大写字母离卡片上沿足有 22px，离左沿却只有 17px。多出来的 6px 不是代码多写了，而是字体自己带进来的。
 
 CSS 里一行字的框天生比字本身高。浏览器先按字体的上伸部（ascent）和下伸部（descent）留出位置，给重音符号和 g、p 的尾巴用；`line-height` 剩下的部分再对半分：行距 L = line-height −（ascent + descent），一半叫半行距（half-leading），加在行上，一半加在行下。<Cite n={1} /> 内边距叠在这个框外面，所以标题上方实际看到的空白 = 内边距 + 半行距 + 上伸部顶到大写字母顶的余量，而左右只有内边距再加一点字侧留白。
 

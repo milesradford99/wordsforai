@@ -49,7 +49,7 @@ You rename a project, the toast says “Saved”, and the sidebar still shows th
 
 **Read-your-writes** is the promise that rules this out for the person who made the change: if you write a value, every read you make afterwards sees that write or something newer.<Cite n={2} /> It was one of four client-centric guarantees proposed by Terry and colleagues in 1994 for replicated data.<Cite n={1} /> It says nothing about other users; they may still see the old value for a moment. That is exactly why it is cheap enough to require everywhere.
 
-AI-built apps break it constantly, because the code that writes and the code that reads are usually generated separately. A mutation handler returns 200, but the list query is never invalidated, or the read goes to a replica, or the server renders from a cache that the write didn’t touch.
+Apps break it when the code that writes and the code that reads are built separately. A mutation handler returns 200, but the list query is never invalidated, or the read goes to a replica, or the server renders from a cache that the write didn’t touch.
 
 ## Practical rules
 

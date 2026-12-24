@@ -43,7 +43,7 @@ import LayoutShiftDemo from '../../../components/visuals/LayoutShiftDemo.astro';
 
 You reach to tap Subscribe, a banner slides in above the article, and your finger lands on an ad instead. Cumulative layout shift measures that failure: how much of the screen moved on its own, how far, and how often.
 
-AI-generated pages hit this almost by default. Images ship as `<img src>` without `width` and `height`, so they hold zero space until the file arrives. Promo bars and cookie notices get injected at the top once an API call returns. A web font loads after the text has already been laid out in a fallback with different metrics, and every line re-wraps. All three go unnoticed on a fast laptop with a warm cache, which is how generated code usually gets checked.
+It creeps in through ordinary code. Images ship as `<img src>` without `width` and `height`, so they hold zero space until the file arrives. Promo bars and cookie notices get injected at the top once an API call returns. A web font loads after the text has already been laid out in a fallback with different metrics, and every line re-wraps. All three go unnoticed on a fast laptop with a warm cache, which is where most code gets checked.
 
 The browser scores each shift as impact fraction × distance fraction: the share of the viewport covered by moving elements before and after, times the farthest distance any of them moved divided by the viewport's larger dimension.<Cite n={1} /> Shifts separated by less than 1 s, up to 5 s in total, form a session window, and CLS reports the worst window.<Cite n={1} /> A good page stays at 0.1 or less for 75% of loads; above 0.25 is poor.<Cite n={1} />
 

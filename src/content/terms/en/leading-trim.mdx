@@ -45,7 +45,7 @@ import LeadingTrimDemo from '../../../components/visuals/LeadingTrimDemo.astro';
 
 ## What it is
 
-A card with `padding: 16px` and a 24 px heading at `line-height: 1.3` is standard AI output—and it always looks top-heavy. With Geist in Chromium, the first capital starts 22 px below the card's top edge and 17 px from its left edge. The extra 6 px comes from the font, not the padding.
+A card with `padding: 16px` and a 24 px heading at `line-height: 1.3` is about as ordinary as CSS gets—and it looks top-heavy. With Geist in Chromium, the first capital starts 22 px below the card's top edge and 17 px from its left edge. The extra 6 px comes from the font, not the padding.
 
 A CSS line box is taller than the letters inside it. The browser first reserves the font's ascent and descent (room for accents above and descenders below), then splits the rest of `line-height` in two: the leading L = line-height − (ascent + descent), with half-leading added above the line and half below.<Cite n={1} /> Padding sits outside that box. So the visible gap above a heading is padding + half-leading + the space between the ascent and the top of the capitals, while the gap at the side is padding plus a hair of side bearing.
 

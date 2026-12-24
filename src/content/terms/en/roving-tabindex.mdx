@@ -40,7 +40,7 @@ import RovingTabindexDemo from '../../../components/visuals/RovingTabindexDemo.a
 
 ## What it is
 
-Ask an AI to build a keyboard-friendly issue list, sidebar, tab bar, or toolbar, and it almost always falls into one of two traps. Either it renders every row as a focusable `<button>` or `tabindex="0"`—forcing anyone using `Tab` to hammer the key fifty times to cross a 50-item list—or it tracks an `activeIndex` in component state and draws a highlight ring without moving real DOM focus, leaving screen readers, `Enter`, and `Space` stranded elsewhere.
+A keyboard-friendly issue list, sidebar, tab bar, or toolbar has two traps. Either the code renders every row as a focusable `<button>` or `tabindex="0"`—forcing anyone using `Tab` to hammer the key fifty times to cross a 50-item list—or it tracks an `activeIndex` in component state and draws a highlight ring without moving real DOM focus, leaving screen readers, `Enter`, and `Space` stranded elsewhere.
 
 **Roving tabindex** is the WAI-ARIA pattern that makes composite widgets behave like native desktop apps (and tools like Linear). The entire list, menu, or toolbar occupies **one** stop in the page’s `Tab` sequence: its currently active item carries `tabindex="0"` and every other item carries `tabindex="-1"`.<Cite n={1} /> Pressing an arrow key (or `j`/`k`, `Home`/`End`) swaps `tabindex="-1"` onto the old item, puts `tabindex="0"` on the new item, and calls `.focus()` on it.<Cite n={1} /> When you `Tab` away and `Shift+Tab` back, focus lands right where you left off.<Cite n={3} />
 

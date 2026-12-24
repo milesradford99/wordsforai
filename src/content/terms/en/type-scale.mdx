@@ -42,7 +42,7 @@ import TypeScaleDemo from '../../../components/visuals/TypeScaleDemo.astro';
 
 ## What it is
 
-Look at the CSS of a page an AI wrote in one pass and you will often find font sizes like 13, 14, 15, 16, 17 and 18 px, each chosen locally. The card title is 18 px, the section heading 17 px, the body 15 px. Every choice was reasonable on its own, and together they produce a page where nothing stands out: neighbours are a pixel apart, which is under 7%, too small for the eye to read as a different level. Designers reviewing AI output call this “uniform everything”.<Cite n={3} />
+Look at the CSS of a page built without a scale and you may find font sizes like 13, 14, 15, 16, 17 and 18 px, each chosen locally. The card title is 18 px, the section heading 17 px, the body 15 px. Every choice was reasonable on its own, and together they produce a page where nothing stands out: neighbours are a pixel apart, which is under 7%, too small for the eye to read as a different level. One designer’s guide to fixing AI defaults calls this “uniform everything”.<Cite n={3} />
 
 A type scale fixes this by deciding the sizes before the layout. Pick a base (usually the body size) and a ratio, then multiply and divide: 16 px at 1.25 gives 12.8, 16, 20, 25, 31, 39. Every heading level is now at least one full step from the next, and there are only a handful of sizes to choose from.<Cite n={1} /> Design systems publish exactly this: one government system uses 1.25 to get seven sizes between 14 and 48 px.<Cite n={2} />
 

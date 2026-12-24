@@ -15,21 +15,21 @@ The shape every entry should support is **term → measurable parameter or rule 
 
 A term is added only if it passes all five questions.
 
-1. **AI really gets it wrong.** Without being told the word, does AI output regularly miss this or get it wrong? If AI already does it by default, the word has no leverage. Name the concrete failure in the entry ("AI-written platformers have no coyote time", "`[].every()` returns true, so an empty order ships").
+1. **It lets you specify or accept something you could not before.** After reading the entry, a person can set a value, limit a change to one thing, or say pass or fail, where before they could only say "better". Show the problem itself in the entry ("you press jump at the ledge and fall", "`[].every()` returns true, so an empty order ships"). Whether AI gets it wrong unprompted is not the test: models improve, and in our own trial Claude Opus 5.6 handled five of our terms without being told any of them.
 2. **It can be checked.** You can write at least one check that gives pass or fail, preferably with a number (ms, frames, ratio, count) or a test that runs against the output. "Squint and see if it feels right" does not count.
 3. **It is quality, not taste (unless filed under Design styles).** For general entries, lacking the property is a defect, not just a different style. Pure mood adjectives never belong, while established design systems and visual styles with identifiable structural rules (such as Swiss Style or Editorial design) go in the dedicated **Design › Design styles** discipline.
-4. **It widens thinking.** It names something specific the reader could not say before, not a synonym for "make it better" ("robust", "clean", "consistent"). Run the plain-words test: write the request a non-specialist would type without the term ("don't centre the paragraphs", "only one main button"). If that plain request gets the same result as the term, the term adds nothing and is rejected, however checkable it is.
+4. **It widens thinking.** It names something specific the reader could not say before, not a synonym for "make it better" ("robust", "clean", "consistent"). Run the plain-words test: write the request a non-specialist would type without the term ("don't centre the paragraphs", "only one main button"). If that plain request pins down the same thing and could be checked the same way, the term adds nothing and is rejected, however checkable it is. Compare what the two requests specify, not what a capable model happens to deliver for each: "make the jump feel better" may well get coyote time, but not 100 ms of it, that change alone, and a test to accept it by.
 5. **It has a hidden mechanism.** The entry explains something that is not obvious from the name: a number nobody guesses (100 ms of coyote time), a reason the obvious fix fails (a hover delay makes every menu slow; centring by bounding box makes a triangle look off), or a perception the reader has felt but never explained (why a nested corner looks bloated). If the whole entry fits in one sentence of advice, it is a checklist item, not a term.
 
 ### Reject or rework when
 
-- **Too broad.** If the honest check is a list of unrelated things, pick the narrower term the failures actually share. Example: most "stale data" bugs in AI-built apps are read-your-writes failures, not linearizability.
+- **Too broad.** If the honest check is a list of unrelated things, pick the narrower term the failures actually share. Example: most "stale data" bugs in everyday apps are read-your-writes failures, not linearizability.
 - **Wrong audience.** The term is real, but the failure only happens in systems people rarely ask AI to build. Prefer the everyday form of the same idea.
-- **AI does it by default.** Example: image models already add atmospheric haze to distant mountains.
+- **An untested claim about AI.** Do not write "AI almost always gets this wrong" or "AI never adds this" from impression. Say it only with a cited source or a test you ran, and name the model and the date. Otherwise describe the defect without saying who makes it.
 - **A maxim, not a term.** "Value over hue" is a saying; the standard term is value structure. Use the name practitioners use.
 - **A near duplicate.** If two entries share the same check, merge them and keep the better-known name as the slug, the other as an alias.
 - **A checklist item.** Common-sense rules from a style guide or an anti-pattern list ("one primary button per page", "don't nest cards", "left-align body text") fail rule 4 even when AI breaks them. Keep them as checks inside a real entry instead.
-- **A trend word.** Lists of "AI slop" tells and other recent blog posts are good evidence that AI gets something wrong (rule 1). They are not evidence that a word is standard vocabulary. The headword must be the name practitioners used before the trend, and the entry should cite at least one source from the discipline itself.
+- **A trend word.** Lists of "AI slop" tells and other recent blog posts can point you to a real defect. They are not evidence that a word is standard vocabulary. The headword must be the name practitioners used before the trend, and the entry should cite at least one source from the discipline itself.
 
 ## Checks that AI can run
 
@@ -64,7 +64,7 @@ Do not turn the categories of a request into one term each ("hierarchy, whitespa
 
 ## Before you open a pull request
 
-- Run the admission test on every new term and say in the PR description, for each one, what AI gets wrong, which check proves it, and the plain-words request it beats.
+- Run the admission test on every new term and say in the PR description, for each one, what it lets a person specify or accept, which check proves it, and the plain-words request it beats.
 - Every number has a source you opened; no citations from memory. Put `<Cite>` only on what that source actually says. If a useful number is our own starting value, say so in the text and leave the `<Cite>` off.
 - Add a plain-words query per language for each new term to `scripts/search-queries.json`; `npm run build` fails if the home page's search does not find the term in the first three results.
 - Draw a picture for each new term in `src/data/pictures.ts`; the build fails without one. Look at it at 90 pixels next to its neighbours on the home page.

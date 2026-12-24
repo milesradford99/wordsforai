@@ -40,7 +40,7 @@ import PerceptualUniformityDemo from '../../../components/visuals/PerceptualUnif
 
 ## What it is
 
-Ask an AI for six status badges at “the same lightness” and it usually reaches for HSL: `hsl(52 78% 50%)` for warning, `hsl(224 78% 50%)` for active, `hsl(0 78% 50%)` for blocked. Every pill says `50%` lightness in CSS, yet the yellow badge washes out white text to barely 1.7:1 contrast while the blue badge sits comfortably above 5:1.
+Six status badges at “the same lightness” look easy in HSL: `hsl(52 78% 50%)` for warning, `hsl(224 78% 50%)` for active, `hsl(0 78% 50%)` for blocked. Every pill says `50%` lightness in CSS, yet the yellow badge washes out white text to barely 1.7:1 contrast while the blue badge sits comfortably above 5:1.
 
 HSL’s `L` is not human lightness—it is a geometric average of raw RGB channels. Human vision is far more sensitive to green and yellow light than to blue, so a red, a yellow, and a blue with identical HSL lightness look wildly different in brightness. A **perceptually uniform colour space**—such as CIELCH or Björn Ottosson’s **OKLCH**—maps coordinates to human perception instead, so holding `L` constant keeps perceived brightness and contrast tightly aligned as you sweep across hues.<Cite n={1} />
 
