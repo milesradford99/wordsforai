@@ -36,9 +36,11 @@ Every term is different, so entries shouldn’t read like filled-in forms:
    - put labels for both languages in the component and pass them via a `data-l` JSON attribute;
    - use only theme tokens (`var(--acc)`, `var(--ink)`…); for canvas, read colours from hidden `.probe` elements;
    - loop over every instance with `querySelectorAll`, so the component can appear twice.
-3. Copy the English file to `src/content/terms/zh/<slug>.mdx`, keep only the translatable front-matter fields (`pos`, `aliases`, `summary`, `typical`, `family`, `symptoms`) and write the Chinese body naturally. Use natural Chinese section headings that fit the term (for example: `这是什么` / `解决什么问题`、`名字怎么来的`、`参考数值` / `落地要点`、`容易混淆`、`常见踩坑`、`怎么验收`、`怎么对 AI 说`、`跨领域联想`).
-4. Add one query per language to `scripts/search-queries.json`, worded the way someone would describe the problem, then run `npm run readme` and `npm run build`. The build fails if a required field is missing, italics appear anywhere, the README lists are stale, or search cannot find a term from its query.
-5. Open a pull request with screenshots of the figure in light and dark mode.
+   - put the main figure before the first `##` heading and the `<Prompt>` under a heading of its own: the page shows these two side by side at the top (`src/entry-layout.mjs`).
+3. Draw the term’s picture in `src/data/pictures.ts`, keyed by slug. It stands for the term on the home page and at the top of its own page. See “Pictures” in [docs/THEMING.md](docs/THEMING.md).
+4. Copy the English file to `src/content/terms/zh/<slug>.mdx`, keep only the translatable front-matter fields (`pos`, `aliases`, `summary`, `typical`, `family`, `symptoms`) and write the Chinese body naturally. Use natural Chinese section headings that fit the term (for example: `这是什么` / `解决什么问题`、`名字怎么来的`、`参考数值` / `落地要点`、`容易混淆`、`常见踩坑`、`怎么验收`、`怎么对 AI 说`、`跨领域联想`).
+5. Add one query per language to `scripts/search-queries.json`, worded the way someone would describe the problem, then run `npm run readme` and `npm run build`. The build fails if a required field is missing, the term has no picture, italics appear anywhere, the README lists are stale, or search cannot find a term from its query.
+6. Open a pull request with screenshots of the figure in light and dark mode.
 
 ## Front-matter reference
 

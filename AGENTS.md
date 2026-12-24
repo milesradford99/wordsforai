@@ -67,6 +67,7 @@ Do not turn the categories of a request into one term each ("hierarchy, whitespa
 - Run the admission test on every new term and say in the PR description, for each one, what AI gets wrong, which check proves it, and the plain-words request it beats.
 - Every number has a source you opened; no citations from memory. Put `<Cite>` only on what that source actually says. If a useful number is our own starting value, say so in the text and leave the `<Cite>` off.
 - Add a plain-words query per language for each new term to `scripts/search-queries.json`; `npm run build` fails if the home page's search does not find the term in the first three results.
+- Draw a picture for each new term in `src/data/pictures.ts`; the build fails without one. Look at it at 90 pixels next to its neighbours on the home page.
 - Run `npm run readme` to refresh the term lists in both READMEs; the build fails if they are stale.
 - English file first, idiomatic Chinese second.
 - No italics anywhere; `npm run build` enforces it.

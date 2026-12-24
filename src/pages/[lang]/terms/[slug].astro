@@ -1,71 +1,77 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
-import { loadTerms, type Entry, type TermData, type Placed } from '../../../lib';
+import Picture from '../../../components/Picture.astro';
+import Tile from '../../../components/Tile.astro';
+import { loadTerms, type Placed } from '../../../lib';
 import { t, href, highlight, plain, other } from '../../../i18n/ui';
 
 export async function getStaticPaths() {
   const all = await loadTerms();
   return all.map((x) => ({
     params: { lang: x.lang, slug: x.slug },
-    props: { entry: x.entry, data: x.data, where: x.where, others: all.filter((y) => y.lang === x.lang && y.slug !== x.slug).map((y) => y.data) },
+    props: { x, others: all.filter((y) => y.lang === x.lang && y.slug !== x.slug) },
   }));
 }
-interface Props { entry: Entry; data: TermData; where: Placed['where']; others: TermData[] }
-const { entry, data, where, others } = Astro.props;
-const { lang } = Astro.params as { lang: 'en' | 'zh' };
+interface Props { x: Placed; others: Placed[] }
+const { x, others } = Astro.props;
+const { data, where: { field, discipline, topic } } = x;
+const lang = x.lang;
 const s = t(lang);
-const { field, discipline, topic } = where;
-const sep = lang === 'zh' ? '、' : ', ';
-const { Content, headings } = await render(entry);
-const toc = [...headings.filter((h) => h.depth === 2), { slug: 'sources', text: s.sources }];
-const related = (data.related ?? []).map((r) => others.find((o) => o.slug === r)).filter(Boolean) as TermData[];
-const pos = data.pos ?? (lang === 'zh' ? '名词' : 'noun');
+const list = (a: string[]) => a.join(lang === 'zh' ? '、' : ', ');
+// src/entry-layout.mjs moves the opening figure and the prompt above the text
+const { Content, headings, remarkPluginFrontmatter } = await render(x.entry);
+const toc = [...headings.filter((h) => h.depth === 2 && h.text !== remarkPluginFrontmatter.promptHeading), { slug: 'sources', text: s.sources }];
+const related = (data.related ?? []).map((r) => others.find((o) => o.slug === r)).filter((o) => o !== undefined);
+const siblings = others.filter((o) => o.where.discipline === discipline && !related.includes(o));
+const groups = [{ name: s.related, items: related }, { name: discipline[lang], items: siblings }].filter((g) => g.items.length);
+const aliases = (data.aliases ?? []).filter((a) => a !== data.term);
+const facts = [
+  [s.typical, data.typical],
+  [s.lever, list((data.lever ?? []).map((l) => s.levers[l]))],
+  [s.family, data.family],
+].filter(([, v]) => v);
 ---
 <Base lang={lang} title={`${data.term} · ${data.zh} · ${s.siteName}`} description={plain(data.summary)} alt={href(`${other(lang)}/terms/${data.slug}/`)} field={field.id}>
-  <div class="layout">
-    <article>
-      <div class="entry">
+  <article>
+    <header class="poster" style={`--ground:var(--pic-${discipline.id})`}>
+      <div>
         <nav class="crumbs" aria-label={s.breadcrumb}>
           <a href={href(`${lang}/fields/${field.id}/`)}>{field[lang]}</a>
-          <span class="sep" aria-hidden="true">›</span>
           <a href={href(`${lang}/fields/${field.id}/${discipline.id}/`)}>{discipline[lang]}</a>
-          {topic.id !== 'general' && <><span class="sep" aria-hidden="true">›</span><a href={href(`${lang}/fields/${field.id}/${discipline.id}/#${topic.id}`)}>{topic[lang]}</a></>}
+          {topic.id !== 'general' && <a href={href(`${lang}/fields/${field.id}/${discipline.id}/#${topic.id}`)}>{topic[lang]}</a>}
         </nav>
         <h1>{data.term}</h1>
-        <p class="pron"><span class="pos">{pos}</span> · {data.zh}{data.aliases?.length ? <> · {s.also} {data.aliases.map((a, i) => <>{i > 0 && (lang === 'zh' ? '、' : ', ')}<span class="alias">{a}</span></>)}</> : null}</p>
+        <p class="zh">{data.zh}</p>
+        {aliases.length > 0 && <p class="also">{s.also} {list(aliases)}</p>}
         <p class="lede" set:html={highlight(data.summary)} />
-        <dl class="meta">
-          <div><dt>{s.lever}</dt><dd>{(data.lever ?? []).map((l) => s.levers[l]).join(lang === 'zh' ? '、' : ', ')}</dd></div>
-          {data.typical && <div><dt>{s.typical}</dt><dd>{data.typical}</dd></div>}
-          {data.family && <div><dt>{s.family}</dt><dd>{data.family}</dd></div>}
-          {data.visuals && <div><dt>{s.figures}</dt><dd>{data.visuals.map((v) => s.visuals[v]).join(lang === 'zh' ? '、' : ', ')}</dd></div>}
-        </dl>
       </div>
-      <div class="prose">
-        <Content />
+      <Picture slug={x.slug} discipline={discipline.id} />
+    </header>
+    <div class="article">
+      <Content />
+      <aside class="aside">
+        <nav class="toc" aria-label={s.onThisPage}>{toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}</nav>
+        <dl class="facts">{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+      </aside>
+      <section class="rest prose src">
         <h2 id="sources">{s.sources}</h2>
         <ol class="sources">
           {(data.sources ?? []).map((src, i) => (
             <li id={`s${i + 1}`}><a href={src.url} rel="noopener">{src.title}</a>{src.note && <span class="n"> · {src.note}</span>}</li>
           ))}
         </ol>
-        {related.length > 0 && (
-          <>
-            <h2 id="related">{s.related}</h2>
-            <div class="cards">
-              {related.map((r) => (
-                <div><div class="t"><a href={href(`${lang}/terms/${r.slug}/`)}>{r.term}</a></div><span class="k">{r.zh}</span><div class="d" set:html={highlight(r.summary)} /></div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </article>
-    <nav class="toc" aria-label={s.onThisPage}>
-      <p>{s.onThisPage}</p>
-      {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
-      {related.length > 0 && <a href="#related">{s.related}</a>}
-    </nav>
-  </div>
+      </section>
+    </div>
+  </article>
+  <nav class="wall neighbours" aria-label={s.related}>
+    <div class="tiles">
+      {groups.map(({ name, items }) => (
+        <>
+          <div class="lead"><div class="lab"><h3>{name}</h3></div><Tile x={items[0]} /></div>
+          {items.slice(1).map((o) => <Tile x={o} />)}
+        </>
+      ))}
+    </div>
+  </nav>
 </Base>

@@ -1,0 +1,7 @@
+---
+/** A term's picture on its discipline's ground. Decorative: the term's name is always next to it. */
+import { PICTURES } from '../data/pictures';
+interface Props { slug: string; discipline: string }
+const { slug, discipline } = Astro.props;
+---
+<span class="pic" style={`--ground:var(--pic-${discipline});--mark:var(--mark-${discipline})`} aria-hidden="true"><svg viewBox="0 0 100 100" set:html={PICTURES[slug]} /></span>
