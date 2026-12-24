@@ -37,7 +37,7 @@ Every term is different, so entries shouldn’t read like filled-in forms:
    - use only theme tokens (`var(--acc)`, `var(--ink)`…); for canvas, read colours from hidden `.probe` elements;
    - loop over every instance with `querySelectorAll`, so the component can appear twice.
 3. Copy the English file to `src/content/terms/zh/<slug>.mdx`, keep only the translatable front-matter fields (`pos`, `aliases`, `summary`, `typical`, `family`, `symptoms`) and write the Chinese body naturally. Use natural Chinese section headings that fit the term (for example: `这是什么` / `解决什么问题`、`名字怎么来的`、`参考数值` / `落地要点`、`容易混淆`、`常见踩坑`、`怎么验收`、`怎么对 AI 说`、`跨领域联想`).
-4. Run `npm run build`. It fails if a required field is missing or italics appear anywhere.
+4. Add one query per language to `scripts/search-queries.json`, worded the way someone would describe the problem, then run `npm run readme` and `npm run build`. The build fails if a required field is missing, italics appear anywhere, the README lists are stale, or search cannot find a term from its query.
 5. Open a pull request with screenshots of the figure in light and dark mode.
 
 ## Front-matter reference
