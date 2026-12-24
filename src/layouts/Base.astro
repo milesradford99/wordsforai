@@ -19,16 +19,16 @@ const accent = `--acc:var(--field-${field});--tint:var(--field-${field}-tint)`;
     <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&family=Geist+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" />
   </head>
   <body style={accent}>
     <div class="page">
-      <header class="top">
-        <a class="mark" href={href(`${lang}/`)}><i></i>{s.siteName}</a>
-        <nav class="lang" aria-label="Language">
-          {lang === 'en' ? <span>English</span> : <a href={alt} hreflang="en">English</a>}
-          {lang === 'zh' ? <span>中文</span> : <a href={alt} hreflang="zh-CN">中文</a>}
-        </nav>
+      <header class="masthead">
+        <a class="mark" href={href(`${lang}/`)}>{s.siteName}</a>
+        <form role="search" action={href(`${lang}/`)}>
+          <input id="q" name="q" type="search" autocomplete="off" aria-label={s.searchLabel} placeholder={s.searchPlaceholder} />
+        </form>
+        <a class="lang" href={alt} hreflang={other(lang) === 'zh' ? 'zh-CN' : 'en'} lang={other(lang) === 'zh' ? 'zh-CN' : 'en'}>{s.switchTo}</a>
       </header>
       <slot />
       <footer class="foot">{s.siteName} · {s.footer}</footer>

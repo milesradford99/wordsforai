@@ -1,0 +1,45 @@
+---
+/** The tree beside the wall: field › discipline. On the home page it scrolls (`anchors`); elsewhere it links to the field and discipline pages. */
+import { t, href } from '../i18n/ui';
+import type { Branch } from '../lib';
+interface Props { tree: Branch[]; lang: 'en' | 'zh'; anchors?: boolean; current?: string }
+const { tree, lang, anchors = false, current } = Astro.props;
+const s = t(lang);
+const to = (f: string, d?: string) => (anchors ? `#${d ?? f}` : href(`${lang}/fields/${f}/${d ? `${d}/` : ''}`));
+const at = (id: string) => (id === current ? 'page' : undefined);
+---
+<nav class="rail" aria-label={s.browse} data-spy={anchors ? '' : undefined}>
+  <ul>
+    {tree.map(({ f, n, disciplines }) => (
+      <li>
+        <a class="f" href={to(f.id)} aria-current={at(f.id)}><span>{f[lang]}</span><span class="n">{n}</span></a>
+        <ul>
+          {disciplines.map(({ d, items }) => <li><a href={to(f.id, d.id)} aria-current={at(d.id)}><span>{d[lang]}</span><span class="n">{items.length}</span></a></li>)}
+        </ul>
+      </li>
+    ))}
+  </ul>
+</nav>
+<script>
+  // on the home page, mark the field and discipline being read
+  const rail = document.querySelector<HTMLElement>('[data-spy]');
+  if (rail) {
+    const groups = ['.f', 'li li a'].map((q) => [...rail.querySelectorAll<HTMLAnchorElement>(q)].map((a) => ({ a, el: document.getElementById(a.hash.slice(1))! })));
+    let queued = false;
+    const mark = () => {
+      queued = false;
+      for (const g of groups) {
+        const seen = g.filter((x) => x.el.getBoundingClientRect().top < 220);
+        const now = seen.at(-1) ?? g[0];
+        for (const x of g) x === now ? x.a.setAttribute('aria-current', 'true') : x.a.removeAttribute('aria-current');
+        // a long tree scrolls inside its column: keep the current place in view
+        const box = rail.getBoundingClientRect(), at = now.a.getBoundingClientRect();
+        if (rail.scrollHeight > rail.clientHeight && (at.top < box.top || at.bottom > box.bottom - 24)) rail.scrollTop += at.top - box.top - rail.clientHeight / 2;
+        // on a phone the rail is one scrolling row: keep the current field in view
+        if (rail.scrollWidth > rail.clientWidth && g === groups[0]) rail.scrollLeft = now.a.offsetLeft - 16;
+      }
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+  }
+</script>

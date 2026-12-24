@@ -13,15 +13,25 @@
 
 ## 词条一览
 
-| 领域 | 词条 |
+<!-- terms:start (written by npm run readme) -->
+共 45 个词。
+
+| 学科 | 词条 |
 |---|---|
-| 游戏手感 | coyote time 土狼时间、hitstop 打击停顿 |
-| 动画与动效 | impact frame 冲击帧 |
-| 绘画与视觉艺术 | notan 浓淡构图 |
-| 交互设计 | perceived latency 感知延迟、optimistic UI 乐观更新、progressive disclosure 渐进展开、information scent 信息气味 |
-| 网页与前端 | graceful degradation 优雅降级 |
-| 并发与分布式系统 | liveness 活性、deadlock freedom 无死锁、read-your-writes 读己之写 |
-| 逻辑与测试 | vacuously true 空真 |
+| 计算 › 并发与分布式系统 | [deadlock freedom 无死锁](https://milesradford99.github.io/wordsforai/zh/terms/deadlock-freedom/)、[liveness 活性](https://milesradford99.github.io/wordsforai/zh/terms/liveness/)、[local-first 本地优先](https://milesradford99.github.io/wordsforai/zh/terms/local-first/)、[read-your-writes 读己之写](https://milesradford99.github.io/wordsforai/zh/terms/read-your-writes/) |
+| 计算 › 网页与前端 | [cumulative layout shift 累积布局偏移](https://milesradford99.github.io/wordsforai/zh/terms/cumulative-layout-shift/)、[debounce 防抖](https://milesradford99.github.io/wordsforai/zh/terms/debounce/)、[graceful degradation 优雅降级](https://milesradford99.github.io/wordsforai/zh/terms/graceful-degradation/) |
+| 设计 › 交互设计 | [empty state 空状态](https://milesradford99.github.io/wordsforai/zh/terms/empty-state/)、[happy talk 客套文案](https://milesradford99.github.io/wordsforai/zh/terms/happy-talk/)、[optimistic UI 乐观更新](https://milesradford99.github.io/wordsforai/zh/terms/optimistic-ui/)、[perceived latency 感知延迟](https://milesradford99.github.io/wordsforai/zh/terms/perceived-latency/)、[progressive disclosure 渐进展开](https://milesradford99.github.io/wordsforai/zh/terms/progressive-disclosure/)、[safe triangle 安全三角](https://milesradford99.github.io/wordsforai/zh/terms/safe-triangle/)、[signifier 意符](https://milesradford99.github.io/wordsforai/zh/terms/signifier/)、[touch target 触控热区](https://milesradford99.github.io/wordsforai/zh/terms/touch-target/) |
+| 设计 › 信息架构 | [information scent 信息气味](https://milesradford99.github.io/wordsforai/zh/terms/information-scent/) |
+| 设计 › 视觉设计 | [asymmetrical balance 不对称平衡](https://milesradford99.github.io/wordsforai/zh/terms/asymmetrical-balance/)、[bento grid 便当盒布局](https://milesradford99.github.io/wordsforai/zh/terms/bento-grid/)、[concentric radius 同心圆角](https://milesradford99.github.io/wordsforai/zh/terms/concentric-radius/)、[data-ink ratio 数据墨水比](https://milesradford99.github.io/wordsforai/zh/terms/data-ink-ratio/)、[leading trim 行距裁切](https://milesradford99.github.io/wordsforai/zh/terms/leading-trim/)、[measure 行长](https://milesradford99.github.io/wordsforai/zh/terms/measure/)、[modular grid 模块化栅格](https://milesradford99.github.io/wordsforai/zh/terms/modular-grid/)、[optical alignment 视觉对齐](https://milesradford99.github.io/wordsforai/zh/terms/optical-alignment/)、[perceptual uniformity 感知均匀性](https://milesradford99.github.io/wordsforai/zh/terms/perceptual-uniformity/)、[tabular figures 等宽数字](https://milesradford99.github.io/wordsforai/zh/terms/tabular-figures/)、[tonal elevation 色阶高度](https://milesradford99.github.io/wordsforai/zh/terms/tonal-elevation/)、[type scale 字阶](https://milesradford99.github.io/wordsforai/zh/terms/type-scale/)、[widows and orphans 孤行与寡字](https://milesradford99.github.io/wordsforai/zh/terms/widows-and-orphans/) |
+| 设计 › 设计风格 | [Bauhaus 包豪斯风格](https://milesradford99.github.io/wordsforai/zh/terms/bauhaus/)、[editorial design 杂志编辑风](https://milesradford99.github.io/wordsforai/zh/terms/editorial-design/)、[flat design 扁平化设计](https://milesradford99.github.io/wordsforai/zh/terms/flat-design/)、[glassmorphism 毛玻璃拟态](https://milesradford99.github.io/wordsforai/zh/terms/glassmorphism/)、[neo-brutalism 新粗野主义](https://milesradford99.github.io/wordsforai/zh/terms/neo-brutalism/)、[Swiss Style 瑞士国际主义风格](https://milesradford99.github.io/wordsforai/zh/terms/swiss-style/)、[Takahashi method 高桥流](https://milesradford99.github.io/wordsforai/zh/terms/takahashi-method/) |
+| 设计 › 无障碍 | [roving tabindex 漫游 Tab 索引](https://milesradford99.github.io/wordsforai/zh/terms/roving-tabindex/) |
+| 媒体与艺术 › 游戏设计 | [coyote time 土狼时间](https://milesradford99.github.io/wordsforai/zh/terms/coyote-time/)、[hitstop 打击停顿](https://milesradford99.github.io/wordsforai/zh/terms/hitstop/) |
+| 媒体与艺术 › 动画 | [impact frame 冲击帧](https://milesradford99.github.io/wordsforai/zh/terms/impact-frame/) |
+| 媒体与艺术 › 绘画与视觉艺术 | [notan 浓淡构图](https://milesradford99.github.io/wordsforai/zh/terms/notan/) |
+| 科学与数学 › 逻辑 | [vacuously true 空真](https://milesradford99.github.io/wordsforai/zh/terms/vacuously-true/) |
+| 人文与社会 › 语言学 | [metadiscourse 元话语](https://milesradford99.github.io/wordsforai/zh/terms/metadiscourse/) |
+| 人文与社会 › 心理学 | [just-noticeable difference 最小可觉差](https://milesradford99.github.io/wordsforai/zh/terms/just-noticeable-difference/)、[law of proximity 接近律](https://milesradford99.github.io/wordsforai/zh/terms/law-of-proximity/) |
+<!-- terms:end -->
 
 ## 一个词条包含什么
 
@@ -48,6 +58,7 @@ src/content/terms/en/<slug>.mdx   英文完整词条（事实来源）
 src/content/terms/zh/<slug>.mdx   中文：翻译的字段和正文
 src/components/visuals/           每个词的图示组件
 src/data/taxonomy.ts              分类：门类 → 学科 → 专题
+src/data/pictures.ts              每个词的图
 src/styles/themes/default.css     主题：所有颜色、字体、圆角
 src/i18n/ui.ts                    中英文界面文字
 ```

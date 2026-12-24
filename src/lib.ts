@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { LANGS } from './i18n/ui';
-import { place } from './data/taxonomy';
+import { place, FIELDS, type Field, type Discipline, type Topic } from './data/taxonomy';
 
 export type Entry = CollectionEntry<'terms'>;
 export type TermData = Entry['data'] & { slug: string };
@@ -29,3 +29,22 @@ export async function loadTerms() {
 }
 
 export type Placed = Awaited<ReturnType<typeof loadTerms>>[number];
+
+export type Branch = {
+  f: Field;
+  n: number;
+  disciplines: { d: Discipline; topics: Topic[]; items: Placed[] }[];
+};
+
+/** The part of the tree that holds terms, for one language: fields with the most terms first,
+    then disciplines and topics in the order of src/data/taxonomy.ts, then terms by name. */
+export function branches(terms: Placed[]): Branch[] {
+  return FIELDS.map((f) => {
+    const disciplines = f.disciplines.map((d) => {
+      const at = (x: Placed) => d.topics.indexOf(x.where.topic);
+      const items = terms.filter((x) => x.where.discipline === d).sort((a, b) => at(a) - at(b) || a.data.term!.localeCompare(b.data.term!));
+      return { d, items, topics: d.topics.filter((tp) => items.some((x) => x.where.topic === tp)) };
+    }).filter((g) => g.items.length);
+    return { f, disciplines, n: disciplines.reduce((n, g) => n + g.items.length, 0) };
+  }).filter((b) => b.n).sort((a, b) => b.n - a.n);
+}

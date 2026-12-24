@@ -1,7 +1,8 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import TermCard from '../../../../components/TermCard.astro';
-import { loadTerms } from '../../../../lib';
+import Rail from '../../../../components/Rail.astro';
+import Wall from '../../../../components/Wall.astro';
+import { loadTerms, branches } from '../../../../lib';
 import { t, href, LANGS, other } from '../../../../i18n/ui';
 import { FIELDS, type Field } from '../../../../data/taxonomy';
 
@@ -11,22 +12,16 @@ export function getStaticPaths() {
 const { f } = Astro.props as { f: Field };
 const { lang } = Astro.params as { lang: 'en' | 'zh' };
 const s = t(lang);
-const mine = (await loadTerms()).filter((x) => x.lang === lang && x.where.field.id === f.id);
-const groups = f.disciplines.map((d) => ({ d, items: mine.filter((x) => x.where.discipline.id === d.id) }));
-const empty = groups.filter((g) => !g.items.length);
+const tree = branches((await loadTerms()).filter((x) => x.lang === lang));
+const branch = tree.find((b) => b.f === f);
 ---
 <Base lang={lang} title={`${f[lang]} · ${s.siteName}`} description={f.blurb[lang]} alt={href(`${other(lang)}/fields/${f.id}/`)} field={f.id}>
-  <section class="hero small">
-    <nav class="trail" aria-label={s.breadcrumb}><a href={href(`${lang}/`)}>{s.home}</a></nav>
-    <h1>{f[lang]}</h1>
-    <p>{f.blurb[lang]}</p>
-  </section>
-  {groups.filter((g) => g.items.length).map(({ d, items }) => (
-    <section class="disc">
-      <h3><a href={href(`${lang}/fields/${f.id}/${d.id}/`)}>{d[lang]}</a><span>{s.termCount(items.length)}</span></h3>
-      <div class="grid">{items.map((x) => <TermCard x={x} />)}</div>
-    </section>
-  ))}
-  {!mine.length && <p class="empty">{s.emptyField} <a href={href(`${lang}/`)}>{s.browseAll}</a></p>}
-  {empty.length > 0 && <p class="soon"><b>{s.comingSoon}</b>{empty.map((g) => <span>{g.d[lang]}</span>)}</p>}
+  <div class="browse">
+    <Rail tree={tree} lang={lang} current={f.id} />
+    <main class="wall">
+      <h1>{f[lang]}{branch && <span class="n">{branch.n}</span>}</h1>
+      <p class="blurb">{f.blurb[lang]}</p>
+      {branch ? <Wall branch={branch} lang={lang} /> : <p>{s.emptyField} <a href={href(`${lang}/`)}>{s.browseAll}</a></p>}
+    </main>
+  </div>
 </Base>
